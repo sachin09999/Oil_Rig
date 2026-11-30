@@ -1250,6 +1250,8 @@ def api_graph(scale):
                        motor_power_avg, motor_voltage_avg, motor_current_avg
                 FROM hourly_agg WHERE hour_bucket >= ? ORDER BY hour_bucket
             """, (now - 30 * 86400,)).fetchall()
+            if not rows:
+                rows = _readings_bucketed(conn, now - 30 * 86400, 3600)
         elif scale == "1y":
             day_rows = conn.execute("""
                 SELECT day_date, temp_avg, humidity_avg, pressure_avg, wind_avg,
@@ -1258,6 +1260,8 @@ def api_graph(scale):
                 ORDER BY day_date
             """).fetchall()
             rows = [(datetime.strptime(r[0], "%Y-%m-%d").timestamp(),) + tuple(r[1:]) for r in day_rows]
+            if not rows:
+                rows = _readings_bucketed(conn, now - 365 * 86400, 86400)
         else:
             conn.close()
             return jsonify({"error": "scale must be 1h, 1d, 1w, 1m or 1y"}), 400

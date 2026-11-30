@@ -784,8 +784,20 @@
         </div>
 
         <div class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
-          <div class="lg:col-span-8 h-full min-h-0 relative overflow-hidden">
-            <canvas id="chartEnvCanvas" class="w-full h-full block relative z-10"></canvas>
+          <div class="lg:col-span-8 h-full min-h-0 grid grid-rows-2 gap-2.5 overflow-hidden">
+            <div class="relative min-h-0 rounded-xl bg-black/25 border border-[#FFE600]/30 p-1.5 overflow-hidden">
+              <div class="absolute top-1.5 right-3 z-20 flex items-center gap-3 text-xs sm:text-sm font-black uppercase">
+                <span class="flex items-center gap-1.5 text-[#FFE600]"><span class="w-3 h-3 rounded-full bg-[#FFE600] inline-block"></span>TEMP (°C)</span>
+                <span class="flex items-center gap-1.5 text-[#38BDF8]"><span class="w-3 h-3 rounded-full bg-[#38BDF8] inline-block"></span>HUMIDITY (%)</span>
+              </div>
+              <canvas id="chartEnvCanvas" class="w-full h-full block relative z-10"></canvas>
+            </div>
+            <div class="relative min-h-0 rounded-xl bg-black/25 border border-[#FF6D00]/35 p-1.5 overflow-hidden">
+              <div class="absolute top-1.5 right-3 z-20 flex items-center gap-1.5 text-xs sm:text-sm font-black uppercase text-[#FF8F00]">
+                <span class="w-3 h-3 rounded-full bg-[#FF8F00] inline-block"></span>PRESSURE (hPa)
+              </div>
+              <canvas id="chartEnvPressCanvas" class="w-full h-full block relative z-10"></canvas>
+            </div>
           </div>
           <div class="lg:col-span-4 flex flex-col gap-2.5 h-full min-h-0">
             <div class="hud-glass p-4 flex-1 flex flex-col justify-center items-center">
@@ -855,6 +867,8 @@
         power: [],
         wind: [],
         temperature: [],
+        humidity: [],
+        pressure: [],
         labels: []
       }
     };
@@ -921,8 +935,8 @@
         titleEl.textContent = 'WIND SPEED';
         readEl.textContent = `${rigState.wind.toFixed(2)} m/s`;
       } else {
-        titleEl.textContent = 'ENVIRONMENT';
-        readEl.textContent = `${rigState.temperature.toFixed(1)} °C`;
+        titleEl.textContent = 'ENVIRONMENT (TEMP & HUMIDITY)';
+        readEl.textContent = `${rigState.temperature.toFixed(1)} °C | ${rigState.humidity.toFixed(0)} % | ${rigState.pressure.toFixed(0)} hPa`;
       }
       requestAnimationFrame(drawMaximizedChart);
     }
@@ -955,7 +969,7 @@
       document.getElementById('rigHumBar').style.width = `${Math.max(0, Math.min(100, rigState.humidity)).toFixed(1)}%`;
       document.getElementById('rigPressValue').textContent = `${rigState.pressure.toFixed(0)} hPa`;
       document.getElementById('rigPressBar').style.width = `${Math.max(0, Math.min(100, ((rigState.pressure - 950) / 110) * 100)).toFixed(1)}%`;
-      document.getElementById('chartEnvVal').textContent = `${rigState.temperature.toFixed(1)} °C`;
+      document.getElementById('chartEnvVal').textContent = `${rigState.temperature.toFixed(1)} °C  |  ${rigState.humidity.toFixed(0)} %  |  ${rigState.pressure.toFixed(0)} hPa`;
       document.getElementById('envSideTemp').textContent = `${rigState.temperature.toFixed(1)} °C`;
       document.getElementById('envSideHum').textContent = `${rigState.humidity.toFixed(0)} %`;
       document.getElementById('envSidePress').textContent = `${rigState.pressure.toFixed(0)} hPa`;
@@ -987,23 +1001,29 @@
       document.getElementById('pumpTotalIdleVal').textContent = `${rigState.totalIdleMin.toFixed(1)} min`;
     }
 
-    function drawChart(canvasId, series, minVal, maxVal, yTitle) {
+    function drawChart(canvasId, series, minVal, maxVal, yTitle, lineColor = '#FFE600', autoScale = false) {
       const canvas = document.getElementById(canvasId);
       if (!canvas || !canvas.parentElement) return;
       const w = Math.max(340, canvas.parentElement.clientWidth);
-      const h = Math.max(220, canvas.parentElement.clientHeight);
+      const h = Math.max(160, canvas.parentElement.clientHeight);
       if (w === 0 || h === 0) return;
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext('2d');
-      const padL = 120, padR = 28, padT = 28, padB = 68;
+      const padL = 120, padR = 28, padT = 28, padB = 56;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
       ctx.clearRect(0, 0, w, h);
 
-      const data = series && series.length > 1 ? series : [0, 0];
-      const dMin = Math.min(minVal, ...data);
-      const dMax = Math.max(maxVal, ...data);
+      const raw = Array.isArray(series) ? series.filter(v => v !== null && v !== undefined && !Number.isNaN(v)) : [];
+      const data = raw.length > 1 ? raw : (raw.length === 1 ? [raw[0], raw[0]] : [0, 0]);
+      let dMin = autoScale ? Math.min(...data) : Math.min(minVal, ...data);
+      let dMax = autoScale ? Math.max(...data) : Math.max(maxVal, ...data);
+      if (autoScale) {
+        const span = Math.max(0.5, dMax - dMin);
+        dMin -= span * 0.15;
+        dMax += span * 0.15;
+      }
 
       // Axes
       ctx.strokeStyle = '#FFFFFF';
@@ -1043,13 +1063,13 @@
         ctx.fillText(val.toFixed(1), padL - 10, y);
       }
 
-      // Yellow #FFE600 Line Plot
+      // Line Plot
       ctx.save();
-      ctx.strokeStyle = '#FFE600';
+      ctx.strokeStyle = lineColor;
       ctx.lineWidth = 5;
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
-      ctx.shadowColor = '#FFE600';
+      ctx.shadowColor = lineColor;
       ctx.shadowBlur = 18;
       ctx.beginPath();
       data.forEach((v, idx) => {
@@ -1082,17 +1102,113 @@
       }
     }
 
+    function drawDualEnvChart(canvasId, tempSeries, humSeries) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || !canvas.parentElement) return;
+      const w = Math.max(340, canvas.parentElement.clientWidth);
+      const h = Math.max(160, canvas.parentElement.clientHeight);
+      if (w === 0 || h === 0) return;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const padL = 105, padR = 95, padT = 28, padB = 52;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      ctx.clearRect(0, 0, w, h);
+
+      const tRaw = Array.isArray(tempSeries) ? tempSeries.filter(v => v !== null && !Number.isNaN(v)) : [];
+      const hRaw = Array.isArray(humSeries) ? humSeries.filter(v => v !== null && !Number.isNaN(v)) : [];
+      const tData = tRaw.length > 1 ? tRaw : (tRaw.length === 1 ? [tRaw[0], tRaw[0]] : [0, 0]);
+      const hData = hRaw.length > 1 ? hRaw : (hRaw.length === 1 ? [hRaw[0], hRaw[0]] : [0, 0]);
+
+      let tMin = Math.min(...tData), tMax = Math.max(...tData);
+      const tSpan = Math.max(1.0, tMax - tMin);
+      tMin -= tSpan * 0.15; tMax += tSpan * 0.15;
+
+      let hMin = Math.min(...hData), hMax = Math.max(...hData);
+      const hSpan = Math.max(2.0, hMax - hMin);
+      hMin -= hSpan * 0.15; hMax += hSpan * 0.15;
+
+      // Axes
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.lineTo(padL + plotW, padT);
+      ctx.stroke();
+
+      // Gridlines + Left (Temp) & Right (Humidity) Y Ticks
+      ctx.font = '900 18px "Chakra Petch", sans-serif';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        const tv = tMax - ((tMax - tMin) * i) / 4;
+        const hv = hMax - ((hMax - hMin) * i) / 4;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#FFE600';
+        ctx.fillText(tv.toFixed(1), padL - 10, y);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillText(hv.toFixed(1), padL + plotW + 10, y);
+      }
+
+      const plotSeries = (arr, sMin, sMax, color) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 4;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        arr.forEach((v, idx) => {
+          const x = padL + (plotW * idx) / (arr.length - 1);
+          const norm = (v - sMin) / (sMax - sMin || 1);
+          const y = padT + plotH - Math.max(0, Math.min(1, norm)) * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      plotSeries(tData, tMin, tMax, '#FFE600');
+      plotSeries(hData, hMin, hMax, '#38BDF8');
+
+      // X-Axis Labels
+      const lbls = rigState.graphData.labels;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 18px "Chakra Petch", sans-serif';
+      ctx.textAlign = 'center';
+      if (lbls && lbls.length >= 2) {
+        ctx.fillText(lbls[0], padL + 40, padT + plotH + 24);
+        ctx.fillText(lbls[Math.floor(lbls.length / 2)], padL + plotW / 2, padT + plotH + 24);
+        ctx.fillText(lbls[lbls.length - 1], padL + plotW - 35, padT + plotH + 24);
+      }
+    }
+
     function drawAllCharts() {
       drawChart('chartPowerCanvas', rigState.graphData.power, 0, 150, 'POWER (W)');
       drawChart('chartWindCanvas', rigState.graphData.wind, 0, 3, 'WIND (m/s)');
-      drawChart('chartEnvCanvas', rigState.graphData.temperature, 0, 50, 'TEMP (°C)');
+      drawDualEnvChart('chartEnvCanvas', rigState.graphData.temperature, rigState.graphData.humidity);
+      drawChart('chartEnvPressCanvas', rigState.graphData.pressure, 950, 1050, 'PRESS (hPa)', '#FF8F00', true);
     }
 
     function drawMaximizedChart() {
       if (!rigState.modalType) return;
       if (rigState.modalType === 'power') drawChart('maximizedCanvas', rigState.graphData.power, 0, 150, 'POWER (W)');
       else if (rigState.modalType === 'wind') drawChart('maximizedCanvas', rigState.graphData.wind, 0, 3, 'WIND (m/s)');
-      else drawChart('maximizedCanvas', rigState.graphData.temperature, 0, 50, 'TEMP (°C)');
+      else drawDualEnvChart('maximizedCanvas', rigState.graphData.temperature, rigState.graphData.humidity);
     }
 
     async function pollAll() {
@@ -1123,9 +1239,11 @@
         if (!res.ok) return;
         const json = await res.json();
         const pts = Array.isArray(json.data) ? json.data : [];
-        rigState.graphData.power = pts.map(p => Number(p.power) || 0);
-        rigState.graphData.wind = pts.map(p => Number(p.wind) || 0);
-        rigState.graphData.temperature = pts.map(p => Number(p.temperature) || 0);
+        rigState.graphData.power = pts.map(p => p.power === null || p.power === undefined ? null : Number(p.power));
+        rigState.graphData.wind = pts.map(p => p.wind === null || p.wind === undefined ? null : Number(p.wind));
+        rigState.graphData.temperature = pts.map(p => p.temperature === null || p.temperature === undefined ? null : Number(p.temperature));
+        rigState.graphData.humidity = pts.map(p => p.humidity === null || p.humidity === undefined ? null : Number(p.humidity));
+        rigState.graphData.pressure = pts.map(p => p.pressure === null || p.pressure === undefined ? null : Number(p.pressure));
         rigState.graphData.labels = pts.map(p => {
           const dt = new Date((p.timestamp || 0) * 1000);
           return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
