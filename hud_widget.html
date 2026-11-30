@@ -77,7 +77,6 @@
         <span class="w-2.5 h-2.5 rounded-full bg-[#FF6D00] pulse-dot" id="wp-dot"></span>
         <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">PUMP CONTROL</span>
       </div>
-      <span id="wp-conn" class="px-2 py-0.5 rounded-full text-[13px] font-bold uppercase tracking-wider bg-white/10 text-white/75 border border-white/15">CONNECTING</span>
     </div>
 
     <div class="sub-tile p-3 flex items-center justify-between gap-3">
@@ -114,9 +113,8 @@
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-[#FFE600] pulse-dot"></span>
-        <span class="text-base font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o">ENVIRONMENT SENSORS</span>
+        <span class="text-base font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o">ENVIRONMENT HEALTH</span>
       </div>
-      <span id="ws-conn" class="text-[13px] font-bold uppercase tracking-wider text-white/60">LIVE</span>
     </div>
 
     <div class="flex flex-col gap-2">
@@ -200,7 +198,6 @@
         <span class="w-2 h-2 rounded-full bg-[#FF6D00] pulse-dot"></span>
         <span class="text-base font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o">POWER & ELECTRICAL</span>
       </div>
-      <span class="text-[13px] font-bold uppercase tracking-wider text-white/60">LIVE</span>
     </div>
 
     <div class="flex flex-col gap-2">
@@ -246,7 +243,6 @@
         <span class="w-2 h-2 rounded-full bg-[#FFE600] pulse-dot"></span>
         <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">OIL RIG TELEMETRY</span>
       </div>
-      <span id="wall-conn" class="text-[13px] font-bold uppercase tracking-wider text-white/65">LIVE</span>
     </div>
 
     <div class="grid grid-cols-3 gap-2">
@@ -306,7 +302,8 @@
         currentWind = w ?? 0;
 
         // Pump
-        document.getElementById('wp-conn').textContent = d.connected ? 'PLC ONLINE' : 'OFFLINE';
+        const wpConn = document.getElementById('wp-conn');
+        if (wpConn) wpConn.textContent = d.connected ? 'PLC ONLINE' : 'OFFLINE';
         document.getElementById('wp-state').textContent = on ? 'RUNNING' : 'STOPPED';
         const wpDot = document.getElementById('wp-dot');
         const wpBadge = document.getElementById('wp-badge');
