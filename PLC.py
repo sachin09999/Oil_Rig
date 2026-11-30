@@ -870,7 +870,7 @@ def write_motor_control(state):
         return True
 
     result = None
-    for attempt in range(3):
+    for attempt in range(2):
         if plc_client is None:
             connect_plc()
         with plc_lock:
