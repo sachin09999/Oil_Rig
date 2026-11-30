@@ -302,8 +302,6 @@
         currentWind = w ?? 0;
 
         // Pump
-        const wpConn = document.getElementById('wp-conn');
-        if (wpConn) wpConn.textContent = d.connected ? 'PLC ONLINE' : 'OFFLINE';
         document.getElementById('wp-state').textContent = on ? 'RUNNING' : 'STOPPED';
         const wpDot = document.getElementById('wp-dot');
         const wpBadge = document.getElementById('wp-badge');
@@ -323,15 +321,13 @@
           ? `-- <span class="text-sm font-bold text-[#FFE600]">m/s</span>`
           : `${w.toFixed(2)} <span class="text-sm font-bold text-[#FFE600]">m/s</span>`;
         document.getElementById('wa-bar').style.width = `${Math.min(100, (wVal / 3) * 100).toFixed(1)}%`;
-        const zone = w === null ? 'OFFLINE' : (w >= 2.5 ? 'DANGER' : (w >= 2.0 ? 'HIGH' : (w >= 1.0 ? 'MODERATE' : 'CALM')));
+        const zone = w === null ? '--' : (w >= 2.5 ? 'DANGER' : (w >= 2.0 ? 'HIGH' : (w >= 1.0 ? 'MODERATE' : 'CALM')));
         const zEl = document.getElementById('wa-zone');
         zEl.textContent = zone;
         zEl.style.background = w === null ? 'rgba(255,255,255,0.18)' : (w >= 2.5 ? '#FF1744' : (w >= 2.0 ? '#FF6D00' : '#FFE600'));
         zEl.style.color = (w === null || w >= 2.0) ? '#FFFFFF' : '#0D0D0D';
 
         // Sensors
-        const wsConn = document.getElementById('ws-conn');
-        if (wsConn) wsConn.textContent = d.connected ? 'PLC ONLINE' : 'OFFLINE';
         document.getElementById('ws-temp').textContent = t === null ? '-- °C' : `${t.toFixed(1)} °C`;
         document.getElementById('ws-temp-bar').style.width = t === null ? '0%' : `${Math.max(0, Math.min(100, ((t + 10) / 70) * 100)).toFixed(1)}%`;
         document.getElementById('ws-hum').textContent = h === null ? '-- %' : `${h.toFixed(0)} %`;
@@ -348,8 +344,6 @@
         document.getElementById('wpw-p-bar').style.width = p === null ? '0%' : `${Math.min(100, (p / 150) * 100).toFixed(1)}%`;
 
         // All
-        const wallConn = document.getElementById('wall-conn');
-        if (wallConn) wallConn.textContent = d.connected ? 'PLC ONLINE' : 'OFFLINE';
         document.getElementById('wall-wind').textContent = w === null ? '-- m/s' : `${w.toFixed(2)} m/s`;
         document.getElementById('wall-temp').textContent = t === null ? '-- °C' : `${t.toFixed(1)} °C`;
         document.getElementById('wall-hum').textContent = h === null ? '-- %' : `${h.toFixed(0)} %`;

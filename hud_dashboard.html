@@ -372,7 +372,6 @@
           <div class="w-full shrink-0 flex items-center justify-between gap-3 px-2 pt-1">
             <div class="flex flex-col">
               <span class="text-xl sm:text-2xl font-black uppercase text-[#FFE600] proj-glow-yellow">PUMP STATE</span>
-              <span id="rigPlcConnText" class="text-xl sm:text-2xl font-black text-white/85 uppercase">PLC CONNECTING...</span>
             </div>
             <div id="rigPumpStatusBadge" class="px-6 py-2 rounded-2xl border-2 border-white bg-[#FF6D00] text-white text-xl sm:text-2xl font-black uppercase tracking-widest shadow">
               STOPPED
@@ -984,7 +983,6 @@
           el.style.color = rigState.motorOn ? '#0D0D0D' : '#FFFFFF';
         }
       });
-      document.getElementById('rigPlcConnText').textContent = rigState.connected ? 'PLC ONLINE' : 'PLC DISCONNECTED';
       document.getElementById('pumpUptimeVal').textContent = `${rigState.uptimeMin.toFixed(1)} min`;
       document.getElementById('pumpDowntimeVal').textContent = `${rigState.downtimeMin.toFixed(1)} min`;
       document.getElementById('pumpTotalRunVal').textContent = `${rigState.totalRunMin.toFixed(1)} min`;
