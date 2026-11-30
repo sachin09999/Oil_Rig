@@ -32,7 +32,7 @@ import time
 from datetime import datetime
 from pymodbus.client import ModbusTcpClient
 
-PLC_IP = "10.158.91.46"
+PLC_IP = "10.10.100.254"
 PLC_PORT = 8899
 PLC_SLAVE_ID = 1
 BASE_ADDRESS = 4096

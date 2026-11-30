@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oil Rig HUD Widget</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    html { font-size: 130%; }
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Chakra Petch', 'Inter', sans-serif;
+      background: transparent;
+      color: #FFFFFF;
+    }
+    .widget-card {
+      background: linear-gradient(155deg, rgba(14, 17, 24, 0.34) 0%, rgba(30, 22, 10, 0.28) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255, 230, 0, 0.72);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 20px rgba(255, 190, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92);
+    }
+    .widget-card-orange {
+      background: linear-gradient(155deg, rgba(18, 15, 14, 0.34) 0%, rgba(36, 20, 10, 0.28) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255, 109, 0, 0.78);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 20px rgba(255, 109, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92);
+    }
+    .sub-tile {
+      background: rgba(8, 11, 16, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+    }
+    .led-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(6, 9, 14, 0.45);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+    }
+    .led-ticks {
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(10% - 1.5px),
+        rgba(8, 11, 16, 0.9) calc(10% - 1.5px),
+        rgba(8, 11, 16, 0.9) 10%
+      );
+    }
+    .glow-y { text-shadow: 0 0 14px rgba(255, 230, 0, 0.45); }
+    .glow-o { text-shadow: 0 0 14px rgba(255, 109, 0, 0.5); }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+  </style>
+</head>
+<body class="flex items-center justify-center p-2.5">
+
+  <!-- 1. PUMP CONTROL (SINGLE COMPACT WIDGET) -->
+  <section id="w-pump" class="hidden widget-card w-full max-w-[430px] p-3.5 flex flex-col gap-3">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#FF6D00] pulse-dot" id="wp-dot"></span>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">PUMP CONTROL</span>
+      </div>
+      <span id="wp-conn" class="px-2 py-0.5 rounded-full text-[13px] font-bold uppercase tracking-wider bg-white/10 text-white/75 border border-white/15">CONNECTING</span>
+    </div>
+
+    <div class="sub-tile p-3 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[13px] font-bold uppercase tracking-wider text-white/55">MOTOR STATUS</div>
+        <div id="wp-state" class="text-2xl font-black tracking-wide text-white leading-tight mt-0.5">STOPPED</div>
+      </div>
+      <span id="wp-badge" class="px-2.5 py-1 rounded-lg text-xs font-black uppercase bg-[#FF3D00]/25 text-[#FF8F00] border border-[#FF6D00]/60">OFF</span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <button id="btn-on" onclick="setPump(true)" class="py-2 px-3 rounded-xl border border-[#FFE600] bg-[#FFE600] hover:bg-[#ffea33] active:scale-[0.98] transition text-[#0D0D0D] font-black text-sm uppercase tracking-wider cursor-pointer shadow-[0_0_14px_rgba(255,230,0,0.28)]">
+        START ON
+      </button>
+      <button id="btn-off" onclick="setPump(false)" class="py-2 px-3 rounded-xl border border-[#FF3D00] bg-[#FF3D00]/85 hover:bg-[#FF3D00] active:scale-[0.98] transition text-white font-black text-sm uppercase tracking-wider cursor-pointer shadow-[0_0_14px_rgba(255,61,0,0.25)]">
+        STOP OFF
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <div class="sub-tile px-2.5 py-1.5 flex items-center justify-between">
+        <span class="text-[13px] font-bold uppercase text-[#FFE600]">UPTIME</span>
+        <span id="wp-up" class="text-sm font-black text-white">0.0m</span>
+      </div>
+      <div class="sub-tile px-2.5 py-1.5 flex items-center justify-between">
+        <span class="text-[13px] font-bold uppercase text-[#FF8F00]">DOWNTIME</span>
+        <span id="wp-down" class="text-sm font-black text-white">0.0m</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ENVIRONMENT SENSORS (SINGLE UNIFIED WIDGET) -->
+  <section id="w-sensors" class="hidden widget-card-orange w-full max-w-[450px] p-3.5 flex flex-col gap-2.5">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#FFE600] pulse-dot"></span>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o">ENVIRONMENT SENSORS</span>
+      </div>
+      <span id="ws-conn" class="text-[13px] font-bold uppercase tracking-wider text-white/60">LIVE</span>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <!-- Temperature -->
+      <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
+        <div class="flex items-baseline justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#FF8F00]">TEMPERATURE</span>
+          <span id="ws-temp" class="text-xl font-black text-white leading-none">-- °C</span>
+        </div>
+        <div class="led-track w-full">
+          <div id="ws-temp-bar" class="h-full bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-300" style="width: 45%;"></div>
+          <div class="led-ticks absolute inset-0 pointer-events-none"></div>
+        </div>
+      </div>
+
+      <!-- Humidity -->
+      <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
+        <div class="flex items-baseline justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#FFE600]">HUMIDITY</span>
+          <span id="ws-hum" class="text-xl font-black text-white leading-none">-- %</span>
+        </div>
+        <div class="led-track w-full">
+          <div id="ws-hum-bar" class="h-full bg-gradient-to-r from-[#38BDF8] to-[#FFE600] transition-all duration-300" style="width: 50%;"></div>
+          <div class="led-ticks absolute inset-0 pointer-events-none"></div>
+        </div>
+      </div>
+
+      <!-- Pressure -->
+      <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
+        <div class="flex items-baseline justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#FF8F00]">PRESSURE</span>
+          <span id="ws-press" class="text-xl font-black text-white leading-none">-- hPa</span>
+        </div>
+        <div class="led-track w-full">
+          <div id="ws-press-bar" class="h-full bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-300" style="width: 60%;"></div>
+          <div class="led-ticks absolute inset-0 pointer-events-none"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ANEMOMETER / WIND (SINGLE COMPACT WIDGET) -->
+  <section id="w-anemometer" class="hidden widget-card w-full max-w-[430px] p-3.5 flex flex-col gap-3">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">ANEMOMETER</span>
+        <span id="wa-zone" class="px-2 py-0.5 rounded-md bg-[#FFE600] text-[#0D0D0D] font-black text-[13px] uppercase">CALM</span>
+      </div>
+      <svg class="w-9 h-9 shrink-0" viewBox="0 0 64 64">
+        <line x1="32" y1="32" x2="32" y2="56" stroke="#FFE600" stroke-width="3.5"/>
+        <g id="wa-rotor" transform="rotate(0 32 28)">
+          <line x1="10" y1="28" x2="54" y2="28" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          <line x1="32" y1="6" x2="32" y2="50" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="10" cy="28" r="5" fill="#FFE600"/><circle cx="54" cy="28" r="5" fill="#FFE600"/>
+          <circle cx="32" cy="6" r="5" fill="#FF6D00"/><circle cx="32" cy="50" r="5" fill="#FF6D00"/>
+          <circle cx="32" cy="28" r="5" fill="#FF1744"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="sub-tile py-3 px-4 flex items-baseline justify-between">
+      <span class="text-[14px] font-bold uppercase tracking-wider text-white/60">WIND SPEED</span>
+      <div id="wa-val" class="text-3xl font-black text-white leading-none">0.00 <span class="text-sm font-bold text-[#FFE600]">m/s</span></div>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <div class="led-track w-full">
+        <div id="wa-bar" class="h-full bg-gradient-to-r from-[#38BDF8] via-[#FFE600] to-[#FF3D00] transition-all duration-200" style="width: 0%;"></div>
+        <div class="led-ticks absolute inset-0 pointer-events-none"></div>
+      </div>
+      <div class="flex justify-between text-[13px] font-bold text-white/60">
+        <span>0 m/s</span><span>1.5 m/s</span><span class="text-[#FF8F00]">3.0 m/s</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. POWER / ELECTRICAL (SINGLE UNIFIED WIDGET) -->
+  <section id="w-power" class="hidden widget-card-orange w-full max-w-[450px] p-3.5 flex flex-col gap-2.5">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#FF6D00] pulse-dot"></span>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o">POWER & ELECTRICAL</span>
+      </div>
+      <span class="text-[13px] font-bold uppercase tracking-wider text-white/60">LIVE</span>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
+        <div class="flex items-baseline justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#FFE600]">VOLTAGE</span>
+          <span id="wpw-v" class="text-xl font-black text-white leading-none">0.00 V</span>
+        </div>
+        <div class="led-track w-full">
+          <div id="wpw-v-bar" class="h-full bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-300" style="width: 0%;"></div>
+          <div class="led-ticks absolute inset-0 pointer-events-none"></div>
+        </div>
+      </div>
+
+      <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
+        <div class="flex items-baseline justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#FF8F00]">CURRENT</span>
+          <span id="wpw-c" class="text-xl font-black text-white leading-none">0.00 A</span>
+        </div>
+        <div class="led-track w-full">
+          <div id="wpw-c-bar" class="h-full bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-300" style="width: 0%;"></div>
+          <div class="led-ticks absolute inset-0 pointer-events-none"></div>
+        </div>
+      </div>
+
+      <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
+        <div class="flex items-baseline justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#FF8F00]">POWER</span>
+          <span id="wpw-p" class="text-xl font-black text-white leading-none">0.0 W</span>
+        </div>
+        <div class="led-track w-full">
+          <div id="wpw-p-bar" class="h-full bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-300" style="width: 0%;"></div>
+          <div class="led-ticks absolute inset-0 pointer-events-none"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ALL-IN-ONE COMPACT OVERVIEW WIDGET -->
+  <section id="w-all" class="hidden widget-card w-full max-w-[490px] p-3.5 flex flex-col gap-2.5">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#FFE600] pulse-dot"></span>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">OIL RIG TELEMETRY</span>
+      </div>
+      <span id="wall-conn" class="text-[13px] font-bold uppercase tracking-wider text-white/65">LIVE</span>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2">
+      <div class="sub-tile p-2 text-center">
+        <div class="text-[13px] font-bold text-[#FFE600] uppercase">WIND</div>
+        <div id="wall-wind" class="text-base font-black text-white mt-0.5">0.00 m/s</div>
+      </div>
+      <div class="sub-tile p-2 text-center">
+        <div class="text-[13px] font-bold text-[#FF8F00] uppercase">TEMP</div>
+        <div id="wall-temp" class="text-base font-black text-white mt-0.5">-- °C</div>
+      </div>
+      <div class="sub-tile p-2 text-center">
+        <div class="text-[13px] font-bold text-[#FFE600] uppercase">HUMIDITY</div>
+        <div id="wall-hum" class="text-base font-black text-white mt-0.5">-- %</div>
+      </div>
+      <div class="sub-tile p-2 text-center">
+        <div class="text-[13px] font-bold text-[#FF8F00] uppercase">PRESSURE</div>
+        <div id="wall-press" class="text-base font-black text-white mt-0.5">-- hPa</div>
+      </div>
+      <div class="sub-tile p-2 text-center">
+        <div class="text-[13px] font-bold text-[#FFE600] uppercase">POWER</div>
+        <div id="wall-power" class="text-base font-black text-white mt-0.5">0.0 W</div>
+      </div>
+      <div class="sub-tile p-2 text-center">
+        <div class="text-[13px] font-bold text-[#FF8F00] uppercase">PUMP</div>
+        <div id="wall-pump" class="text-base font-black text-white mt-0.5">STOPPED</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const WIDGET_MODE = window.__WIDGET_MODE__ || 'all';
+    let currentWind = 0;
+    let rotorDeg = 0;
+
+    function showActiveWidget() {
+      ['pump', 'anemometer', 'sensors', 'power', 'all'].forEach(k => {
+        const el = document.getElementById(`w-${k}`);
+        if (el) el.classList.toggle('hidden', k !== WIDGET_MODE);
+      });
+    }
+
+    async function pollWidget() {
+      try {
+        const res = await fetch('/api/all', { cache: 'no-store' });
+        if (!res.ok) return;
+        const d = await res.json();
+        const w = Number(d.wind_speed) || 0;
+        const t = Number(d.temperature) || 0;
+        const h = Number(d.humidity) || 0;
+        const pr = Number(d.pressure) || 1013;
+        const v = Number(d.motor_voltage) || 0;
+        const c = Number(d.motor_current) || 0;
+        const p = Number(d.motor_power) || 0;
+        const on = Number(d.motor_control) === 1;
+        currentWind = w;
+
+        // Pump
+        document.getElementById('wp-conn').textContent = d.connected ? 'PLC ONLINE' : 'OFFLINE';
+        document.getElementById('wp-state').textContent = on ? 'RUNNING' : 'STOPPED';
+        const wpDot = document.getElementById('wp-dot');
+        const wpBadge = document.getElementById('wp-badge');
+        if (wpDot) wpDot.style.background = on ? '#FFE600' : '#FF3D00';
+        if (wpBadge) {
+          wpBadge.textContent = on ? 'ON' : 'OFF';
+          wpBadge.className = on
+            ? 'px-2.5 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600]/20 text-[#FFE600] border border-[#FFE600]/70'
+            : 'px-2.5 py-1 rounded-lg text-xs font-black uppercase bg-[#FF3D00]/25 text-[#FF8F00] border border-[#FF6D00]/60';
+        }
+        document.getElementById('wp-up').textContent = `${(Number(d.motor_uptime_min) || 0).toFixed(1)}m`;
+        document.getElementById('wp-down').textContent = `${(Number(d.motor_downtime_min) || 0).toFixed(1)}m`;
+
+        // Anemometer
+        document.getElementById('wa-val').innerHTML = `${w.toFixed(2)} <span class="text-sm font-bold text-[#FFE600]">m/s</span>`;
+        document.getElementById('wa-bar').style.width = `${Math.min(100, (w / 3) * 100).toFixed(1)}%`;
+        const zone = w >= 2.5 ? 'DANGER' : (w >= 2.0 ? 'HIGH' : (w >= 1.0 ? 'MODERATE' : 'CALM'));
+        const zEl = document.getElementById('wa-zone');
+        zEl.textContent = zone;
+        zEl.style.background = w >= 2.5 ? '#FF1744' : (w >= 2.0 ? '#FF6D00' : '#FFE600');
+        zEl.style.color = w >= 2.0 ? '#FFFFFF' : '#0D0D0D';
+
+        // Sensors
+        const wsConn = document.getElementById('ws-conn');
+        if (wsConn) wsConn.textContent = d.connected ? 'PLC ONLINE' : 'OFFLINE';
+        document.getElementById('ws-temp').textContent = `${t.toFixed(1)} °C`;
+        document.getElementById('ws-temp-bar').style.width = `${Math.max(0, Math.min(100, ((t + 10) / 70) * 100)).toFixed(1)}%`;
+        document.getElementById('ws-hum').textContent = `${h.toFixed(0)} %`;
+        document.getElementById('ws-hum-bar').style.width = `${Math.max(0, Math.min(100, h)).toFixed(1)}%`;
+        document.getElementById('ws-press').textContent = `${pr.toFixed(0)} hPa`;
+        document.getElementById('ws-press-bar').style.width = `${Math.max(0, Math.min(100, ((pr - 950) / 110) * 100)).toFixed(1)}%`;
+
+        // Power
+        document.getElementById('wpw-v').textContent = `${v.toFixed(2)} V`;
+        document.getElementById('wpw-v-bar').style.width = `${Math.min(100, (v / 15) * 100).toFixed(1)}%`;
+        document.getElementById('wpw-c').textContent = `${c.toFixed(2)} A`;
+        document.getElementById('wpw-c-bar').style.width = `${Math.min(100, (c / 10) * 100).toFixed(1)}%`;
+        document.getElementById('wpw-p').textContent = `${p.toFixed(1)} W`;
+        document.getElementById('wpw-p-bar').style.width = `${Math.min(100, (p / 150) * 100).toFixed(1)}%`;
+
+        // All
+        const wallConn = document.getElementById('wall-conn');
+        if (wallConn) wallConn.textContent = d.connected ? 'PLC ONLINE' : 'OFFLINE';
+        document.getElementById('wall-wind').textContent = `${w.toFixed(2)} m/s`;
+        document.getElementById('wall-temp').textContent = `${t.toFixed(1)} °C`;
+        document.getElementById('wall-hum').textContent = `${h.toFixed(0)} %`;
+        document.getElementById('wall-press').textContent = `${pr.toFixed(0)} hPa`;
+        document.getElementById('wall-power').textContent = `${p.toFixed(1)} W`;
+        document.getElementById('wall-pump').textContent = on ? 'RUNNING' : 'STOPPED';
+      } catch (_) {}
+    }
+
+    async function setPump(turnOn) {
+      await fetch(turnOn ? '/api/motor/on' : '/api/motor/off', { method: 'POST' }).catch(() => {});
+      pollWidget();
+    }
+
+    function spinAnemometer() {
+      if (WIDGET_MODE === 'anemometer') {
+        rotorDeg = (rotorDeg + Math.max(0.8, currentWind * 4.5)) % 360;
+        const r = document.getElementById('wa-rotor');
+        if (r) r.setAttribute('transform', `rotate(${rotorDeg.toFixed(1)} 32 28)`);
+      }
+      requestAnimationFrame(spinAnemometer);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      showActiveWidget();
+      pollWidget();
+      setInterval(pollWidget, 2000);
+      requestAnimationFrame(spinAnemometer);
+    });
+  </script>
+</body>
+</html>

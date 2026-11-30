@@ -21,7 +21,7 @@ from pymodbus.client import ModbusTcpClient
 # 1. CONNECTION SETTINGS -- fill these in
 # ======================================================================
 
-PLC_IP = "10.158.91.46"      # USR-W630 IP (Server mode, TCP, port 8899)
+PLC_IP = "10.10.100.254"      # USR-W630 IP (Server mode, TCP, port 8899)
 PLC_PORT = 8899
 PLC_SLAVE_ID = 1
 

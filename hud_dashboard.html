@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oil Rig Digital Twin — Projector HUD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --proj-yellow: #ffe600;
+      --proj-amber: #ffae00;
+      --proj-orange: #ff6d00;
+      --proj-white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
+      font-family: 'Chakra Petch', 'Inter', sans-serif;
+      background-color: transparent;
+      color: var(--proj-white);
+    }
+
+    @media (max-width: 1023px) {
+      html, body {
+        overflow-y: auto !important;
+        height: auto !important;
+        max-height: none !important;
+      }
+    }
+
+    .proj-text-shadow {
+      text-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.95),
+        0 0 22px rgba(0, 0, 0, 0.85),
+        0 1px 2px rgba(0, 0, 0, 1);
+    }
+
+    .proj-glow-yellow {
+      text-shadow:
+        0 3px 12px rgba(0, 0, 0, 0.95),
+        0 0 24px rgba(255, 230, 0, 0.55);
+    }
+
+    .proj-glow-orange {
+      text-shadow:
+        0 3px 12px rgba(0, 0, 0, 0.95),
+        0 0 24px rgba(255, 109, 0, 0.65);
+    }
+
+    /* Glass cards — 20% reduced transparency for crisp projector contrast */
+    .hud-glass {
+      background: linear-gradient(
+        145deg,
+        rgba(20, 22, 28, 0.30) 0%,
+        rgba(45, 32, 8, 0.25) 100%
+      );
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 2px solid rgba(255, 214, 0, 0.78);
+      box-shadow:
+        0 0 20px rgba(255, 174, 0, 0.18),
+        inset 0 0 14px rgba(255, 230, 0, 0.09);
+      border-radius: 16px;
+    }
+
+    .hud-glass-orange {
+      background: linear-gradient(
+        145deg,
+        rgba(34, 20, 10, 0.32) 0%,
+        rgba(20, 22, 28, 0.25) 100%
+      );
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 2px solid rgba(255, 125, 0, 0.85);
+      box-shadow:
+        0 0 20px rgba(255, 109, 0, 0.20),
+        inset 0 0 14px rgba(255, 145, 0, 0.10);
+      border-radius: 16px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tab {
+      background: rgba(20, 22, 28, 0.28);
+      backdrop-filter: blur(4px);
+      border: 2px solid rgba(255, 230, 0, 0.55);
+      color: #ffe600;
+      transition: all 0.2s ease;
+      border-radius: 12px;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 214, 0, 0.22);
+      border-color: #ffe600;
+      transform: translateY(-1px);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(90deg, #ffe600 0%, #ff7b00 100%);
+      border-color: #ffffff;
+      color: #0d0d0d;
+      text-shadow: none;
+      box-shadow: 0 0 24px rgba(255, 214, 0, 0.65);
+    }
+
+    .tab-projector {
+      font-size: clamp(1.26rem, 1.62vw, 1.92rem);
+      letter-spacing: 0.04em;
+    }
+
+    .label-projector {
+      font-size: clamp(1.74rem, 2.64vw, 3.12rem);
+      line-height: 1.1;
+      letter-spacing: 0.05em;
+      font-weight: 900;
+    }
+
+    .meter-label {
+      font-size: clamp(2.1rem, 3.12vw, 3.84rem);
+      line-height: 1;
+      letter-spacing: 0.09em;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .value-projector {
+      font-size: clamp(3.43rem, 5.3vw, 6.24rem);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      font-weight: 900;
+    }
+
+    .value-projector-lg {
+      font-size: clamp(4.37rem, 7.02vw, 8.11rem);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      font-weight: 900;
+    }
+
+    /* Industrial Segmented Digital LED Bar */
+    .digital-led-track {
+      position: relative;
+      background: rgba(8, 12, 18, 0.72);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+    .digital-led-ticks {
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(5% - 2px),
+        rgba(10, 14, 20, 0.92) calc(5% - 2px),
+        rgba(10, 14, 20, 0.92) 5%
+      );
+    }
+
+    .svg-drop-shadow {
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9));
+    }
+
+    .range-btn {
+      transition: all 0.2s ease;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+    .range-btn.active {
+      background: #FFE600 !important;
+      color: #000000 !important;
+      border: 2px solid #FFFFFF !important;
+      box-shadow: 0 0 16px rgba(255, 230, 0, 0.6);
+    }
+    .range-btn:not(.active) {
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #FFFFFF !important;
+      border: 2px solid rgba(255, 255, 255, 0.45) !important;
+    }
+    .range-btn:not(.active):hover {
+      background: rgba(255, 214, 0, 0.3) !important;
+      border-color: #FFE600 !important;
+      color: #FFE600 !important;
+    }
+
+    .btn-chart-maximize {
+      background: rgba(255, 214, 0, 0.15);
+      border: 2px solid rgba(255, 214, 0, 0.75);
+      color: #FFE600;
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 12px rgba(255, 214, 0, 0.25);
+    }
+    .btn-chart-maximize:hover {
+      background: #FFE600;
+      color: #000000;
+      box-shadow: 0 0 20px rgba(255, 214, 0, 0.8);
+      transform: scale(1.05);
+    }
+
+    @media (min-width: 1024px) {
+      .hud-scaled-shell {
+        width: 142.857vw !important;
+        min-width: 142.857vw !important;
+        height: 142.857vh !important;
+        min-height: 142.857vh !important;
+        flex-shrink: 0 !important;
+        transform: scale(0.7);
+        transform-origin: top left;
+      }
+    }
+  </style>
+</head>
+<body class="relative h-screen max-h-screen w-screen overflow-hidden flex flex-col justify-between bg-transparent">
+
+  <audio id="alarmAudio" src="/audio/audio_alert.mp3" preload="auto"></audio>
+
+  <div class="hud-scaled-shell relative z-10 flex flex-col h-full w-full p-2 sm:p-2.5 lg:p-3 gap-2 overflow-hidden">
+
+    <!-- TOP HEADER & UNIFIED NAVIGATION BAR -->
+    <header class="hud-glass px-3 sm:px-4 py-1.5 shrink-0 flex flex-wrap 2xl:flex-nowrap items-center justify-between gap-2">
+      <!-- Left: Digital Twin Sub-Tabs -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <nav class="flex items-center gap-3 sm:gap-4" aria-label="Digital Twin Sub-Views">
+          <button id="subtab-btn-rig" onclick="switchTwinSubTab('rig')" class="nav-tab active tab-projector font-black uppercase px-4 sm:px-5 py-2 flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
+              <path d="M5 12H21A4 4 0 1 0 17 8M3 18H25A3.5 3.5 0 1 1 21.5 21.5M7 24H16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <span>RIG &amp; WIND</span>
+          </button>
+
+          <button id="subtab-btn-power" onclick="switchTwinSubTab('power')" class="nav-tab tab-projector font-black uppercase px-4 sm:px-5 py-2 flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
+              <rect x="7" y="10" width="16" height="13" rx="2.5" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M23 13H26V20H23" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M15 12L12 17H16L14 21L18 16H14L15 12Z" fill="currentColor"/>
+            </svg>
+            <span>PUMP &amp; POWER</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Right: 5 Main Projector Navigation Tabs -->
+      <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+        <nav class="flex flex-wrap items-center gap-3 sm:gap-4">
+          <button id="tab-btn-twin" onclick="switchTab('twin')" class="nav-tab active tab-projector font-black uppercase px-3 sm:px-4 py-2 flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="3"/>
+              <path d="M16 7V16L22 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <span>DIGITAL TWIN</span>
+          </button>
+
+          <button id="tab-btn-pump" onclick="switchTab('pump')" class="nav-tab tab-projector font-black uppercase px-3 sm:px-4 py-2 flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
+              <path d="M18 4L8 18H16L14 28L24 14H16L18 4Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
+            </svg>
+            <span>PUMP CONTROL</span>
+          </button>
+
+          <button id="hist-tab-btn-power" onclick="switchHistorySubTab('power')" class="nav-tab tab-projector font-black uppercase px-3 sm:px-4 py-2 flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
+              <path d="M4 26H28M6 21L13 14L18 18L26 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>POWER LOAD</span>
+          </button>
+
+          <button id="hist-tab-btn-wind" onclick="switchHistorySubTab('wind')" class="nav-tab tab-projector font-black uppercase px-3 sm:px-4 py-2 flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
+              <path d="M4 12H20A3.5 3.5 0 1 0 16.5 8.5M4 18H24A3 3 0 1 1 21 21M4 24H15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <span>WIND SPEED</span>
+          </button>
+
+          <button id="hist-tab-btn-env" onclick="switchHistorySubTab('env')" class="nav-tab tab-projector font-black uppercase px-3 sm:px-4 py-2 flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
+              <path d="M16 4V20M12 18A4 4 0 1 0 20 18V7A4 4 0 1 0 12 7Z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <span>ENVIRONMENT</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: DIGITAL TWIN (RIG & WIND / PUMP & POWER)                       -->
+    <!-- ===================================================================== -->
+    <main id="view-twin" class="flex-1 min-h-0 flex flex-col h-full overflow-hidden">
+
+      <!-- SUB-VIEW 1: OIL RIG SCHEMATIC + ANEMOMETER WIND + PUMP & ENV -->
+      <div id="twin-sub-rig" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch h-full overflow-hidden">
+
+        <!-- LEFT PANEL (5 cols): OIL RIG DIGITAL TWIN + SPINNING ANEMOMETER -->
+        <section class="lg:col-span-5 hud-glass relative p-3 sm:p-4 flex flex-col items-center justify-between gap-2 h-full min-h-0 overflow-hidden">
+          <!-- Top: Oil Rig Derrick & Anemometer SVG Stage -->
+          <div class="w-full flex-1 min-h-0 rounded-2xl border-2 border-[#FFE600] bg-[#0B0E14]/15 relative overflow-hidden flex items-center justify-center p-2">
+            <svg viewBox="0 0 460 390" class="w-full h-full max-h-full svg-drop-shadow overflow-visible">
+              <defs>
+                <linearGradient id="rigDerrickGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FFE600"/>
+                  <stop offset="100%" stop-color="#FF6D00"/>
+                </linearGradient>
+                <linearGradient id="rigSeaGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#FF8F00" stop-opacity="0.25"/>
+                  <stop offset="50%" stop-color="#FFE600" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#FF8F00" stop-opacity="0.25"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Offshore Waterline & Legs -->
+              <path d="M20 345 Q120 330 230 345 T440 345" fill="none" stroke="url(#rigSeaGrad)" stroke-width="4" stroke-linecap="round"/>
+              <rect x="92" y="255" width="26" height="105" fill="rgba(255,174,0,0.12)" stroke="#FF8F00" stroke-width="3"/>
+              <rect x="342" y="255" width="26" height="105" fill="rgba(255,174,0,0.12)" stroke="#FF8F00" stroke-width="3"/>
+              <line x1="92" y1="275" x2="118" y2="305" stroke="#FFE600" stroke-width="2"/>
+              <line x1="118" y1="275" x2="92" y2="305" stroke="#FFE600" stroke-width="2"/>
+              <line x1="342" y1="275" x2="368" y2="305" stroke="#FFE600" stroke-width="2"/>
+              <line x1="368" y1="275" x2="342" y2="305" stroke="#FFE600" stroke-width="2"/>
+
+              <!-- Main Offshore Deck Platform -->
+              <rect x="60" y="228" width="340" height="28" rx="6" fill="rgba(255,214,0,0.15)" stroke="#FFE600" stroke-width="3.5"/>
+              <rect x="78" y="200" width="84" height="28" rx="4" fill="#1E2530" stroke="#FF8F00" stroke-width="2.5"/>
+              <text x="120" y="219" text-anchor="middle" fill="#FFE600" font-size="14" font-weight="900">CONTROL</text>
+
+              <!-- Diaphragm Pump Housing on Deck -->
+              <rect x="290" y="192" width="88" height="36" rx="6" fill="#1E2530" stroke="#FF6D00" stroke-width="3"/>
+              <text x="334" y="215" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="900">PUMP</text>
+
+              <!-- Central Derrick Tower -->
+              <polygon points="186,228 214,42 246,42 274,228" fill="rgba(255,174,0,0.10)" stroke="url(#rigDerrickGrad)" stroke-width="3.5" stroke-linejoin="round"/>
+              <line x1="195" y1="180" x2="265" y2="180" stroke="#FFE600" stroke-width="2.5"/>
+              <line x1="202" y1="132" x2="258" y2="132" stroke="#FFE600" stroke-width="2.5"/>
+              <line x1="208" y1="86" x2="252" y2="86" stroke="#FFE600" stroke-width="2.5"/>
+              <line x1="195" y1="180" x2="258" y2="132" stroke="#FFAE00" stroke-width="2"/>
+              <line x1="265" y1="180" x2="202" y2="132" stroke="#FFAE00" stroke-width="2"/>
+              <line x1="202" y1="132" x2="252" y2="86" stroke="#FFAE00" stroke-width="2"/>
+              <line x1="258" y1="132" x2="208" y2="86" stroke="#FFAE00" stroke-width="2"/>
+
+              <!-- Live Drill / Pump Pipe Stroke -->
+              <line x1="230" y1="54" x2="230" y2="335" stroke="#FF3D00" stroke-width="5" stroke-dasharray="10 5"/>
+
+              <!-- Top Anemometer Sensor Rotor -->
+              <line x1="230" y1="42" x2="230" y2="18" stroke="#FFE600" stroke-width="3.5"/>
+              <g id="rigAnemometerRotor" transform="rotate(0 230 18)">
+                <line x1="202" y1="18" x2="258" y2="18" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                <line x1="230" y1="-10" x2="230" y2="46" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="202" cy="18" r="6" fill="#FFE600" stroke="#FF6D00" stroke-width="2"/>
+                <circle cx="258" cy="18" r="6" fill="#FFE600" stroke="#FF6D00" stroke-width="2"/>
+                <circle cx="230" cy="-10" r="6" fill="#FF6D00" stroke="#FFE600" stroke-width="2"/>
+                <circle cx="230" cy="46" r="6" fill="#FF6D00" stroke="#FFE600" stroke-width="2"/>
+                <circle cx="230" cy="18" r="6" fill="#FF1744" stroke="#FFFFFF" stroke-width="2"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Bottom: Pump State & PLC Connection Readout -->
+          <div class="w-full shrink-0 flex items-center justify-between gap-3 px-2 pt-1">
+            <div class="flex flex-col">
+              <span class="text-xl sm:text-2xl font-black uppercase text-[#FFE600] proj-glow-yellow">PUMP STATE</span>
+              <span id="rigPlcConnText" class="text-xl sm:text-2xl font-black text-white/85 uppercase">PLC CONNECTING...</span>
+            </div>
+            <div id="rigPumpStatusBadge" class="px-6 py-2 rounded-2xl border-2 border-white bg-[#FF6D00] text-white text-xl sm:text-2xl font-black uppercase tracking-widest shadow">
+              STOPPED
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL (7 cols): GIANT WIND SPEED DIGITAL CARD + 3 ENVIRONMENT DIGITAL CARDS -->
+        <section class="lg:col-span-7 flex flex-col gap-2.5 sm:gap-3 h-full min-h-0 overflow-hidden">
+
+          <!-- TOP CARD: DIGITAL WIND SPEED -->
+          <div class="hud-glass relative p-4 sm:p-6 flex flex-col justify-between flex-1 min-h-0 overflow-hidden">
+            <div class="w-full flex items-center justify-between shrink-0">
+              <div class="flex items-baseline gap-4">
+                <div class="meter-label font-black uppercase text-[#FFE600] proj-glow-yellow">WIND SPEED</div>
+                <span id="windZoneBadge" class="px-4 py-1 rounded-xl bg-[#FFE600] text-[#0D0D0D] font-black text-xl sm:text-2xl uppercase">CALM</span>
+              </div>
+              <div class="p-3 sm:p-3.5 rounded-3xl border-[3px] border-[#FFE600] bg-[#FFE600]/25 shadow-[0_0_28px_rgba(255,230,0,0.55)] svg-drop-shadow">
+                <svg class="w-14 h-14 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none">
+                  <path d="M8 24H42A7 7 0 1 0 35 17M6 36H48A6 6 0 1 1 42 42M12 48H32" stroke="#FFE600" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <div class="flex-1 w-full flex items-center justify-center my-2 rounded-2xl bg-black/35 border border-[#FFE600]/30 shadow-[inset_0_0_24px_rgba(255,230,0,0.08)] px-4">
+              <div id="windSpeedValue" class="value-projector-lg font-black text-[#FFFFFF] proj-text-shadow leading-none">0.00 m/s</div>
+            </div>
+
+            <div class="w-full shrink-0 flex flex-col gap-1.5">
+              <div class="digital-led-track w-full h-8 sm:h-9 rounded-xl border-2 border-[#FFE600]/60 overflow-hidden">
+                <div id="windDigitalBar" class="h-full rounded-xl bg-gradient-to-r from-[#FF8F00] via-[#FFE600] to-[#FF3D00] transition-all duration-200" style="width: 0%;"></div>
+                <div class="digital-led-ticks absolute inset-0 pointer-events-none"></div>
+              </div>
+              <div class="flex justify-between text-xl sm:text-2xl font-black text-[#FFE600]">
+                <span>0 m/s</span>
+                <span>1.5 m/s</span>
+                <span class="text-[#FF6D00]">3.0 m/s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTTOM ROW: 3 DIGITAL ENVIRONMENT CARDS (TEMP, HUMIDITY, PRESSURE) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 h-[44%] min-h-0">
+            <!-- TEMPERATURE -->
+            <div class="hud-glass-orange p-4 flex flex-col justify-between h-full min-h-0 overflow-hidden">
+              <div class="text-2xl sm:text-3xl font-black uppercase text-[#FF8F00] proj-glow-orange">TEMP</div>
+              <div class="flex-1 flex items-center justify-center rounded-2xl bg-black/35 border border-[#FF6D00]/35 px-2 my-1">
+                <div id="rigTempValue" class="value-projector font-black text-white proj-text-shadow leading-none">-- °C</div>
+              </div>
+              <div class="digital-led-track w-full h-5 rounded-lg border border-[#FF6D00]/55 overflow-hidden">
+                <div id="rigTempBar" class="h-full bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-200" style="width: 45%;"></div>
+              </div>
+            </div>
+
+            <!-- HUMIDITY -->
+            <div class="hud-glass p-4 flex flex-col justify-between h-full min-h-0 overflow-hidden">
+              <div class="text-2xl sm:text-3xl font-black uppercase text-[#FFE600] proj-glow-yellow">HUMIDITY</div>
+              <div class="flex-1 flex items-center justify-center rounded-2xl bg-black/35 border border-[#FFE600]/30 px-2 my-1">
+                <div id="rigHumValue" class="value-projector font-black text-white proj-text-shadow leading-none">-- %</div>
+              </div>
+              <div class="digital-led-track w-full h-5 rounded-lg border border-[#FFE600]/55 overflow-hidden">
+                <div id="rigHumBar" class="h-full bg-gradient-to-r from-[#FF8F00] to-[#FFE600] transition-all duration-200" style="width: 50%;"></div>
+              </div>
+            </div>
+
+            <!-- PRESSURE -->
+            <div class="hud-glass-orange p-4 flex flex-col justify-between h-full min-h-0 overflow-hidden">
+              <div class="text-2xl sm:text-3xl font-black uppercase text-[#FF8F00] proj-glow-orange">PRESSURE</div>
+              <div class="flex-1 flex items-center justify-center rounded-2xl bg-black/35 border border-[#FF6D00]/35 px-2 my-1">
+                <div id="rigPressValue" class="text-4xl sm:text-5xl font-black text-white proj-text-shadow leading-none">-- hPa</div>
+              </div>
+              <div class="digital-led-track w-full h-5 rounded-lg border border-[#FF6D00]/55 overflow-hidden">
+                <div id="rigPressBar" class="h-full bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-200" style="width: 60%;"></div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </div>
+
+      <!-- SUB-VIEW 2: UNIFIED OIL RIG PUMP MOTOR BLOW-UP + DIGITAL VOLTAGE, CURRENT, POWER -->
+      <div id="twin-sub-power" class="hidden flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3 items-stretch h-full overflow-hidden">
+
+        <!-- LEFT PANEL (5 cols): UNIFIED OIL RIG & PUMP MOTOR BLOW-UP DIAGRAM -->
+        <section class="lg:col-span-5 hud-glass relative p-3 sm:p-4 flex flex-col justify-between h-full min-h-0 overflow-hidden">
+          <div class="flex items-center justify-start shrink-0">
+            <span class="px-4 py-1 rounded-xl bg-[#FFE600] text-[#0D0D0D] font-black text-xl sm:text-2xl lg:text-3xl tracking-wider uppercase shadow">
+              DIAPHRAGM PUMP MOTOR
+            </span>
+          </div>
+
+          <div class="relative w-full flex-1 min-h-0 flex items-center justify-center overflow-hidden my-1">
+            <svg viewBox="0 0 560 580" class="w-full h-full max-h-full svg-drop-shadow overflow-visible">
+              <defs>
+                <linearGradient id="pumpBlowupCone" x1="20%" y1="0%" x2="80%" y2="100%">
+                  <stop offset="0%" stop-color="#FFE600" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="#FF6D00" stop-opacity="0.06"/>
+                </linearGradient>
+                <radialGradient id="pumpLensGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#FF6D00" stop-opacity="0.22"/>
+                  <stop offset="75%" stop-color="#12161E" stop-opacity="0.92"/>
+                  <stop offset="100%" stop-color="#FFE600" stop-opacity="0.35"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Oil Rig Schematic -->
+              <g transform="translate(15, 15)">
+                <rect x="40" y="210" width="210" height="22" rx="4" fill="rgba(255,214,0,0.16)" stroke="#FFE600" stroke-width="3"/>
+                <rect x="55" y="232" width="22" height="190" fill="rgba(255,174,0,0.12)" stroke="#FF8F00" stroke-width="2.5"/>
+                <rect x="210" y="232" width="22" height="190" fill="rgba(255,174,0,0.12)" stroke="#FF8F00" stroke-width="2.5"/>
+                <polygon points="105,210 125,65 165,65 185,210" fill="rgba(255,214,0,0.10)" stroke="#FFE600" stroke-width="3"/>
+                <line x1="112" y1="160" x2="178" y2="160" stroke="#FFE600" stroke-width="2"/>
+                <line x1="118" y1="110" x2="172" y2="110" stroke="#FFE600" stroke-width="2"/>
+                <text x="145" y="454" text-anchor="middle" fill="#FFE600" font-size="18" font-weight="900">OIL RIG PLATFORM</text>
+
+                <!-- Pump Target Reticle on Deck -->
+                <rect x="172" y="178" width="54" height="32" rx="5" fill="#FF6D00" stroke="#FFE600" stroke-width="2.5"/>
+                <circle cx="199" cy="194" r="42" fill="rgba(255,230,0,0.08)" stroke="#FFE600" stroke-width="3" stroke-dasharray="6 4"/>
+                <circle cx="199" cy="194" r="5" fill="#FF1744" stroke="#FFFFFF" stroke-width="1.5"/>
+              </g>
+
+              <!-- Magnification Cone -->
+              <polygon points="242,175 462,250 232,480 185,235" fill="url(#pumpBlowupCone)"/>
+              <line x1="242" y1="175" x2="462" y2="250" stroke="#FFE600" stroke-width="2.4" stroke-dasharray="7 5"/>
+              <line x1="185" y1="235" x2="232" y2="480" stroke="#FF8F00" stroke-width="2.4" stroke-dasharray="7 5"/>
+
+              <!-- Blown-up Pump Motor Lens -->
+              <g transform="translate(362, 375)">
+                <circle cx="0" cy="0" r="158" fill="url(#pumpLensGlow)" stroke="#FFE600" stroke-width="4.5"/>
+                <circle cx="0" cy="0" r="144" fill="none" stroke="#FF6D00" stroke-width="2" stroke-dasharray="8 6"/>
+
+                <g transform="translate(-108, -96) scale(2.15)">
+                  <rect x="34" y="8" width="28" height="12" rx="3" fill="#FF6D00" stroke="#FFE600" stroke-width="2.2"/>
+                  <path d="M49 9.5L44 14.5H49L46.5 19L53 13.5H48L49 9.5Z" fill="#FFE600"/>
+                  <rect x="20" y="20" width="56" height="40" rx="6" fill="#1E2530" stroke="#FFE600" stroke-width="2.8"/>
+                  <line x1="26" y1="27" x2="62" y2="27" stroke="#FFAE00" stroke-width="2.2" stroke-linecap="round"/>
+                  <line x1="26" y1="33.5" x2="62" y2="33.5" stroke="#FFAE00" stroke-width="2.2" stroke-linecap="round"/>
+                  <line x1="26" y1="40" x2="62" y2="40" stroke="#FFAE00" stroke-width="2.2" stroke-linecap="round"/>
+                  <line x1="26" y1="46.5" x2="62" y2="46.5" stroke="#FFAE00" stroke-width="2.2" stroke-linecap="round"/>
+                  <line x1="26" y1="53" x2="62" y2="53" stroke="#FFAE00" stroke-width="2.2" stroke-linecap="round"/>
+                  <rect x="76" y="27" width="9" height="26" rx="2.5" fill="#FF6D00" stroke="#FFE600" stroke-width="2"/>
+                  <rect x="85" y="35" width="14" height="10" rx="2" fill="#FFFFFF" stroke="#FF6D00" stroke-width="1.8"/>
+                  <g transform="translate(10, 2)">
+                    <g id="pumpMotorRotor" transform="rotate(0 38 38)">
+                      <circle cx="38" cy="38" r="12.5" fill="#12161E" stroke="#FFE600" stroke-width="2.4"/>
+                      <line x1="38" y1="27" x2="38" y2="49" stroke="#FF6D00" stroke-width="2.6" stroke-linecap="round"/>
+                      <line x1="27" y1="38" x2="49" y2="38" stroke="#FF6D00" stroke-width="2.6" stroke-linecap="round"/>
+                      <circle cx="38" cy="38" r="4" fill="#FFE600"/>
+                    </g>
+                  </g>
+                  <path d="M25 60L19 71H35L32 60M71 60L77 71H61L64 60" fill="#FF6D00" stroke="#FFE600" stroke-width="2" stroke-linejoin="round"/>
+                </g>
+
+                <rect x="-105" y="128" width="210" height="34" rx="17" fill="#FF6D00" stroke="#FFE600" stroke-width="2.5"/>
+                <text x="0" y="151" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="900" letter-spacing="1">OIL RIG PUMP MOTOR</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL (7 cols): 3 DIGITAL CARDS (2 TOP + 1 CENTERED BOTTOM) -->
+        <section class="lg:col-span-7 grid grid-rows-2 gap-2.5 sm:gap-3 h-full min-h-0 overflow-hidden">
+
+          <!-- TOP ROW: VOLTAGE & CURRENT -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 h-full min-h-0">
+
+            <!-- VOLTAGE -->
+            <div class="hud-glass relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 overflow-hidden">
+              <div class="w-full flex items-center justify-between shrink-0">
+                <div class="meter-label font-black uppercase text-[#FFE600] proj-glow-yellow">VOLTAGE</div>
+                <div class="p-3 rounded-2xl border-[3px] border-[#FFE600] bg-[#FFE600]/25 shadow-[0_0_24px_rgba(255,230,0,0.5)] svg-drop-shadow">
+                  <svg class="w-14 h-14 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none">
+                    <path d="M36 5L12 35H30L26 59L52 29H34L36 5Z" fill="#FFE600" stroke="#FF6D00" stroke-width="4" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="flex-1 w-full flex items-center justify-center my-2 rounded-2xl bg-black/35 border border-[#FFE600]/30 px-4">
+                <div id="voltageValue" class="value-projector-lg font-black text-[#FFFFFF] proj-text-shadow leading-none">0.00 V</div>
+              </div>
+              <div class="w-full shrink-0 flex flex-col gap-1.5">
+                <div class="digital-led-track w-full h-8 sm:h-9 rounded-xl border-2 border-[#FFE600]/60 overflow-hidden">
+                  <div id="voltageDigitalBar" class="h-full rounded-xl bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-200" style="width: 0%;"></div>
+                  <div class="digital-led-ticks absolute inset-0 pointer-events-none"></div>
+                </div>
+                <div class="flex justify-between text-xl sm:text-2xl font-black text-[#FFE600]">
+                  <span>0 V</span>
+                  <span>7.5 V</span>
+                  <span class="text-[#FF6D00]">15 V</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- CURRENT -->
+            <div class="hud-glass-orange relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 overflow-hidden">
+              <div class="w-full flex items-center justify-between shrink-0">
+                <div class="meter-label font-black uppercase text-[#FF8F00] proj-glow-orange">CURRENT</div>
+                <div class="p-3 rounded-2xl border-[3px] border-[#FF6D00] bg-[#FF6D00]/30 shadow-[0_0_24px_rgba(255,109,0,0.5)] svg-drop-shadow">
+                  <svg class="w-14 h-14 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none">
+                    <path d="M6 32H17L24 12L32 52L40 18L47 32H58" stroke="#FFE600" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M51 24L60 32L51 40" stroke="#FF6D00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="flex-1 w-full flex items-center justify-center my-2 rounded-2xl bg-black/35 border border-[#FF6D00]/35 px-4">
+                <div id="currentValue" class="value-projector-lg font-black text-[#FFFFFF] proj-text-shadow leading-none">0.00 A</div>
+              </div>
+              <div class="w-full shrink-0 flex flex-col gap-1.5">
+                <div class="digital-led-track w-full h-8 sm:h-9 rounded-xl border-2 border-[#FF6D00]/60 overflow-hidden">
+                  <div id="currentDigitalBar" class="h-full rounded-xl bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-200" style="width: 0%;"></div>
+                  <div class="digital-led-ticks absolute inset-0 pointer-events-none"></div>
+                </div>
+                <div class="flex justify-between text-xl sm:text-2xl font-black text-[#FFE600]">
+                  <span>0 A</span>
+                  <span>5 A</span>
+                  <span class="text-[#FF6D00]">10 A</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- BOTTOM ROW: CENTERED DIGITAL POWER CARD -->
+          <div class="flex items-stretch justify-center h-full min-h-0">
+            <div class="w-full sm:w-[calc(50%-0.375rem)] hud-glass-orange relative p-4 sm:p-5 flex flex-col justify-between h-full min-h-0 overflow-hidden">
+              <div class="w-full flex items-center justify-between shrink-0">
+                <div class="meter-label font-black uppercase text-[#FF8F00] proj-glow-orange">POWER</div>
+                <div class="p-3 rounded-2xl border-[3px] border-[#FF6D00] bg-[#FF6D00]/30 shadow-[0_0_24px_rgba(255,109,0,0.5)] svg-drop-shadow">
+                  <svg class="w-14 h-14 sm:w-16 sm:h-16" viewBox="0 0 64 64" fill="none">
+                    <path d="M32 10C23 10 16 16.5 16 25C16 30.5 19 35 24 38V44H40V38C45 35 48 30.5 48 25C48 16.5 41 10 32 10Z" fill="rgba(255,230,0,0.3)" stroke="#FFE600" stroke-width="4"/>
+                    <path d="M25 50H39M28 55H36" stroke="#FF6D00" stroke-width="4" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="flex-1 w-full flex items-center justify-center my-2 rounded-2xl bg-black/35 border border-[#FF6D00]/35 px-4">
+                <div id="powerValue" class="value-projector-lg font-black text-[#FFFFFF] proj-text-shadow leading-none">0.0 W</div>
+              </div>
+              <div class="w-full shrink-0 flex flex-col gap-1.5">
+                <div class="digital-led-track w-full h-8 sm:h-9 rounded-xl border-2 border-[#FF6D00]/60 overflow-hidden">
+                  <div id="powerDigitalBar" class="h-full rounded-xl bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-200" style="width: 0%;"></div>
+                  <div class="digital-led-ticks absolute inset-0 pointer-events-none"></div>
+                </div>
+                <div class="flex justify-between text-xl sm:text-2xl font-black text-[#FFE600]">
+                  <span>0 W</span>
+                  <span>75 W</span>
+                  <span class="text-[#FF6D00]">150 W</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: PUMP CONTROL & RUNTIME + ALARM CENTER                          -->
+    <!-- ===================================================================== -->
+    <main id="view-pump" class="hidden flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3 items-stretch h-full overflow-hidden">
+
+      <!-- LEFT (5 cols): PUMP ON/OFF CONTROL & RUNTIME STATS -->
+      <section class="lg:col-span-5 hud-glass p-4 sm:p-6 flex flex-col justify-between h-full min-h-0 overflow-hidden border-[3px] border-[#FFE600]">
+        <div class="flex items-center justify-between shrink-0">
+          <span class="px-5 py-2 rounded-xl bg-[#FF6D00] border-2 border-[#FFE600] text-white font-black text-xl sm:text-2xl lg:text-3xl tracking-wider uppercase shadow">PUMP MOTOR CONTROL</span>
+        </div>
+
+        <!-- Digital State & ON/OFF Buttons -->
+        <div class="flex-1 flex flex-col items-center justify-center gap-5 my-auto">
+          <div id="pumpControlBigState" class="value-projector-lg font-black text-white proj-text-shadow leading-none">STOPPED</div>
+          <div class="grid grid-cols-2 gap-4 w-full max-w-md">
+            <button onclick="setPumpState(true)" class="py-4 px-6 rounded-2xl border-2 border-[#FFE600] bg-[#FFE600] hover:bg-[#FF8F00] text-[#0D0D0D] font-black text-2xl sm:text-3xl uppercase tracking-wider shadow-[0_0_24px_rgba(255,230,0,0.55)] cursor-pointer transition transform active:scale-95">
+              START ON
+            </button>
+            <button onclick="setPumpState(false)" class="py-4 px-6 rounded-2xl border-2 border-[#FF3D00] bg-[#FF3D00]/80 hover:bg-[#FF3D00] text-white font-black text-2xl sm:text-3xl uppercase tracking-wider shadow-[0_0_24px_rgba(255,61,0,0.5)] cursor-pointer transition transform active:scale-95">
+              STOP OFF
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Runtime Counters -->
+        <div class="grid grid-cols-2 gap-2.5 shrink-0">
+          <div class="rounded-2xl bg-black/40 border border-[#FFE600]/40 p-3 text-center">
+            <div class="text-xl sm:text-2xl font-black text-[#FFE600] uppercase">UPTIME</div>
+            <div id="pumpUptimeVal" class="text-2xl sm:text-3xl font-black text-white mt-1">0 min</div>
+          </div>
+          <div class="rounded-2xl bg-black/40 border border-[#FF6D00]/45 p-3 text-center">
+            <div class="text-xl sm:text-2xl font-black text-[#FF8F00] uppercase">DOWNTIME</div>
+            <div id="pumpDowntimeVal" class="text-2xl sm:text-3xl font-black text-white mt-1">0 min</div>
+          </div>
+          <div class="rounded-2xl bg-black/40 border border-[#FFE600]/40 p-3 text-center">
+            <div class="text-xl sm:text-2xl font-black text-[#FFE600] uppercase">TOTAL RUNNING</div>
+            <div id="pumpTotalRunVal" class="text-2xl sm:text-3xl font-black text-white mt-1">0 min</div>
+          </div>
+          <div class="rounded-2xl bg-black/40 border border-[#FF6D00]/45 p-3 text-center">
+            <div class="text-xl sm:text-2xl font-black text-[#FF8F00] uppercase">TOTAL IDLE</div>
+            <div id="pumpTotalIdleVal" class="text-2xl sm:text-3xl font-black text-white mt-1">0 min</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT (7 cols): LIVE ALARM INBOX & AUDIO CONTROL -->
+      <section class="lg:col-span-7 hud-glass-orange p-4 sm:p-6 flex flex-col justify-between gap-3 h-full min-h-0 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div class="flex items-baseline gap-4">
+            <h3 class="text-3xl sm:text-4xl lg:text-5xl font-black uppercase text-[#FFE600] proj-glow-yellow tracking-wider">ALARM CENTER</h3>
+            <span id="alarmUnreadCount" class="px-3 py-1 rounded-xl bg-[#FF3D00] text-white font-black text-xl sm:text-2xl">0 UNREAD</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="audioToggleBtn" onclick="toggleAudioMute()" class="range-btn active px-4 py-2 rounded-xl text-xl sm:text-2xl">AUDIO: ON</button>
+            <button onclick="markAllAlertsRead()" class="range-btn px-4 py-2 rounded-xl text-xl sm:text-2xl">MARK ALL READ</button>
+          </div>
+        </div>
+
+        <div id="alarmListContainer" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2.5 pr-1">
+          <div class="rounded-2xl bg-black/35 border border-[#FFE600]/30 p-6 text-center text-2xl font-black text-white/70">
+            NO ACTIVE ALARMS — ALL SYSTEMS NORMAL
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: HISTORY GRAPHS (POWER LOAD / WIND SPEED / ENVIRONMENT)         -->
+    <!-- ===================================================================== -->
+    <main id="view-history" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3 h-full overflow-hidden">
+
+      <!-- CHART 1: POWER LOAD -->
+      <section id="hist-panel-power" class="flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="flex flex-wrap items-baseline gap-4 sm:gap-6">
+            <h3 class="text-3xl sm:text-4xl lg:text-5xl font-black uppercase text-[#FFE600] proj-glow-yellow tracking-wider">POWER LOAD</h3>
+            <div id="chartPowerVal" class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#FFFFFF] proj-text-shadow">0.0 W</div>
+          </div>
+          <button type="button" onclick="openMaximizeModal('power')" class="btn-chart-maximize !p-2" title="Maximize graph to full screen">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-5 gap-2 shrink-0">
+          <button onclick="setChartRange('1h')" class="range-btn active py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1H</button>
+          <button onclick="setChartRange('1d')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">24H</button>
+          <button onclick="setChartRange('1w')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">7D</button>
+          <button onclick="setChartRange('1m')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">30D</button>
+          <button onclick="setChartRange('1y')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1Y</button>
+        </div>
+
+        <div class="flex-1 min-h-0 w-full relative overflow-hidden">
+          <canvas id="chartPowerCanvas" class="w-full h-full block relative z-10"></canvas>
+        </div>
+      </section>
+
+      <!-- CHART 2: WIND SPEED + LIVE ANEMOMETER CARD SIDE BY SIDE -->
+      <section id="hist-panel-wind" class="hidden flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="flex flex-wrap items-baseline gap-4 sm:gap-6">
+            <h3 class="text-3xl sm:text-4xl lg:text-5xl font-black uppercase text-[#FFE600] proj-glow-yellow tracking-wider">WIND SPEED</h3>
+            <div id="chartWindVal" class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#FFFFFF] proj-text-shadow">0.00 m/s</div>
+          </div>
+          <button type="button" onclick="openMaximizeModal('wind')" class="btn-chart-maximize !p-2" title="Maximize graph to full screen">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-5 gap-2 shrink-0">
+          <button onclick="setChartRange('1h')" class="range-btn active py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1H</button>
+          <button onclick="setChartRange('1d')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">24H</button>
+          <button onclick="setChartRange('1w')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">7D</button>
+          <button onclick="setChartRange('1m')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">30D</button>
+          <button onclick="setChartRange('1y')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1Y</button>
+        </div>
+
+        <div class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
+          <div class="lg:col-span-8 h-full min-h-0 relative overflow-hidden">
+            <canvas id="chartWindCanvas" class="w-full h-full block relative z-10"></canvas>
+          </div>
+          <div class="lg:col-span-4 hud-glass p-4 flex flex-col items-center justify-between h-full min-h-0 overflow-hidden">
+            <div class="text-2xl sm:text-3xl font-black uppercase text-[#FFE600] proj-glow-yellow">LIVE ANEMOMETER</div>
+            <div id="windSideVal" class="value-projector font-black text-white proj-text-shadow leading-none">0.00 m/s</div>
+            <div id="windSideZone" class="px-6 py-2 rounded-2xl bg-[#FFE600] text-[#0D0D0D] text-2xl font-black uppercase">CALM</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHART 3: ENVIRONMENT (TEMPERATURE) + LIVE ENV CARDS SIDE BY SIDE -->
+      <section id="hist-panel-env" class="hidden flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="flex flex-wrap items-baseline gap-4 sm:gap-6">
+            <h3 class="text-3xl sm:text-4xl lg:text-5xl font-black uppercase text-[#FFE600] proj-glow-yellow tracking-wider">ENVIRONMENT</h3>
+            <div id="chartEnvVal" class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#FFFFFF] proj-text-shadow">0.0 °C</div>
+          </div>
+          <button type="button" onclick="openMaximizeModal('env')" class="btn-chart-maximize !p-2" title="Maximize graph to full screen">
+            <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-5 gap-2 shrink-0">
+          <button onclick="setChartRange('1h')" class="range-btn active py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1H</button>
+          <button onclick="setChartRange('1d')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">24H</button>
+          <button onclick="setChartRange('1w')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">7D</button>
+          <button onclick="setChartRange('1m')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">30D</button>
+          <button onclick="setChartRange('1y')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1Y</button>
+        </div>
+
+        <div class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
+          <div class="lg:col-span-8 h-full min-h-0 relative overflow-hidden">
+            <canvas id="chartEnvCanvas" class="w-full h-full block relative z-10"></canvas>
+          </div>
+          <div class="lg:col-span-4 flex flex-col gap-2.5 h-full min-h-0">
+            <div class="hud-glass p-4 flex-1 flex flex-col justify-center items-center">
+              <div class="text-xl sm:text-2xl font-black text-[#FFE600] uppercase">TEMPERATURE</div>
+              <div id="envSideTemp" class="text-4xl sm:text-5xl font-black text-white mt-1">-- °C</div>
+            </div>
+            <div class="hud-glass p-4 flex-1 flex flex-col justify-center items-center">
+              <div class="text-xl sm:text-2xl font-black text-[#FFE600] uppercase">HUMIDITY</div>
+              <div id="envSideHum" class="text-4xl sm:text-5xl font-black text-white mt-1">-- %</div>
+            </div>
+            <div class="hud-glass p-4 flex-1 flex flex-col justify-center items-center">
+              <div class="text-xl sm:text-2xl font-black text-[#FFE600] uppercase">PRESSURE</div>
+              <div id="envSidePress" class="text-4xl sm:text-5xl font-black text-white mt-1">-- hPa</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FULL-SCREEN MAXIMIZED CHART MODAL -->
+    <div id="chartMaximizeModal" class="fixed inset-0 z-50 hidden bg-transparent p-3 sm:p-6 flex flex-col justify-between">
+      <div class="hud-glass px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-baseline gap-4 sm:gap-6">
+          <h2 id="modalChartTitle" class="font-black uppercase text-[#FFE600] proj-glow-yellow text-3xl sm:text-4xl lg:text-5xl tracking-wider">POWER LOAD</h2>
+          <div id="modalLiveReadout" class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#FFFFFF] proj-text-shadow">0.0 W</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+            <button onclick="setChartRange('1h')" class="range-btn active px-4 py-2 rounded-xl text-2xl sm:text-3xl">1H</button>
+            <button onclick="setChartRange('1d')" class="range-btn px-4 py-2 rounded-xl text-2xl sm:text-3xl">24H</button>
+            <button onclick="setChartRange('1w')" class="range-btn px-4 py-2 rounded-xl text-2xl sm:text-3xl">7D</button>
+            <button onclick="setChartRange('1m')" class="range-btn px-4 py-2 rounded-xl text-2xl sm:text-3xl">30D</button>
+            <button onclick="setChartRange('1y')" class="range-btn px-4 py-2 rounded-xl text-2xl sm:text-3xl">1Y</button>
+          </div>
+          <button type="button" onclick="closeMaximizeModal()" class="px-4 sm:px-6 py-2 rounded-2xl border-2 border-[#FF3D00] bg-[#FF3D00]/40 hover:bg-[#FF3D00] text-white text-lg sm:text-xl font-black tracking-wider transition shadow-lg cursor-pointer">
+            ✕ CLOSE FULL VIEW
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-glass my-3 flex-1 w-full p-2 sm:p-4 relative flex items-center justify-center overflow-hidden">
+        <canvas id="maximizedCanvas" class="w-full h-full block relative z-10"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_ROUTE = window.__INITIAL_ROUTE__ || 'twin';
+    const rigState = {
+      connected: false,
+      wind: 0,
+      temperature: 0,
+      humidity: 0,
+      pressure: 1013,
+      voltage: 0,
+      current: 0,
+      power: 0,
+      motorOn: false,
+      uptimeMin: 0,
+      downtimeMin: 0,
+      totalRunMin: 0,
+      totalIdleMin: 0,
+      audioMuted: false,
+      range: '1h',
+      modalType: null,
+      graphData: {
+        power: [],
+        wind: [],
+        temperature: [],
+        labels: []
+      }
+    };
+
+    function switchTab(tabName) {
+      ['twin', 'pump', 'history'].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+        if (btn) btn.classList.toggle('active', t === tabName);
+      });
+      if (tabName !== 'history') {
+        ['power', 'wind', 'env'].forEach(p => {
+          const hBtn = document.getElementById(`hist-tab-btn-${p}`);
+          if (hBtn) hBtn.classList.remove('active');
+        });
+      }
+      if (tabName === 'history') {
+        fetchGraphData(rigState.range);
+      }
+    }
+
+    function switchTwinSubTab(subName) {
+      switchTab('twin');
+      ['rig', 'power'].forEach(s => {
+        const viewEl = document.getElementById(`twin-sub-${s}`);
+        const btnEl = document.getElementById(`subtab-btn-${s}`);
+        if (viewEl) viewEl.classList.toggle('hidden', s !== subName);
+        if (btnEl) btnEl.classList.toggle('active', s === subName);
+      });
+    }
+
+    function switchHistorySubTab(chartType) {
+      switchTab('history');
+      ['power', 'wind', 'env'].forEach(p => {
+        const panelEl = document.getElementById(`hist-panel-${p}`);
+        const btnEl = document.getElementById(`hist-tab-btn-${p}`);
+        if (panelEl) panelEl.classList.toggle('hidden', p !== chartType);
+        if (btnEl) btnEl.classList.toggle('active', p === chartType);
+      });
+      requestAnimationFrame(drawAllCharts);
+    }
+
+    function setChartRange(range) {
+      rigState.range = range;
+      const map = { '1h': '1H', '1d': '24H', '1w': '7D', '1m': '30D', '1y': '1Y' };
+      document.querySelectorAll('.range-btn').forEach(b => {
+        if (Object.values(map).includes(b.textContent.trim())) {
+          b.classList.toggle('active', b.textContent.trim() === map[range]);
+        }
+      });
+      fetchGraphData(range);
+    }
+
+    function openMaximizeModal(type) {
+      rigState.modalType = type;
+      document.getElementById('chartMaximizeModal').classList.remove('hidden');
+      const titleEl = document.getElementById('modalChartTitle');
+      const readEl = document.getElementById('modalLiveReadout');
+      if (type === 'power') {
+        titleEl.textContent = 'POWER LOAD';
+        readEl.textContent = `${rigState.power.toFixed(1)} W`;
+      } else if (type === 'wind') {
+        titleEl.textContent = 'WIND SPEED';
+        readEl.textContent = `${rigState.wind.toFixed(2)} m/s`;
+      } else {
+        titleEl.textContent = 'ENVIRONMENT';
+        readEl.textContent = `${rigState.temperature.toFixed(1)} °C`;
+      }
+      requestAnimationFrame(drawMaximizedChart);
+    }
+
+    function closeMaximizeModal() {
+      rigState.modalType = null;
+      document.getElementById('chartMaximizeModal').classList.add('hidden');
+    }
+
+    function updateHUD() {
+      // Wind
+      const w = rigState.wind;
+      document.getElementById('windSpeedValue').textContent = `${w.toFixed(2)} m/s`;
+      document.getElementById('chartWindVal').textContent = `${w.toFixed(2)} m/s`;
+      document.getElementById('windSideVal').textContent = `${w.toFixed(2)} m/s`;
+      document.getElementById('windDigitalBar').style.width = `${Math.min(100, (w / 3) * 100).toFixed(1)}%`;
+
+      const zone = w >= 2.5 ? 'DANGER' : (w >= 2.0 ? 'HIGH' : (w >= 1.0 ? 'MODERATE' : 'CALM'));
+      const zoneBg = w >= 2.5 ? '#FF1744' : (w >= 2.0 ? '#FF6D00' : '#FFE600');
+      const zoneCol = w >= 2.0 ? '#FFFFFF' : '#0D0D0D';
+      ['windZoneBadge', 'windSideZone'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = zone; el.style.background = zoneBg; el.style.color = zoneCol; }
+      });
+
+      // Environment
+      document.getElementById('rigTempValue').textContent = `${rigState.temperature.toFixed(1)} °C`;
+      document.getElementById('rigTempBar').style.width = `${Math.max(0, Math.min(100, ((rigState.temperature + 10) / 70) * 100)).toFixed(1)}%`;
+      document.getElementById('rigHumValue').textContent = `${rigState.humidity.toFixed(0)} %`;
+      document.getElementById('rigHumBar').style.width = `${Math.max(0, Math.min(100, rigState.humidity)).toFixed(1)}%`;
+      document.getElementById('rigPressValue').textContent = `${rigState.pressure.toFixed(0)} hPa`;
+      document.getElementById('rigPressBar').style.width = `${Math.max(0, Math.min(100, ((rigState.pressure - 950) / 110) * 100)).toFixed(1)}%`;
+      document.getElementById('chartEnvVal').textContent = `${rigState.temperature.toFixed(1)} °C`;
+      document.getElementById('envSideTemp').textContent = `${rigState.temperature.toFixed(1)} °C`;
+      document.getElementById('envSideHum').textContent = `${rigState.humidity.toFixed(0)} %`;
+      document.getElementById('envSidePress').textContent = `${rigState.pressure.toFixed(0)} hPa`;
+
+      // Electrical
+      document.getElementById('voltageValue').textContent = `${rigState.voltage.toFixed(2)} V`;
+      document.getElementById('voltageDigitalBar').style.width = `${Math.max(0, Math.min(100, (rigState.voltage / 15) * 100)).toFixed(1)}%`;
+      document.getElementById('currentValue').textContent = `${rigState.current.toFixed(2)} A`;
+      document.getElementById('currentDigitalBar').style.width = `${Math.max(0, Math.min(100, (rigState.current / 10) * 100)).toFixed(1)}%`;
+      document.getElementById('powerValue').textContent = `${rigState.power.toFixed(1)} W`;
+      document.getElementById('chartPowerVal').textContent = `${rigState.power.toFixed(1)} W`;
+      document.getElementById('powerDigitalBar').style.width = `${Math.max(0, Math.min(100, (rigState.power / 150) * 100)).toFixed(1)}%`;
+
+      // Pump State & Runtime
+      const pumpText = rigState.motorOn ? 'RUNNING' : 'STOPPED';
+      ['rigPumpStatusBadge', 'pumpControlBigState'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = pumpText;
+        if (id === 'rigPumpStatusBadge') {
+          el.style.background = rigState.motorOn ? '#FFE600' : '#FF6D00';
+          el.style.color = rigState.motorOn ? '#0D0D0D' : '#FFFFFF';
+        }
+      });
+      document.getElementById('rigPlcConnText').textContent = rigState.connected ? 'PLC ONLINE' : 'PLC DISCONNECTED';
+      document.getElementById('pumpUptimeVal').textContent = `${rigState.uptimeMin.toFixed(1)} min`;
+      document.getElementById('pumpDowntimeVal').textContent = `${rigState.downtimeMin.toFixed(1)} min`;
+      document.getElementById('pumpTotalRunVal').textContent = `${rigState.totalRunMin.toFixed(1)} min`;
+      document.getElementById('pumpTotalIdleVal').textContent = `${rigState.totalIdleMin.toFixed(1)} min`;
+    }
+
+    function drawChart(canvasId, series, minVal, maxVal, yTitle) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || !canvas.parentElement) return;
+      const w = Math.max(340, canvas.parentElement.clientWidth);
+      const h = Math.max(220, canvas.parentElement.clientHeight);
+      if (w === 0 || h === 0) return;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      const padL = 120, padR = 28, padT = 28, padB = 68;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      ctx.clearRect(0, 0, w, h);
+
+      const data = series && series.length > 1 ? series : [0, 0];
+      const dMin = Math.min(minVal, ...data);
+      const dMax = Math.max(maxVal, ...data);
+
+      // Axes
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      // Y-Axis Title
+      ctx.save();
+      ctx.translate(22, padT + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#FFE600';
+      ctx.font = '900 26px "Chakra Petch", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(yTitle, 0, 0);
+      ctx.restore();
+
+      // Gridlines & Y Ticks
+      ctx.font = '900 22px "Chakra Petch", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        const val = dMax - ((dMax - dMin) * i) / 4;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(val.toFixed(1), padL - 10, y);
+      }
+
+      // Yellow #FFE600 Line Plot
+      ctx.save();
+      ctx.strokeStyle = '#FFE600';
+      ctx.lineWidth = 5;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.shadowColor = '#FFE600';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      data.forEach((v, idx) => {
+        const x = padL + (plotW * idx) / (data.length - 1);
+        const norm = (v - dMin) / (dMax - dMin || 1);
+        const y = padT + plotH - Math.max(0, Math.min(1, norm)) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      const lastX = padL + plotW;
+      const lastNorm = (data[data.length - 1] - dMin) / (dMax - dMin || 1);
+      const lastY = padT + plotH - Math.max(0, Math.min(1, lastNorm)) * plotH;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // X-Axis Labels
+      const lbls = rigState.graphData.labels;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 20px "Chakra Petch", sans-serif';
+      ctx.textAlign = 'center';
+      if (lbls && lbls.length >= 2) {
+        ctx.fillText(lbls[0], padL + 40, padT + plotH + 28);
+        ctx.fillText(lbls[Math.floor(lbls.length / 2)], padL + plotW / 2, padT + plotH + 28);
+        ctx.fillText(lbls[lbls.length - 1], padL + plotW - 35, padT + plotH + 28);
+      }
+    }
+
+    function drawAllCharts() {
+      drawChart('chartPowerCanvas', rigState.graphData.power, 0, 150, 'POWER (W)');
+      drawChart('chartWindCanvas', rigState.graphData.wind, 0, 3, 'WIND (m/s)');
+      drawChart('chartEnvCanvas', rigState.graphData.temperature, 0, 50, 'TEMP (°C)');
+    }
+
+    function drawMaximizedChart() {
+      if (!rigState.modalType) return;
+      if (rigState.modalType === 'power') drawChart('maximizedCanvas', rigState.graphData.power, 0, 150, 'POWER (W)');
+      else if (rigState.modalType === 'wind') drawChart('maximizedCanvas', rigState.graphData.wind, 0, 3, 'WIND (m/s)');
+      else drawChart('maximizedCanvas', rigState.graphData.temperature, 0, 50, 'TEMP (°C)');
+    }
+
+    async function pollAll() {
+      try {
+        const res = await fetch('/api/all', { cache: 'no-store' });
+        if (!res.ok) return;
+        const d = await res.json();
+        rigState.connected = Boolean(d.connected);
+        rigState.wind = Number(d.wind_speed) || 0;
+        rigState.temperature = Number(d.temperature) || 0;
+        rigState.humidity = Number(d.humidity) || 0;
+        rigState.pressure = Number(d.pressure) || 1013;
+        rigState.voltage = Number(d.motor_voltage) || 0;
+        rigState.current = Number(d.motor_current) || 0;
+        rigState.power = Number(d.motor_power) || 0;
+        rigState.motorOn = Number(d.motor_control) === 1;
+        rigState.uptimeMin = Number(d.motor_uptime_min) || 0;
+        rigState.downtimeMin = Number(d.motor_downtime_min) || 0;
+        rigState.totalRunMin = Number(d.motor_total_running_min) || 0;
+        rigState.totalIdleMin = Number(d.motor_total_idle_min) || 0;
+        updateHUD();
+      } catch (_) {}
+    }
+
+    async function fetchGraphData(scale) {
+      try {
+        const res = await fetch(`/api/graph/${encodeURIComponent(scale)}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const pts = Array.isArray(json.data) ? json.data : [];
+        rigState.graphData.power = pts.map(p => Number(p.power) || 0);
+        rigState.graphData.wind = pts.map(p => Number(p.wind) || 0);
+        rigState.graphData.temperature = pts.map(p => Number(p.temperature) || 0);
+        rigState.graphData.labels = pts.map(p => {
+          const dt = new Date((p.timestamp || 0) * 1000);
+          return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        });
+        drawAllCharts();
+        if (rigState.modalType) drawMaximizedChart();
+      } catch (_) {}
+    }
+
+    async function setPumpState(turnOn) {
+      try {
+        const res = await fetch(turnOn ? '/api/motor/on' : '/api/motor/off', { method: 'POST' });
+        if (res.ok) {
+          rigState.motorOn = turnOn;
+          updateHUD();
+          pollAll();
+        }
+      } catch (_) {}
+    }
+
+    async function pollAlerts() {
+      try {
+        const res = await fetch('/api/alerts', { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const alerts = Array.isArray(json.alerts) ? json.alerts : (Array.isArray(json) ? json : []);
+        const unread = alerts.filter(a => !a.is_read).length;
+        document.getElementById('alarmUnreadCount').textContent = `${unread} UNREAD`;
+        const box = document.getElementById('alarmListContainer');
+        if (!alerts.length) {
+          box.innerHTML = '<div class="rounded-2xl bg-black/35 border border-[#FFE600]/30 p-6 text-center text-2xl font-black text-white/70">NO ACTIVE ALARMS — ALL SYSTEMS NORMAL</div>';
+          return;
+        }
+        box.innerHTML = alerts.slice(0, 15).map(a => `
+          <div class="rounded-2xl bg-black/45 border-2 ${a.is_read ? 'border-white/20' : 'border-[#FF3D00]'} p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xl font-black text-[#FFE600] uppercase">${a.title || a.severity || 'ALERT'}</div>
+              <div class="text-xl font-bold text-white/90">${a.message || ''}</div>
+            </div>
+            ${a.is_read ? '<span class="text-xl font-black text-white/50">READ</span>' : `<button onclick="markAlertRead(${a.id})" class="range-btn px-4 py-1.5 rounded-xl text-xl">ACK</button>`}
+          </div>
+        `).join('');
+        if (unread > 0 && !rigState.audioMuted) {
+          const aud = document.getElementById('alarmAudio');
+          if (aud && aud.paused) aud.play().catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    async function markAlertRead(id) {
+      await fetch(`/api/alerts/${id}/read`, { method: 'POST' }).catch(() => {});
+      pollAlerts();
+    }
+
+    async function markAllAlertsRead() {
+      await fetch('/api/alerts/read_all', { method: 'POST' }).catch(() => {});
+      pollAlerts();
+    }
+
+    function toggleAudioMute() {
+      rigState.audioMuted = !rigState.audioMuted;
+      const btn = document.getElementById('audioToggleBtn');
+      btn.textContent = rigState.audioMuted ? 'AUDIO: OFF' : 'AUDIO: ON';
+      btn.classList.toggle('active', !rigState.audioMuted);
+    }
+
+    // Continuous smooth animations for Anemometer & Pump Motor Rotor
+    let anemAngle = 0, pumpAngle = 0;
+    function animateRotors() {
+      const windStep = Math.max(0.8, rigState.wind * 4.5);
+      anemAngle = (anemAngle + windStep) % 360;
+      const anemEl = document.getElementById('rigAnemometerRotor');
+      if (anemEl) anemEl.setAttribute('transform', `rotate(${anemAngle.toFixed(1)} 230 18)`);
+
+      if (rigState.motorOn) {
+        pumpAngle = (pumpAngle + 6) % 360;
+        const pumpEl = document.getElementById('pumpMotorRotor');
+        if (pumpEl) pumpEl.setAttribute('transform', `rotate(${pumpAngle.toFixed(1)} 38 38)`);
+      }
+      requestAnimationFrame(animateRotors);
+    }
+
+    window.addEventListener('resize', drawAllCharts);
+    document.addEventListener('DOMContentLoaded', () => {
+      if (INITIAL_ROUTE === 'pump') switchTab('pump');
+      else if (INITIAL_ROUTE === 'wind') switchHistorySubTab('wind');
+      else if (INITIAL_ROUTE === 'env') switchHistorySubTab('env');
+      else if (INITIAL_ROUTE === 'power_motor') switchTwinSubTab('power');
+
+      pollAll();
+      pollAlerts();
+      fetchGraphData('1h');
+      setInterval(pollAll, 2000);
+      setInterval(pollAlerts, 4000);
+      setInterval(() => {
+        if (!document.getElementById('view-history').classList.contains('hidden')) {
+          fetchGraphData(rigState.range);
+        }
+      }, 10000);
+      requestAnimationFrame(animateRotors);
+    });
+  </script>
+</body>
+</html>
+

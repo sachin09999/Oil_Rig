@@ -1,0 +1,20 @@
+# Python and build cache
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Database and runtime state files (prevent overwriting container runtime data during builds)
+plc_data.db
+plc_data.db-journal
+motor_runtime_state.json
+wind_speed_diagnostic_log.csv
+
+# Git & IDE
+.git/
+.gitignore
+.vscode/
+.idea/
+

@@ -1,0 +1,29 @@
+services:
+  oil-rig-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: oil_rig_dashboard
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      # Persist SQLite database and motor runtime state on host
+      - ./plc_data.db:/app/plc_data.db
+      - ./motor_runtime_state.json:/app/motor_runtime_state.json
+      - ./audio:/app/audio:ro
+    # Enable host networking if required to easily reach the USR-W630 on your LAN,
+    # or keep default bridge mode.
+    # network_mode: "host"
+
+  # Optional: Uncomment if you wish to run the ThingsBoard MQTT bridge simultaneously
+  # oil-rig-thingsboard:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: oil_rig_thingsboard
+  #   restart: unless-stopped
+  #   command: ["python", "oil_rig.py"]
+  #   volumes:
+  #     - ./motor_runtime_state.json:/app/motor_runtime_state.json
+
