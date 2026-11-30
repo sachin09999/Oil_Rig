@@ -354,8 +354,13 @@
     }
 
     async function setPump(turnOn) {
-      await fetch(turnOn ? '/api/motor/on' : '/api/motor/off', { method: 'POST' }).catch(() => {});
-      pollWidget();
+      try {
+        const res = await fetch(turnOn ? '/api/motor/on' : '/api/motor/off', { method: 'POST' });
+        if (res.ok) {
+          document.getElementById('wp-state').textContent = turnOn ? 'RUNNING' : 'STOPPED';
+          setTimeout(pollWidget, 800);
+        }
+      } catch (_) {}
     }
 
     function spinAnemometer() {

@@ -1245,7 +1245,7 @@
         if (res.ok) {
           rigState.motorOn = turnOn;
           updateHUD();
-          pollAll();
+          setTimeout(pollAll, 800);
         }
       } catch (_) {}
     }

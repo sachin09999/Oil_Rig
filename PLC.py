@@ -856,6 +856,7 @@ def read_plc_data():
 
 def write_motor_control(state):
     """Write motor command. state=1 ON, state=0 OFF."""
+    global plc_client
     if state not in (0, 1):
         return False
 
@@ -868,22 +869,34 @@ def write_motor_control(state):
         print(f"[SIMULATION] Motor switched to {'ON' if state else 'OFF'}")
         return True
 
-    with plc_lock:
-        if plc_client is None:
-            return False
-
-        try:
-            result = plc_client.write_register(
-                address=MOTOR_CONTROL_WRITE_ADDRESS,
-                value=state,
-                device_id=PLC_SLAVE_ID,
-            )
-        except Exception as exc:
-            print("[PLC] Motor write exception:", exc)
-            return False
+    result = None
+    for attempt in range(3):
+        with plc_lock:
+            if plc_client is None:
+                connect_plc()
+            if plc_client is not None:
+                try:
+                    result = plc_client.write_register(
+                        address=MOTOR_CONTROL_WRITE_ADDRESS,
+                        value=state,
+                        device_id=PLC_SLAVE_ID,
+                    )
+                except Exception as exc:
+                    print(f"[PLC] Motor write exception (attempt {attempt + 1}):", exc)
+                    result = None
+            if result is not None and not result.isError():
+                break
+            # Reset stale Modbus TCP socket before retrying
+            try:
+                if plc_client is not None:
+                    plc_client.close()
+            except Exception:
+                pass
+            plc_client = None
+        time.sleep(0.15)
 
     if result is None or result.isError():
-        print("[PLC] Motor write failed:", result)
+        print("[PLC] Motor write failed after retries:", result)
         return False
 
     print(f"[PLC] Motor command: {'ON' if state else 'OFF'}")
@@ -1003,6 +1016,8 @@ def plc_polling_loop():
 
             if data:
                 with data_lock:
+                    if time.time() - _last_manual_command_at < 2.5 and latest_data.get("motor_control") is not None:
+                        data["motor_control"] = latest_data["motor_control"]
                     latest_data.update(data)
                     sample = {key: data.get(key) for key in HISTORY_KEYS}
                     sample["t"] = data["last_update"]
