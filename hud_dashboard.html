@@ -274,15 +274,6 @@
             <span>PUMP CONTROL</span>
           </button>
 
-          <button id="hist-tab-btn-all" onclick="switchHistorySubTab('all')" class="nav-tab tab-projector font-black uppercase px-3 sm:px-4 py-2 flex items-center justify-center gap-2 cursor-pointer">
-            <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
-              <rect x="4" y="5" width="10" height="9" rx="2" stroke="currentColor" stroke-width="2.5"/>
-              <rect x="18" y="5" width="10" height="9" rx="2" stroke="currentColor" stroke-width="2.5"/>
-              <rect x="4" y="18" width="24" height="9" rx="2" stroke="currentColor" stroke-width="2.5"/>
-            </svg>
-            <span>ALL GRAPHS</span>
-          </button>
-
           <button id="hist-tab-btn-power" onclick="switchHistorySubTab('power')" class="nav-tab tab-projector font-black uppercase px-3 sm:px-4 py-2 flex items-center justify-center gap-2 cursor-pointer">
             <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
               <path d="M4 26H28M6 21L13 14L18 18L26 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -707,43 +698,6 @@
     <!-- ===================================================================== -->
     <main id="view-history" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3 h-full overflow-hidden">
 
-      <!-- CHART 0: ALL GRAPHS IN ONE UNIFIED VIEW -->
-      <section id="hist-panel-all" class="hidden flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2.5 h-full min-h-0 overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black uppercase text-[#FFE600] proj-glow-yellow tracking-wider">ALL TELEMETRY GRAPHS</h3>
-          <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
-            <button onclick="setChartRange('1h')" class="range-btn active py-1.5 px-3 rounded-xl text-lg sm:text-xl">1H</button>
-            <button onclick="setChartRange('1d')" class="range-btn py-1.5 px-3 rounded-xl text-lg sm:text-xl">24H</button>
-            <button onclick="setChartRange('1w')" class="range-btn py-1.5 px-3 rounded-xl text-lg sm:text-xl">7D</button>
-            <button onclick="setChartRange('1m')" class="range-btn py-1.5 px-3 rounded-xl text-lg sm:text-xl">30D</button>
-            <button onclick="setChartRange('1y')" class="range-btn py-1.5 px-3 rounded-xl text-lg sm:text-xl">1Y</button>
-          </div>
-        </div>
-        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 grid-rows-2 gap-2.5 overflow-hidden">
-          <div class="rounded-xl bg-black/25 border border-[#FFE600]/30 p-2.5 flex flex-col min-h-0 overflow-hidden">
-            <div class="flex items-center justify-between mb-1 shrink-0">
-              <span class="text-base sm:text-lg font-black uppercase text-[#FFE600]">POWER LOAD (W)</span>
-              <span id="allPowerLive" class="text-base sm:text-lg font-black text-white">0.0 W</span>
-            </div>
-            <div class="flex-1 min-h-0 relative"><canvas id="chartAllPowerCanvas"></canvas></div>
-          </div>
-          <div class="rounded-xl bg-black/25 border border-[#FFE600]/30 p-2.5 flex flex-col min-h-0 overflow-hidden">
-            <div class="flex items-center justify-between mb-1 shrink-0">
-              <span class="text-base sm:text-lg font-black uppercase text-[#FFE600]">WIND SPEED (m/s)</span>
-              <span id="allWindLive" class="text-base sm:text-lg font-black text-white">0.00 m/s</span>
-            </div>
-            <div class="flex-1 min-h-0 relative"><canvas id="chartAllWindCanvas"></canvas></div>
-          </div>
-          <div class="lg:col-span-2 rounded-xl bg-black/25 border border-[#FF6D00]/35 p-2.5 flex flex-col min-h-0 overflow-hidden">
-            <div class="flex items-center justify-between mb-1 shrink-0">
-              <span class="text-base sm:text-lg font-black uppercase text-[#FF8F00]">ENVIRONMENT (TEMP °C · HUMIDITY % · PRESSURE hPa)</span>
-              <span id="allEnvLive" class="text-base sm:text-lg font-black text-white">-- °C | -- % | -- hPa</span>
-            </div>
-            <div class="flex-1 min-h-0 relative"><canvas id="chartAllEnvCanvas"></canvas></div>
-          </div>
-        </div>
-      </section>
-
       <!-- CHART 1: POWER LOAD -->
       <section id="hist-panel-power" class="flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
         <div class="flex items-center justify-between gap-2 shrink-0">
@@ -807,19 +761,26 @@
         </div>
       </section>
 
-      <!-- CHART 3: ENVIRONMENT (TEMPERATURE) + LIVE ENV CARDS SIDE BY SIDE -->
+      <!-- CHART 3: ENVIRONMENT (TEMPERATURE / HUMIDITY / PRESSURE TABS) -->
       <section id="hist-panel-env" class="hidden flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
-        <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div class="flex flex-wrap items-baseline gap-4 sm:gap-6">
             <h3 class="text-3xl sm:text-4xl lg:text-5xl font-black uppercase text-[#FFE600] proj-glow-yellow tracking-wider">ENVIRONMENT</h3>
             <div id="chartEnvVal" class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#FFFFFF] proj-text-shadow">0.0 °C</div>
           </div>
-          <button type="button" onclick="openMaximizeModal('env')" class="btn-chart-maximize !p-2" title="Maximize graph to full screen">
-            <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline>
-              <line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>
-            </svg>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+              <button id="env-metric-btn-temperature" onclick="setEnvMetric('temperature')" class="env-metric-btn range-btn active py-2 px-3 sm:px-4 rounded-xl text-base sm:text-xl font-black uppercase">TEMPERATURE (°C)</button>
+              <button id="env-metric-btn-humidity" onclick="setEnvMetric('humidity')" class="env-metric-btn range-btn py-2 px-3 sm:px-4 rounded-xl text-base sm:text-xl font-black uppercase">HUMIDITY (%)</button>
+              <button id="env-metric-btn-pressure" onclick="setEnvMetric('pressure')" class="env-metric-btn range-btn py-2 px-3 sm:px-4 rounded-xl text-base sm:text-xl font-black uppercase">PRESSURE (hPa)</button>
+            </div>
+            <button type="button" onclick="openMaximizeModal('env')" class="btn-chart-maximize !p-2" title="Maximize graph to full screen">
+              <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-5 gap-2 shrink-0">
@@ -828,12 +789,6 @@
           <button onclick="setChartRange('1w')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">7D</button>
           <button onclick="setChartRange('1m')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">30D</button>
           <button onclick="setChartRange('1y')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1Y</button>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 shrink-0">
-          <button id="env-metric-btn-temperature" onclick="setEnvMetric('temperature')" class="env-metric-btn range-btn active py-2 px-3 rounded-xl text-lg sm:text-2xl font-black uppercase">TEMPERATURE (°C)</button>
-          <button id="env-metric-btn-humidity" onclick="setEnvMetric('humidity')" class="env-metric-btn range-btn py-2 px-3 rounded-xl text-lg sm:text-2xl font-black uppercase">HUMIDITY (%)</button>
-          <button id="env-metric-btn-pressure" onclick="setEnvMetric('pressure')" class="env-metric-btn range-btn py-2 px-3 rounded-xl text-lg sm:text-2xl font-black uppercase">PRESSURE (hPa)</button>
         </div>
 
         <div class="flex-1 min-h-0 w-full relative rounded-xl bg-black/25 border border-[#FFE600]/30 p-2 overflow-hidden">
@@ -907,7 +862,7 @@
         if (btn) btn.classList.toggle('active', t === tabName);
       });
       if (tabName !== 'history') {
-        ['all', 'power', 'wind', 'env'].forEach(p => {
+        ['power', 'wind', 'env'].forEach(p => {
           const hBtn = document.getElementById(`hist-tab-btn-${p}`);
           if (hBtn) hBtn.classList.remove('active');
         });
@@ -929,7 +884,7 @@
 
     function switchHistorySubTab(chartType) {
       switchTab('history');
-      ['all', 'power', 'wind', 'env'].forEach(p => {
+      ['power', 'wind', 'env'].forEach(p => {
         const panelEl = document.getElementById(`hist-panel-${p}`);
         const btnEl = document.getElementById(`hist-tab-btn-${p}`);
         if (panelEl) panelEl.classList.toggle('hidden', p !== chartType);
@@ -1223,9 +1178,6 @@
       renderSingleLineChart('chartPowerCanvas', rigState.graphData.power, 'Power Load', 'W', '#FFE600', 0, 150);
       renderSingleLineChart('chartWindCanvas', rigState.graphData.wind, 'Wind Speed', 'm/s', '#FFE600', 0, 3);
       renderEnvSelectedChart('chartEnvCanvas');
-      renderSingleLineChart('chartAllPowerCanvas', rigState.graphData.power, 'Power Load', 'W', '#FFE600', 0, 150);
-      renderSingleLineChart('chartAllWindCanvas', rigState.graphData.wind, 'Wind Speed', 'm/s', '#FFE600', 0, 3);
-      renderEnvMultiChart('chartAllEnvCanvas');
     }
 
     function drawMaximizedChart() {
