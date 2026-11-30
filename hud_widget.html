@@ -294,15 +294,16 @@
         const res = await fetch('/api/all', { cache: 'no-store' });
         if (!res.ok) return;
         const d = await res.json();
-        const w = Number(d.wind_speed) || 0;
-        const t = Number(d.temperature) || 0;
-        const h = Number(d.humidity) || 0;
-        const pr = Number(d.pressure) || 1013;
-        const v = Number(d.motor_voltage) || 0;
-        const c = Number(d.motor_current) || 0;
-        const p = Number(d.motor_power) || 0;
+        const numOrNull = (val) => (val === null || val === undefined || val === '' || Number.isNaN(Number(val))) ? null : Number(val);
+        const w = numOrNull(d.wind_speed);
+        const t = numOrNull(d.temperature);
+        const h = numOrNull(d.humidity);
+        const pr = numOrNull(d.pressure);
+        const v = numOrNull(d.motor_voltage);
+        const c = numOrNull(d.motor_current);
+        const p = numOrNull(d.motor_power);
         const on = Number(d.motor_control) === 1;
-        currentWind = w;
+        currentWind = w ?? 0;
 
         // Pump
         document.getElementById('wp-conn').textContent = d.connected ? 'PLC ONLINE' : 'OFFLINE';
@@ -316,44 +317,47 @@
             ? 'px-2.5 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600]/20 text-[#FFE600] border border-[#FFE600]/70'
             : 'px-2.5 py-1 rounded-lg text-xs font-black uppercase bg-[#FF3D00]/25 text-[#FF8F00] border border-[#FF6D00]/60';
         }
-        document.getElementById('wp-up').textContent = `${(Number(d.motor_uptime_min) || 0).toFixed(1)}m`;
-        document.getElementById('wp-down').textContent = `${(Number(d.motor_downtime_min) || 0).toFixed(1)}m`;
+        document.getElementById('wp-up').textContent = `${(numOrNull(d.motor_uptime_min) ?? 0).toFixed(1)}m`;
+        document.getElementById('wp-down').textContent = `${(numOrNull(d.motor_downtime_min) ?? 0).toFixed(1)}m`;
 
         // Anemometer
-        document.getElementById('wa-val').innerHTML = `${w.toFixed(2)} <span class="text-sm font-bold text-[#FFE600]">m/s</span>`;
-        document.getElementById('wa-bar').style.width = `${Math.min(100, (w / 3) * 100).toFixed(1)}%`;
-        const zone = w >= 2.5 ? 'DANGER' : (w >= 2.0 ? 'HIGH' : (w >= 1.0 ? 'MODERATE' : 'CALM'));
+        const wVal = w ?? 0;
+        document.getElementById('wa-val').innerHTML = w === null
+          ? `-- <span class="text-sm font-bold text-[#FFE600]">m/s</span>`
+          : `${w.toFixed(2)} <span class="text-sm font-bold text-[#FFE600]">m/s</span>`;
+        document.getElementById('wa-bar').style.width = `${Math.min(100, (wVal / 3) * 100).toFixed(1)}%`;
+        const zone = w === null ? 'OFFLINE' : (w >= 2.5 ? 'DANGER' : (w >= 2.0 ? 'HIGH' : (w >= 1.0 ? 'MODERATE' : 'CALM')));
         const zEl = document.getElementById('wa-zone');
         zEl.textContent = zone;
-        zEl.style.background = w >= 2.5 ? '#FF1744' : (w >= 2.0 ? '#FF6D00' : '#FFE600');
-        zEl.style.color = w >= 2.0 ? '#FFFFFF' : '#0D0D0D';
+        zEl.style.background = w === null ? 'rgba(255,255,255,0.18)' : (w >= 2.5 ? '#FF1744' : (w >= 2.0 ? '#FF6D00' : '#FFE600'));
+        zEl.style.color = (w === null || w >= 2.0) ? '#FFFFFF' : '#0D0D0D';
 
         // Sensors
         const wsConn = document.getElementById('ws-conn');
         if (wsConn) wsConn.textContent = d.connected ? 'PLC ONLINE' : 'OFFLINE';
-        document.getElementById('ws-temp').textContent = `${t.toFixed(1)} °C`;
-        document.getElementById('ws-temp-bar').style.width = `${Math.max(0, Math.min(100, ((t + 10) / 70) * 100)).toFixed(1)}%`;
-        document.getElementById('ws-hum').textContent = `${h.toFixed(0)} %`;
-        document.getElementById('ws-hum-bar').style.width = `${Math.max(0, Math.min(100, h)).toFixed(1)}%`;
-        document.getElementById('ws-press').textContent = `${pr.toFixed(0)} hPa`;
-        document.getElementById('ws-press-bar').style.width = `${Math.max(0, Math.min(100, ((pr - 950) / 110) * 100)).toFixed(1)}%`;
+        document.getElementById('ws-temp').textContent = t === null ? '-- °C' : `${t.toFixed(1)} °C`;
+        document.getElementById('ws-temp-bar').style.width = t === null ? '0%' : `${Math.max(0, Math.min(100, ((t + 10) / 70) * 100)).toFixed(1)}%`;
+        document.getElementById('ws-hum').textContent = h === null ? '-- %' : `${h.toFixed(0)} %`;
+        document.getElementById('ws-hum-bar').style.width = h === null ? '0%' : `${Math.max(0, Math.min(100, h)).toFixed(1)}%`;
+        document.getElementById('ws-press').textContent = pr === null ? '-- hPa' : `${pr.toFixed(0)} hPa`;
+        document.getElementById('ws-press-bar').style.width = pr === null ? '0%' : `${Math.max(0, Math.min(100, ((pr - 950) / 110) * 100)).toFixed(1)}%`;
 
         // Power
-        document.getElementById('wpw-v').textContent = `${v.toFixed(2)} V`;
-        document.getElementById('wpw-v-bar').style.width = `${Math.min(100, (v / 15) * 100).toFixed(1)}%`;
-        document.getElementById('wpw-c').textContent = `${c.toFixed(2)} A`;
-        document.getElementById('wpw-c-bar').style.width = `${Math.min(100, (c / 10) * 100).toFixed(1)}%`;
-        document.getElementById('wpw-p').textContent = `${p.toFixed(1)} W`;
-        document.getElementById('wpw-p-bar').style.width = `${Math.min(100, (p / 150) * 100).toFixed(1)}%`;
+        document.getElementById('wpw-v').textContent = v === null ? '-- V' : `${v.toFixed(2)} V`;
+        document.getElementById('wpw-v-bar').style.width = v === null ? '0%' : `${Math.min(100, (v / 15) * 100).toFixed(1)}%`;
+        document.getElementById('wpw-c').textContent = c === null ? '-- A' : `${c.toFixed(2)} A`;
+        document.getElementById('wpw-c-bar').style.width = c === null ? '0%' : `${Math.min(100, (c / 10) * 100).toFixed(1)}%`;
+        document.getElementById('wpw-p').textContent = p === null ? '-- W' : `${p.toFixed(1)} W`;
+        document.getElementById('wpw-p-bar').style.width = p === null ? '0%' : `${Math.min(100, (p / 150) * 100).toFixed(1)}%`;
 
         // All
         const wallConn = document.getElementById('wall-conn');
         if (wallConn) wallConn.textContent = d.connected ? 'PLC ONLINE' : 'OFFLINE';
-        document.getElementById('wall-wind').textContent = `${w.toFixed(2)} m/s`;
-        document.getElementById('wall-temp').textContent = `${t.toFixed(1)} °C`;
-        document.getElementById('wall-hum').textContent = `${h.toFixed(0)} %`;
-        document.getElementById('wall-press').textContent = `${pr.toFixed(0)} hPa`;
-        document.getElementById('wall-power').textContent = `${p.toFixed(1)} W`;
+        document.getElementById('wall-wind').textContent = w === null ? '-- m/s' : `${w.toFixed(2)} m/s`;
+        document.getElementById('wall-temp').textContent = t === null ? '-- °C' : `${t.toFixed(1)} °C`;
+        document.getElementById('wall-hum').textContent = h === null ? '-- %' : `${h.toFixed(0)} %`;
+        document.getElementById('wall-press').textContent = pr === null ? '-- hPa' : `${pr.toFixed(0)} hPa`;
+        document.getElementById('wall-power').textContent = p === null ? '-- W' : `${p.toFixed(1)} W`;
         document.getElementById('wall-pump').textContent = on ? 'RUNNING' : 'STOPPED';
       } catch (_) {}
     }

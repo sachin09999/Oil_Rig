@@ -7,6 +7,10 @@ services:
     restart: unless-stopped
     ports:
       - "5001:5000"
+    environment:
+      - SIMULATE_PLC=0
+      - PLC_IP=10.10.12.76
+      - PLC_PORT=8899
     volumes:
       # Persist SQLite database and motor runtime state on host
       - ./plc_data.db:/app/plc_data.db

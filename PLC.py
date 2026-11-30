@@ -62,8 +62,8 @@ PLC_IP = os.environ.get("PLC_IP", "10.10.12.76")
 PLC_PORT = int(os.environ.get("PLC_PORT", 8899))
 PLC_SLAVE_ID = int(os.environ.get("PLC_SLAVE_ID", 1))
 
-# Enable local simulation when working offline without physical PLC / USR-W630
-SIMULATION_MODE = os.environ.get("SIMULATE_PLC", "1").lower() in ("1", "true", "yes")
+# Enable local simulation only when explicitly requested via SIMULATE_PLC=1
+SIMULATION_MODE = os.environ.get("SIMULATE_PLC", "0").lower() in ("1", "true", "yes")
 
 BASE_ADDRESS = 4096
 REGISTER_COUNT = 12
