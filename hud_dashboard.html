@@ -830,24 +830,14 @@
           <button onclick="setChartRange('1y')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1Y</button>
         </div>
 
-        <div class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
-          <div class="lg:col-span-8 h-full min-h-0 relative rounded-xl bg-black/25 border border-[#FFE600]/30 p-2 overflow-hidden">
-            <canvas id="chartEnvCanvas"></canvas>
-          </div>
-          <div class="lg:col-span-4 flex flex-col gap-2.5 h-full min-h-0">
-            <div class="hud-glass p-4 flex-1 flex flex-col justify-center items-center">
-              <div class="text-xl sm:text-2xl font-black text-[#FFE600] uppercase">TEMPERATURE</div>
-              <div id="envSideTemp" class="text-4xl sm:text-5xl font-black text-white mt-1">-- °C</div>
-            </div>
-            <div class="hud-glass p-4 flex-1 flex flex-col justify-center items-center">
-              <div class="text-xl sm:text-2xl font-black text-[#FFE600] uppercase">HUMIDITY</div>
-              <div id="envSideHum" class="text-4xl sm:text-5xl font-black text-white mt-1">-- %</div>
-            </div>
-            <div class="hud-glass p-4 flex-1 flex flex-col justify-center items-center">
-              <div class="text-xl sm:text-2xl font-black text-[#FFE600] uppercase">PRESSURE</div>
-              <div id="envSidePress" class="text-4xl sm:text-5xl font-black text-white mt-1">-- hPa</div>
-            </div>
-          </div>
+        <div class="grid grid-cols-3 gap-2 shrink-0">
+          <button id="env-metric-btn-temperature" onclick="setEnvMetric('temperature')" class="env-metric-btn range-btn active py-2 px-3 rounded-xl text-lg sm:text-2xl font-black uppercase">TEMPERATURE (°C)</button>
+          <button id="env-metric-btn-humidity" onclick="setEnvMetric('humidity')" class="env-metric-btn range-btn py-2 px-3 rounded-xl text-lg sm:text-2xl font-black uppercase">HUMIDITY (%)</button>
+          <button id="env-metric-btn-pressure" onclick="setEnvMetric('pressure')" class="env-metric-btn range-btn py-2 px-3 rounded-xl text-lg sm:text-2xl font-black uppercase">PRESSURE (hPa)</button>
+        </div>
+
+        <div class="flex-1 min-h-0 w-full relative rounded-xl bg-black/25 border border-[#FFE600]/30 p-2 overflow-hidden">
+          <canvas id="chartEnvCanvas"></canvas>
         </div>
       </section>
     </main>
@@ -897,6 +887,7 @@
       totalIdleMin: 0,
       audioMuted: false,
       range: '1h',
+      envMetric: 'temperature',
       modalType: null,
       graphData: {
         power: [],
@@ -1011,9 +1002,12 @@
       if (allP) allP.textContent = `${rigState.power.toFixed(1)} W`;
       if (allW) allW.textContent = `${rigState.wind.toFixed(2)} m/s`;
       if (allE) allE.textContent = `${rigState.temperature.toFixed(1)} °C | ${rigState.humidity.toFixed(0)} % | ${rigState.pressure.toFixed(0)} hPa`;
-      document.getElementById('envSideTemp').textContent = `${rigState.temperature.toFixed(1)} °C`;
-      document.getElementById('envSideHum').textContent = `${rigState.humidity.toFixed(0)} %`;
-      document.getElementById('envSidePress').textContent = `${rigState.pressure.toFixed(0)} hPa`;
+      const envValEl = document.getElementById('chartEnvVal');
+      if (envValEl) {
+        if (rigState.envMetric === 'humidity') envValEl.textContent = `${rigState.humidity.toFixed(0)} %`;
+        else if (rigState.envMetric === 'pressure') envValEl.textContent = `${rigState.pressure.toFixed(0)} hPa`;
+        else envValEl.textContent = `${rigState.temperature.toFixed(1)} °C`;
+      }
 
       // Electrical
       document.getElementById('voltageValue').textContent = `${rigState.voltage.toFixed(2)} V`;
@@ -1204,10 +1198,31 @@
       });
     }
 
+    function setEnvMetric(metric) {
+      rigState.envMetric = metric;
+      ['temperature', 'humidity', 'pressure'].forEach(m => {
+        const b = document.getElementById(`env-metric-btn-${m}`);
+        if (b) b.classList.toggle('active', m === metric);
+      });
+      updateHUD();
+      renderEnvSelectedChart('chartEnvCanvas');
+      if (rigState.modalType === 'env') drawMaximizedChart();
+    }
+
+    function renderEnvSelectedChart(canvasId) {
+      if (rigState.envMetric === 'humidity') {
+        renderSingleLineChart(canvasId, rigState.graphData.humidity, 'Humidity', '%', '#38BDF8', undefined, undefined);
+      } else if (rigState.envMetric === 'pressure') {
+        renderSingleLineChart(canvasId, rigState.graphData.pressure, 'Pressure', 'hPa', '#FF8F00', undefined, undefined);
+      } else {
+        renderSingleLineChart(canvasId, rigState.graphData.temperature, 'Temperature', '°C', '#FFE600', undefined, undefined);
+      }
+    }
+
     function drawAllCharts() {
       renderSingleLineChart('chartPowerCanvas', rigState.graphData.power, 'Power Load', 'W', '#FFE600', 0, 150);
       renderSingleLineChart('chartWindCanvas', rigState.graphData.wind, 'Wind Speed', 'm/s', '#FFE600', 0, 3);
-      renderEnvMultiChart('chartEnvCanvas');
+      renderEnvSelectedChart('chartEnvCanvas');
       renderSingleLineChart('chartAllPowerCanvas', rigState.graphData.power, 'Power Load', 'W', '#FFE600', 0, 150);
       renderSingleLineChart('chartAllWindCanvas', rigState.graphData.wind, 'Wind Speed', 'm/s', '#FFE600', 0, 3);
       renderEnvMultiChart('chartAllEnvCanvas');
@@ -1217,7 +1232,7 @@
       if (!rigState.modalType) return;
       if (rigState.modalType === 'power') renderSingleLineChart('maximizedCanvas', rigState.graphData.power, 'Power Load', 'W', '#FFE600', 0, 150);
       else if (rigState.modalType === 'wind') renderSingleLineChart('maximizedCanvas', rigState.graphData.wind, 'Wind Speed', 'm/s', '#FFE600', 0, 3);
-      else renderEnvMultiChart('maximizedCanvas');
+      else renderEnvSelectedChart('maximizedCanvas');
     }
 
     async function pollAll() {
