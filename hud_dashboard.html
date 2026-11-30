@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Oil Rig Digital Twin — Projector HUD</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -271,6 +272,15 @@
               <path d="M18 4L8 18H16L14 28L24 14H16L18 4Z" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/>
             </svg>
             <span>PUMP CONTROL</span>
+          </button>
+
+          <button id="hist-tab-btn-all" onclick="switchHistorySubTab('all')" class="nav-tab tab-projector font-black uppercase px-3 sm:px-4 py-2 flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
+              <rect x="4" y="5" width="10" height="9" rx="2" stroke="currentColor" stroke-width="2.5"/>
+              <rect x="18" y="5" width="10" height="9" rx="2" stroke="currentColor" stroke-width="2.5"/>
+              <rect x="4" y="18" width="24" height="9" rx="2" stroke="currentColor" stroke-width="2.5"/>
+            </svg>
+            <span>ALL GRAPHS</span>
           </button>
 
           <button id="hist-tab-btn-power" onclick="switchHistorySubTab('power')" class="nav-tab tab-projector font-black uppercase px-3 sm:px-4 py-2 flex items-center justify-center gap-2 cursor-pointer">
@@ -697,6 +707,43 @@
     <!-- ===================================================================== -->
     <main id="view-history" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3 h-full overflow-hidden">
 
+      <!-- CHART 0: ALL GRAPHS IN ONE UNIFIED VIEW -->
+      <section id="hist-panel-all" class="hidden flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2.5 h-full min-h-0 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <h3 class="text-2xl sm:text-3xl lg:text-4xl font-black uppercase text-[#FFE600] proj-glow-yellow tracking-wider">ALL TELEMETRY GRAPHS</h3>
+          <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+            <button onclick="setChartRange('1h')" class="range-btn active py-1.5 px-3 rounded-xl text-lg sm:text-xl">1H</button>
+            <button onclick="setChartRange('1d')" class="range-btn py-1.5 px-3 rounded-xl text-lg sm:text-xl">24H</button>
+            <button onclick="setChartRange('1w')" class="range-btn py-1.5 px-3 rounded-xl text-lg sm:text-xl">7D</button>
+            <button onclick="setChartRange('1m')" class="range-btn py-1.5 px-3 rounded-xl text-lg sm:text-xl">30D</button>
+            <button onclick="setChartRange('1y')" class="range-btn py-1.5 px-3 rounded-xl text-lg sm:text-xl">1Y</button>
+          </div>
+        </div>
+        <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 grid-rows-2 gap-2.5 overflow-hidden">
+          <div class="rounded-xl bg-black/25 border border-[#FFE600]/30 p-2.5 flex flex-col min-h-0 overflow-hidden">
+            <div class="flex items-center justify-between mb-1 shrink-0">
+              <span class="text-base sm:text-lg font-black uppercase text-[#FFE600]">POWER LOAD (W)</span>
+              <span id="allPowerLive" class="text-base sm:text-lg font-black text-white">0.0 W</span>
+            </div>
+            <div class="flex-1 min-h-0 relative"><canvas id="chartAllPowerCanvas"></canvas></div>
+          </div>
+          <div class="rounded-xl bg-black/25 border border-[#FFE600]/30 p-2.5 flex flex-col min-h-0 overflow-hidden">
+            <div class="flex items-center justify-between mb-1 shrink-0">
+              <span class="text-base sm:text-lg font-black uppercase text-[#FFE600]">WIND SPEED (m/s)</span>
+              <span id="allWindLive" class="text-base sm:text-lg font-black text-white">0.00 m/s</span>
+            </div>
+            <div class="flex-1 min-h-0 relative"><canvas id="chartAllWindCanvas"></canvas></div>
+          </div>
+          <div class="lg:col-span-2 rounded-xl bg-black/25 border border-[#FF6D00]/35 p-2.5 flex flex-col min-h-0 overflow-hidden">
+            <div class="flex items-center justify-between mb-1 shrink-0">
+              <span class="text-base sm:text-lg font-black uppercase text-[#FF8F00]">ENVIRONMENT (TEMP °C · HUMIDITY % · PRESSURE hPa)</span>
+              <span id="allEnvLive" class="text-base sm:text-lg font-black text-white">-- °C | -- % | -- hPa</span>
+            </div>
+            <div class="flex-1 min-h-0 relative"><canvas id="chartAllEnvCanvas"></canvas></div>
+          </div>
+        </div>
+      </section>
+
       <!-- CHART 1: POWER LOAD -->
       <section id="hist-panel-power" class="flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
         <div class="flex items-center justify-between gap-2 shrink-0">
@@ -784,20 +831,8 @@
         </div>
 
         <div class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
-          <div class="lg:col-span-8 h-full min-h-0 grid grid-rows-2 gap-2.5 overflow-hidden">
-            <div class="relative min-h-0 rounded-xl bg-black/25 border border-[#FFE600]/30 p-1.5 overflow-hidden">
-              <div class="absolute top-1.5 right-3 z-20 flex items-center gap-3 text-xs sm:text-sm font-black uppercase">
-                <span class="flex items-center gap-1.5 text-[#FFE600]"><span class="w-3 h-3 rounded-full bg-[#FFE600] inline-block"></span>TEMP (°C)</span>
-                <span class="flex items-center gap-1.5 text-[#38BDF8]"><span class="w-3 h-3 rounded-full bg-[#38BDF8] inline-block"></span>HUMIDITY (%)</span>
-              </div>
-              <canvas id="chartEnvCanvas" class="w-full h-full block relative z-10"></canvas>
-            </div>
-            <div class="relative min-h-0 rounded-xl bg-black/25 border border-[#FF6D00]/35 p-1.5 overflow-hidden">
-              <div class="absolute top-1.5 right-3 z-20 flex items-center gap-1.5 text-xs sm:text-sm font-black uppercase text-[#FF8F00]">
-                <span class="w-3 h-3 rounded-full bg-[#FF8F00] inline-block"></span>PRESSURE (hPa)
-              </div>
-              <canvas id="chartEnvPressCanvas" class="w-full h-full block relative z-10"></canvas>
-            </div>
+          <div class="lg:col-span-8 h-full min-h-0 relative rounded-xl bg-black/25 border border-[#FFE600]/30 p-2 overflow-hidden">
+            <canvas id="chartEnvCanvas"></canvas>
           </div>
           <div class="lg:col-span-4 flex flex-col gap-2.5 h-full min-h-0">
             <div class="hud-glass p-4 flex-1 flex flex-col justify-center items-center">
@@ -881,7 +916,7 @@
         if (btn) btn.classList.toggle('active', t === tabName);
       });
       if (tabName !== 'history') {
-        ['power', 'wind', 'env'].forEach(p => {
+        ['all', 'power', 'wind', 'env'].forEach(p => {
           const hBtn = document.getElementById(`hist-tab-btn-${p}`);
           if (hBtn) hBtn.classList.remove('active');
         });
@@ -903,7 +938,7 @@
 
     function switchHistorySubTab(chartType) {
       switchTab('history');
-      ['power', 'wind', 'env'].forEach(p => {
+      ['all', 'power', 'wind', 'env'].forEach(p => {
         const panelEl = document.getElementById(`hist-panel-${p}`);
         const btnEl = document.getElementById(`hist-tab-btn-${p}`);
         if (panelEl) panelEl.classList.toggle('hidden', p !== chartType);
@@ -970,6 +1005,12 @@
       document.getElementById('rigPressValue').textContent = `${rigState.pressure.toFixed(0)} hPa`;
       document.getElementById('rigPressBar').style.width = `${Math.max(0, Math.min(100, ((rigState.pressure - 950) / 110) * 100)).toFixed(1)}%`;
       document.getElementById('chartEnvVal').textContent = `${rigState.temperature.toFixed(1)} °C  |  ${rigState.humidity.toFixed(0)} %  |  ${rigState.pressure.toFixed(0)} hPa`;
+      const allP = document.getElementById('allPowerLive');
+      const allW = document.getElementById('allWindLive');
+      const allE = document.getElementById('allEnvLive');
+      if (allP) allP.textContent = `${rigState.power.toFixed(1)} W`;
+      if (allW) allW.textContent = `${rigState.wind.toFixed(2)} m/s`;
+      if (allE) allE.textContent = `${rigState.temperature.toFixed(1)} °C | ${rigState.humidity.toFixed(0)} % | ${rigState.pressure.toFixed(0)} hPa`;
       document.getElementById('envSideTemp').textContent = `${rigState.temperature.toFixed(1)} °C`;
       document.getElementById('envSideHum').textContent = `${rigState.humidity.toFixed(0)} %`;
       document.getElementById('envSidePress').textContent = `${rigState.pressure.toFixed(0)} hPa`;
@@ -1001,214 +1042,182 @@
       document.getElementById('pumpTotalIdleVal').textContent = `${rigState.totalIdleMin.toFixed(1)} min`;
     }
 
-    function drawChart(canvasId, series, minVal, maxVal, yTitle, lineColor = '#FFE600', autoScale = false) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas || !canvas.parentElement) return;
-      const w = Math.max(340, canvas.parentElement.clientWidth);
-      const h = Math.max(160, canvas.parentElement.clientHeight);
-      if (w === 0 || h === 0) return;
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      const padL = 120, padR = 28, padT = 28, padB = 56;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
-      ctx.clearRect(0, 0, w, h);
+    const chartInstances = {};
 
-      const raw = Array.isArray(series) ? series.filter(v => v !== null && v !== undefined && !Number.isNaN(v)) : [];
-      const data = raw.length > 1 ? raw : (raw.length === 1 ? [raw[0], raw[0]] : [0, 0]);
-      let dMin = autoScale ? Math.min(...data) : Math.min(minVal, ...data);
-      let dMax = autoScale ? Math.max(...data) : Math.max(maxVal, ...data);
-      if (autoScale) {
-        const span = Math.max(0.5, dMax - dMin);
-        dMin -= span * 0.15;
-        dMax += span * 0.15;
-      }
-
-      // Axes
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(padL, padT);
-      ctx.lineTo(padL, padT + plotH);
-      ctx.lineTo(padL + plotW, padT + plotH);
-      ctx.stroke();
-
-      // Y-Axis Title
-      ctx.save();
-      ctx.translate(22, padT + plotH / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillStyle = '#FFE600';
-      ctx.font = '900 26px "Chakra Petch", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(yTitle, 0, 0);
-      ctx.restore();
-
-      // Gridlines & Y Ticks
-      ctx.font = '900 22px "Chakra Petch", sans-serif';
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= 4; i++) {
-        const y = padT + (plotH * i) / 4;
-        const val = dMax - ((dMax - dMin) * i) / 4;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
-        ctx.lineWidth = 1.8;
-        ctx.setLineDash([4, 6]);
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(w - padR, y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(val.toFixed(1), padL - 10, y);
-      }
-
-      // Line Plot
-      ctx.save();
-      ctx.strokeStyle = lineColor;
-      ctx.lineWidth = 5;
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.shadowColor = lineColor;
-      ctx.shadowBlur = 18;
-      ctx.beginPath();
-      data.forEach((v, idx) => {
-        const x = padL + (plotW * idx) / (data.length - 1);
-        const norm = (v - dMin) / (dMax - dMin || 1);
-        const y = padT + plotH - Math.max(0, Math.min(1, norm)) * plotH;
-        if (idx === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
-      const lastX = padL + plotW;
-      const lastNorm = (data[data.length - 1] - dMin) / (dMax - dMin || 1);
-      const lastY = padT + plotH - Math.max(0, Math.min(1, lastNorm)) * plotH;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(lastX, lastY, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // X-Axis Labels
-      const lbls = rigState.graphData.labels;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 20px "Chakra Petch", sans-serif';
-      ctx.textAlign = 'center';
-      if (lbls && lbls.length >= 2) {
-        ctx.fillText(lbls[0], padL + 40, padT + plotH + 28);
-        ctx.fillText(lbls[Math.floor(lbls.length / 2)], padL + plotW / 2, padT + plotH + 28);
-        ctx.fillText(lbls[lbls.length - 1], padL + plotW - 35, padT + plotH + 28);
-      }
+    function makeGradient(ctx, colorHex) {
+      const g = ctx.createLinearGradient(0, 0, 0, 320);
+      const rgb = colorHex === '#38BDF8' ? '56,189,248' : (colorHex === '#FF8F00' ? '255,143,0' : '255,230,0');
+      g.addColorStop(0, `rgba(${rgb}, 0.35)`);
+      g.addColorStop(1, `rgba(${rgb}, 0.02)`);
+      return g;
     }
 
-    function drawDualEnvChart(canvasId, tempSeries, humSeries) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas || !canvas.parentElement) return;
-      const w = Math.max(340, canvas.parentElement.clientWidth);
-      const h = Math.max(160, canvas.parentElement.clientHeight);
-      if (w === 0 || h === 0) return;
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      const padL = 105, padR = 95, padT = 28, padB = 52;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
-      ctx.clearRect(0, 0, w, h);
-
-      const tRaw = Array.isArray(tempSeries) ? tempSeries.filter(v => v !== null && !Number.isNaN(v)) : [];
-      const hRaw = Array.isArray(humSeries) ? humSeries.filter(v => v !== null && !Number.isNaN(v)) : [];
-      const tData = tRaw.length > 1 ? tRaw : (tRaw.length === 1 ? [tRaw[0], tRaw[0]] : [0, 0]);
-      const hData = hRaw.length > 1 ? hRaw : (hRaw.length === 1 ? [hRaw[0], hRaw[0]] : [0, 0]);
-
-      let tMin = Math.min(...tData), tMax = Math.max(...tData);
-      const tSpan = Math.max(1.0, tMax - tMin);
-      tMin -= tSpan * 0.15; tMax += tSpan * 0.15;
-
-      let hMin = Math.min(...hData), hMax = Math.max(...hData);
-      const hSpan = Math.max(2.0, hMax - hMin);
-      hMin -= hSpan * 0.15; hMax += hSpan * 0.15;
-
-      // Axes
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(padL, padT);
-      ctx.lineTo(padL, padT + plotH);
-      ctx.lineTo(padL + plotW, padT + plotH);
-      ctx.lineTo(padL + plotW, padT);
-      ctx.stroke();
-
-      // Gridlines + Left (Temp) & Right (Humidity) Y Ticks
-      ctx.font = '900 18px "Chakra Petch", sans-serif';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= 4; i++) {
-        const y = padT + (plotH * i) / 4;
-        const tv = tMax - ((tMax - tMin) * i) / 4;
-        const hv = hMax - ((hMax - hMin) * i) / 4;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 6]);
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(padL + plotW, y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#FFE600';
-        ctx.fillText(tv.toFixed(1), padL - 10, y);
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#38BDF8';
-        ctx.fillText(hv.toFixed(1), padL + plotW + 10, y);
-      }
-
-      const plotSeries = (arr, sMin, sMax, color) => {
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 4;
-        ctx.lineJoin = 'round';
-        ctx.lineCap = 'round';
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        arr.forEach((v, idx) => {
-          const x = padL + (plotW * idx) / (arr.length - 1);
-          const norm = (v - sMin) / (sMax - sMin || 1);
-          const y = padT + plotH - Math.max(0, Math.min(1, norm)) * plotH;
-          if (idx === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-        ctx.restore();
+    function baseChartOptions(yScales, showLegend = false) {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 250 },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            display: showLegend,
+            labels: {
+              color: '#FFFFFF',
+              usePointStyle: true,
+              pointStyle: 'circle',
+              font: { family: 'Chakra Petch', weight: '700', size: 13 }
+            }
+          },
+          tooltip: {
+            enabled: true,
+            backgroundColor: 'rgba(10, 14, 22, 0.92)',
+            titleColor: '#FFE600',
+            bodyColor: '#FFFFFF',
+            borderColor: 'rgba(255, 230, 0, 0.75)',
+            borderWidth: 1.5,
+            padding: 10,
+            titleFont: { family: 'Chakra Petch', weight: '700', size: 14 },
+            bodyFont: { family: 'Chakra Petch', weight: '700', size: 14 },
+            displayColors: true
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(255,255,255,0.1)' },
+            ticks: { color: '#FFFFFF', maxTicksLimit: 7, font: { family: 'Chakra Petch', weight: '700', size: 12 } }
+          },
+          ...yScales
+        }
       };
+    }
 
-      plotSeries(tData, tMin, tMax, '#FFE600');
-      plotSeries(hData, hMin, hMax, '#38BDF8');
+    function renderSingleLineChart(canvasId, series, label, unit, color, minY, maxY) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+      const labels = (rigState.graphData.labels && rigState.graphData.labels.length) ? rigState.graphData.labels : ['--'];
+      const data = (series && series.length) ? series : [null];
+      if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
+      chartInstances[canvasId] = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: `${label} (${unit})`,
+            data,
+            borderColor: color,
+            backgroundColor: makeGradient(ctx, color),
+            borderWidth: 3,
+            pointRadius: 0,
+            pointHoverRadius: 6,
+            pointHoverBackgroundColor: '#FFFFFF',
+            pointHoverBorderColor: color,
+            pointHoverBorderWidth: 2.5,
+            tension: 0.32,
+            fill: true,
+            spanGaps: true
+          }]
+        },
+        options: baseChartOptions({
+          y: {
+            min: minY,
+            suggestedMax: maxY,
+            grid: { color: 'rgba(255,255,255,0.14)' },
+            ticks: { color: '#FFFFFF', font: { family: 'Chakra Petch', weight: '700', size: 12 } }
+          }
+        }, false)
+      });
+    }
 
-      // X-Axis Labels
-      const lbls = rigState.graphData.labels;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 18px "Chakra Petch", sans-serif';
-      ctx.textAlign = 'center';
-      if (lbls && lbls.length >= 2) {
-        ctx.fillText(lbls[0], padL + 40, padT + plotH + 24);
-        ctx.fillText(lbls[Math.floor(lbls.length / 2)], padL + plotW / 2, padT + plotH + 24);
-        ctx.fillText(lbls[lbls.length - 1], padL + plotW - 35, padT + plotH + 24);
-      }
+    function renderEnvMultiChart(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || typeof Chart === 'undefined') return;
+      const ctx = canvas.getContext('2d');
+      const labels = (rigState.graphData.labels && rigState.graphData.labels.length) ? rigState.graphData.labels : ['--'];
+      if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
+      chartInstances[canvasId] = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Temperature (°C)',
+              data: rigState.graphData.temperature,
+              yAxisID: 'yTemp',
+              borderColor: '#FFE600',
+              backgroundColor: makeGradient(ctx, '#FFE600'),
+              borderWidth: 3,
+              pointRadius: 0,
+              pointHoverRadius: 6,
+              tension: 0.32,
+              fill: true,
+              spanGaps: true
+            },
+            {
+              label: 'Humidity (%)',
+              data: rigState.graphData.humidity,
+              yAxisID: 'yHum',
+              borderColor: '#38BDF8',
+              backgroundColor: makeGradient(ctx, '#38BDF8'),
+              borderWidth: 3,
+              pointRadius: 0,
+              pointHoverRadius: 6,
+              tension: 0.32,
+              fill: true,
+              spanGaps: true
+            },
+            {
+              label: 'Pressure (hPa)',
+              data: rigState.graphData.pressure,
+              yAxisID: 'yPress',
+              borderColor: '#FF8F00',
+              backgroundColor: 'transparent',
+              borderWidth: 3,
+              pointRadius: 0,
+              pointHoverRadius: 6,
+              tension: 0.32,
+              fill: false,
+              spanGaps: true
+            }
+          ]
+        },
+        options: baseChartOptions({
+          yTemp: {
+            type: 'linear',
+            position: 'left',
+            grid: { color: 'rgba(255,255,255,0.12)' },
+            ticks: { color: '#FFE600', font: { family: 'Chakra Petch', weight: '700', size: 12 } }
+          },
+          yHum: {
+            type: 'linear',
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            ticks: { color: '#38BDF8', font: { family: 'Chakra Petch', weight: '700', size: 12 } }
+          },
+          yPress: {
+            type: 'linear',
+            position: 'right',
+            grid: { drawOnChartArea: false },
+            ticks: { color: '#FF8F00', font: { family: 'Chakra Petch', weight: '700', size: 12 } }
+          }
+        }, true)
+      });
     }
 
     function drawAllCharts() {
-      drawChart('chartPowerCanvas', rigState.graphData.power, 0, 150, 'POWER (W)');
-      drawChart('chartWindCanvas', rigState.graphData.wind, 0, 3, 'WIND (m/s)');
-      drawDualEnvChart('chartEnvCanvas', rigState.graphData.temperature, rigState.graphData.humidity);
-      drawChart('chartEnvPressCanvas', rigState.graphData.pressure, 950, 1050, 'PRESS (hPa)', '#FF8F00', true);
+      renderSingleLineChart('chartPowerCanvas', rigState.graphData.power, 'Power Load', 'W', '#FFE600', 0, 150);
+      renderSingleLineChart('chartWindCanvas', rigState.graphData.wind, 'Wind Speed', 'm/s', '#FFE600', 0, 3);
+      renderEnvMultiChart('chartEnvCanvas');
+      renderSingleLineChart('chartAllPowerCanvas', rigState.graphData.power, 'Power Load', 'W', '#FFE600', 0, 150);
+      renderSingleLineChart('chartAllWindCanvas', rigState.graphData.wind, 'Wind Speed', 'm/s', '#FFE600', 0, 3);
+      renderEnvMultiChart('chartAllEnvCanvas');
     }
 
     function drawMaximizedChart() {
       if (!rigState.modalType) return;
-      if (rigState.modalType === 'power') drawChart('maximizedCanvas', rigState.graphData.power, 0, 150, 'POWER (W)');
-      else if (rigState.modalType === 'wind') drawChart('maximizedCanvas', rigState.graphData.wind, 0, 3, 'WIND (m/s)');
-      else drawDualEnvChart('maximizedCanvas', rigState.graphData.temperature, rigState.graphData.humidity);
+      if (rigState.modalType === 'power') renderSingleLineChart('maximizedCanvas', rigState.graphData.power, 'Power Load', 'W', '#FFE600', 0, 150);
+      else if (rigState.modalType === 'wind') renderSingleLineChart('maximizedCanvas', rigState.graphData.wind, 'Wind Speed', 'm/s', '#FFE600', 0, 3);
+      else renderEnvMultiChart('maximizedCanvas');
     }
 
     async function pollAll() {
