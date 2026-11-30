@@ -234,7 +234,7 @@
   <div class="hud-scaled-shell relative z-10 flex flex-col h-full w-full p-2 sm:p-2.5 lg:p-3 gap-2 overflow-hidden">
 
     <!-- TOP HEADER & UNIFIED NAVIGATION BAR -->
-    <header class="hud-glass px-3 sm:px-4 py-1.5 shrink-0 flex flex-wrap 2xl:flex-nowrap items-center justify-between gap-2">
+    <header id="mainHeader" class="hud-glass px-3 sm:px-4 py-1.5 shrink-0 flex flex-wrap 2xl:flex-nowrap items-center justify-between gap-2">
       <!-- Left: Digital Twin Sub-Tabs -->
       <div class="flex items-center gap-2 sm:gap-2.5">
         <nav class="flex items-center gap-3 sm:gap-4" aria-label="Digital Twin Sub-Views">
@@ -905,6 +905,10 @@
 
     function openMaximizeModal(type) {
       rigState.modalType = type;
+      const hdr = document.getElementById('mainHeader');
+      const hist = document.getElementById('view-history');
+      if (hdr) hdr.classList.add('hidden');
+      if (hist) hist.classList.add('hidden');
       document.getElementById('chartMaximizeModal').classList.remove('hidden');
       const titleEl = document.getElementById('modalChartTitle');
       const readEl = document.getElementById('modalLiveReadout');
@@ -915,8 +919,16 @@
         titleEl.textContent = 'WIND SPEED';
         readEl.textContent = `${rigState.wind.toFixed(2)} m/s`;
       } else {
-        titleEl.textContent = 'ENVIRONMENT (TEMP & HUMIDITY)';
-        readEl.textContent = `${rigState.temperature.toFixed(1)} °C | ${rigState.humidity.toFixed(0)} % | ${rigState.pressure.toFixed(0)} hPa`;
+        if (rigState.envMetric === 'humidity') {
+          titleEl.textContent = 'ENVIRONMENT — HUMIDITY';
+          readEl.textContent = `${rigState.humidity.toFixed(0)} %`;
+        } else if (rigState.envMetric === 'pressure') {
+          titleEl.textContent = 'ENVIRONMENT — PRESSURE';
+          readEl.textContent = `${rigState.pressure.toFixed(0)} hPa`;
+        } else {
+          titleEl.textContent = 'ENVIRONMENT — TEMPERATURE';
+          readEl.textContent = `${rigState.temperature.toFixed(1)} °C`;
+        }
       }
       requestAnimationFrame(drawMaximizedChart);
     }
@@ -924,6 +936,11 @@
     function closeMaximizeModal() {
       rigState.modalType = null;
       document.getElementById('chartMaximizeModal').classList.add('hidden');
+      const hdr = document.getElementById('mainHeader');
+      const hist = document.getElementById('view-history');
+      if (hdr) hdr.classList.remove('hidden');
+      if (hist) hist.classList.remove('hidden');
+      requestAnimationFrame(drawAllCharts);
     }
 
     function updateHUD() {
@@ -1034,10 +1051,10 @@
               display: true,
               text: 'TIME',
               color: '#FFE600',
-              font: { family: 'Chakra Petch', weight: '700', size: 52 }
+              font: { family: 'Chakra Petch', weight: '700', size: 22 }
             },
             grid: { color: 'rgba(255,255,255,0.1)' },
-            ticks: { color: '#FFFFFF', padding: 14, maxTicksLimit: 7, font: { family: 'Chakra Petch', weight: '700', size: 50 } }
+            ticks: { color: '#FFFFFF', padding: 8, maxRotation: 0, autoSkip: true, maxTicksLimit: 6, font: { family: 'Chakra Petch', weight: '700', size: 20 } }
           },
           ...yScales
         }
@@ -1079,10 +1096,10 @@
               display: true,
               text: `${label.toUpperCase()} (${unit})`,
               color: color,
-              font: { family: 'Chakra Petch', weight: '700', size: 52 }
+              font: { family: 'Chakra Petch', weight: '700', size: 22 }
             },
             grid: { color: 'rgba(255,255,255,0.14)' },
-            ticks: { color: '#FFFFFF', padding: 14, font: { family: 'Chakra Petch', weight: '700', size: 50 } }
+            ticks: { color: '#FFFFFF', padding: 8, font: { family: 'Chakra Petch', weight: '700', size: 20 } }
           }
         }, false)
       });
