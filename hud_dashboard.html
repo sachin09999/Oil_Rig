@@ -1178,9 +1178,9 @@
 
     function renderEnvSelectedChart(canvasId) {
       if (rigState.envMetric === 'humidity') {
-        renderSingleLineChart(canvasId, rigState.graphData.humidity, 'Humidity', '%', '#38BDF8', undefined, undefined);
+        renderSingleLineChart(canvasId, rigState.graphData.humidity, 'Humidity', '%', '#FFE600', undefined, undefined);
       } else if (rigState.envMetric === 'pressure') {
-        renderSingleLineChart(canvasId, rigState.graphData.pressure, 'Pressure', 'hPa', '#FF8F00', undefined, undefined);
+        renderSingleLineChart(canvasId, rigState.graphData.pressure, 'Pressure', 'hPa', '#FFE600', undefined, undefined);
       } else {
         renderSingleLineChart(canvasId, rigState.graphData.temperature, 'Temperature', '°C', '#FFE600', undefined, undefined);
       }
