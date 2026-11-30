@@ -1032,8 +1032,14 @@
         },
         scales: {
           x: {
+            title: {
+              display: true,
+              text: 'TIME',
+              color: '#FFE600',
+              font: { family: 'Chakra Petch', weight: '700', size: 16 }
+            },
             grid: { color: 'rgba(255,255,255,0.1)' },
-            ticks: { color: '#FFFFFF', maxTicksLimit: 7, font: { family: 'Chakra Petch', weight: '700', size: 12 } }
+            ticks: { color: '#FFFFFF', maxTicksLimit: 7, font: { family: 'Chakra Petch', weight: '700', size: 15 } }
           },
           ...yScales
         }
@@ -1071,8 +1077,14 @@
           y: {
             min: minY,
             suggestedMax: maxY,
+            title: {
+              display: true,
+              text: `${label.toUpperCase()} (${unit})`,
+              color: color,
+              font: { family: 'Chakra Petch', weight: '700', size: 16 }
+            },
             grid: { color: 'rgba(255,255,255,0.14)' },
-            ticks: { color: '#FFFFFF', font: { family: 'Chakra Petch', weight: '700', size: 12 } }
+            ticks: { color: '#FFFFFF', font: { family: 'Chakra Petch', weight: '700', size: 15 } }
           }
         }, false)
       });
