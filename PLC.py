@@ -183,6 +183,16 @@ def init_db():
     ''')
     cursor.execute('CREATE INDEX IF NOT EXISTS idx_daily_date ON daily_agg(day_date)')
 
+    # Migrate older databases that lack newly added aggregate columns
+    for tbl, cols in (
+        ("hourly_agg", ("motor_voltage_avg", "motor_current_avg", "motor_power_avg")),
+        ("daily_agg", ("motor_voltage_avg", "motor_current_avg", "motor_power_max", "motor_power_avg")),
+    ):
+        existing = {r[1] for r in cursor.execute(f"PRAGMA table_info({tbl})").fetchall()}
+        for col in cols:
+            if col not in existing:
+                cursor.execute(f"ALTER TABLE {tbl} ADD COLUMN {col} REAL")
+
     # Table 4: Alarm inbox (kept forever, like mail)
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS alerts (
