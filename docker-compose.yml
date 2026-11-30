@@ -6,7 +6,7 @@ services:
     container_name: oil_rig_dashboard
     restart: unless-stopped
     ports:
-      - "5000:5000"
+      - "5001:5000"
     volumes:
       # Persist SQLite database and motor runtime state on host
       - ./plc_data.db:/app/plc_data.db

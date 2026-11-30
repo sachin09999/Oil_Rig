@@ -75,14 +75,14 @@
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-[#FF6D00] pulse-dot" id="wp-dot"></span>
-        <span class="text-xs font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">PUMP CONTROL</span>
+        <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">PUMP CONTROL</span>
       </div>
       <span id="wp-conn" class="px-2 py-0.5 rounded-full text-[13px] font-bold uppercase tracking-wider bg-white/10 text-white/75 border border-white/15">CONNECTING</span>
     </div>
 
     <div class="sub-tile p-3 flex items-center justify-between gap-3">
       <div>
-        <div class="text-[13px] font-bold uppercase tracking-wider text-white/55">MOTOR STATUS</div>
+        <div class="text-sm font-bold uppercase tracking-wider text-white/65">MOTOR STATUS</div>
         <div id="wp-state" class="text-2xl font-black tracking-wide text-white leading-tight mt-0.5">STOPPED</div>
       </div>
       <span id="wp-badge" class="px-2.5 py-1 rounded-lg text-xs font-black uppercase bg-[#FF3D00]/25 text-[#FF8F00] border border-[#FF6D00]/60">OFF</span>
@@ -99,11 +99,11 @@
 
     <div class="grid grid-cols-2 gap-2">
       <div class="sub-tile px-2.5 py-1.5 flex items-center justify-between">
-        <span class="text-[13px] font-bold uppercase text-[#FFE600]">UPTIME</span>
+        <span class="text-sm font-bold uppercase text-[#FFE600]">UPTIME</span>
         <span id="wp-up" class="text-sm font-black text-white">0.0m</span>
       </div>
       <div class="sub-tile px-2.5 py-1.5 flex items-center justify-between">
-        <span class="text-[13px] font-bold uppercase text-[#FF8F00]">DOWNTIME</span>
+        <span class="text-sm font-bold uppercase text-[#FF8F00]">DOWNTIME</span>
         <span id="wp-down" class="text-sm font-black text-white">0.0m</span>
       </div>
     </div>
@@ -114,7 +114,7 @@
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-[#FFE600] pulse-dot"></span>
-        <span class="text-xs font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o">ENVIRONMENT SENSORS</span>
+        <span class="text-base font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o">ENVIRONMENT SENSORS</span>
       </div>
       <span id="ws-conn" class="text-[13px] font-bold uppercase tracking-wider text-white/60">LIVE</span>
     </div>
@@ -123,7 +123,7 @@
       <!-- Temperature -->
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
         <div class="flex items-baseline justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#FF8F00]">TEMPERATURE</span>
+          <span class="text-base font-bold uppercase tracking-wider text-[#FF8F00]">TEMPERATURE</span>
           <span id="ws-temp" class="text-xl font-black text-white leading-none">-- °C</span>
         </div>
         <div class="led-track w-full">
@@ -135,7 +135,7 @@
       <!-- Humidity -->
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
         <div class="flex items-baseline justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#FFE600]">HUMIDITY</span>
+          <span class="text-base font-bold uppercase tracking-wider text-[#FFE600]">HUMIDITY</span>
           <span id="ws-hum" class="text-xl font-black text-white leading-none">-- %</span>
         </div>
         <div class="led-track w-full">
@@ -147,7 +147,7 @@
       <!-- Pressure -->
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
         <div class="flex items-baseline justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#FF8F00]">PRESSURE</span>
+          <span class="text-base font-bold uppercase tracking-wider text-[#FF8F00]">PRESSURE</span>
           <span id="ws-press" class="text-xl font-black text-white leading-none">-- hPa</span>
         </div>
         <div class="led-track w-full">
@@ -162,7 +162,7 @@
   <section id="w-anemometer" class="hidden widget-card w-full max-w-[430px] p-3.5 flex flex-col gap-3">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <span class="text-xs font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">ANEMOMETER</span>
+        <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">ANEMOMETER</span>
         <span id="wa-zone" class="px-2 py-0.5 rounded-md bg-[#FFE600] text-[#0D0D0D] font-black text-[13px] uppercase">CALM</span>
       </div>
       <svg class="w-9 h-9 shrink-0" viewBox="0 0 64 64">
@@ -178,7 +178,7 @@
     </div>
 
     <div class="sub-tile py-3 px-4 flex items-baseline justify-between">
-      <span class="text-[14px] font-bold uppercase tracking-wider text-white/60">WIND SPEED</span>
+      <span class="text-base font-bold uppercase tracking-wider text-white/70">WIND SPEED</span>
       <div id="wa-val" class="text-3xl font-black text-white leading-none">0.00 <span class="text-sm font-bold text-[#FFE600]">m/s</span></div>
     </div>
 
@@ -198,7 +198,7 @@
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-[#FF6D00] pulse-dot"></span>
-        <span class="text-xs font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o">POWER & ELECTRICAL</span>
+        <span class="text-base font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o">POWER & ELECTRICAL</span>
       </div>
       <span class="text-[13px] font-bold uppercase tracking-wider text-white/60">LIVE</span>
     </div>
@@ -206,7 +206,7 @@
     <div class="flex flex-col gap-2">
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
         <div class="flex items-baseline justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#FFE600]">VOLTAGE</span>
+          <span class="text-base font-bold uppercase tracking-wider text-[#FFE600]">VOLTAGE</span>
           <span id="wpw-v" class="text-xl font-black text-white leading-none">0.00 V</span>
         </div>
         <div class="led-track w-full">
@@ -217,7 +217,7 @@
 
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
         <div class="flex items-baseline justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#FF8F00]">CURRENT</span>
+          <span class="text-base font-bold uppercase tracking-wider text-[#FF8F00]">CURRENT</span>
           <span id="wpw-c" class="text-xl font-black text-white leading-none">0.00 A</span>
         </div>
         <div class="led-track w-full">
@@ -228,7 +228,7 @@
 
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
         <div class="flex items-baseline justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#FF8F00]">POWER</span>
+          <span class="text-base font-bold uppercase tracking-wider text-[#FF8F00]">POWER</span>
           <span id="wpw-p" class="text-xl font-black text-white leading-none">0.0 W</span>
         </div>
         <div class="led-track w-full">
@@ -244,34 +244,34 @@
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-[#FFE600] pulse-dot"></span>
-        <span class="text-xs font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">OIL RIG TELEMETRY</span>
+        <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">OIL RIG TELEMETRY</span>
       </div>
       <span id="wall-conn" class="text-[13px] font-bold uppercase tracking-wider text-white/65">LIVE</span>
     </div>
 
     <div class="grid grid-cols-3 gap-2">
       <div class="sub-tile p-2 text-center">
-        <div class="text-[13px] font-bold text-[#FFE600] uppercase">WIND</div>
+        <div class="text-sm font-bold text-[#FFE600] uppercase">WIND</div>
         <div id="wall-wind" class="text-base font-black text-white mt-0.5">0.00 m/s</div>
       </div>
       <div class="sub-tile p-2 text-center">
-        <div class="text-[13px] font-bold text-[#FF8F00] uppercase">TEMP</div>
+        <div class="text-sm font-bold text-[#FF8F00] uppercase">TEMP</div>
         <div id="wall-temp" class="text-base font-black text-white mt-0.5">-- °C</div>
       </div>
       <div class="sub-tile p-2 text-center">
-        <div class="text-[13px] font-bold text-[#FFE600] uppercase">HUMIDITY</div>
+        <div class="text-sm font-bold text-[#FFE600] uppercase">HUMIDITY</div>
         <div id="wall-hum" class="text-base font-black text-white mt-0.5">-- %</div>
       </div>
       <div class="sub-tile p-2 text-center">
-        <div class="text-[13px] font-bold text-[#FF8F00] uppercase">PRESSURE</div>
+        <div class="text-sm font-bold text-[#FF8F00] uppercase">PRESSURE</div>
         <div id="wall-press" class="text-base font-black text-white mt-0.5">-- hPa</div>
       </div>
       <div class="sub-tile p-2 text-center">
-        <div class="text-[13px] font-bold text-[#FFE600] uppercase">POWER</div>
+        <div class="text-sm font-bold text-[#FFE600] uppercase">POWER</div>
         <div id="wall-power" class="text-base font-black text-white mt-0.5">0.0 W</div>
       </div>
       <div class="sub-tile p-2 text-center">
-        <div class="text-[13px] font-bold text-[#FF8F00] uppercase">PUMP</div>
+        <div class="text-sm font-bold text-[#FF8F00] uppercase">PUMP</div>
         <div id="wall-pump" class="text-base font-black text-white mt-0.5">STOPPED</div>
       </div>
     </div>
