@@ -401,7 +401,7 @@ UI_LIMITS = {
 app = Flask(__name__)
 
 plc_client = None
-plc_lock = threading.Lock()
+plc_lock = threading.RLock()
 data_lock = threading.Lock()
 
 latest_data = {
@@ -871,9 +871,9 @@ def write_motor_control(state):
 
     result = None
     for attempt in range(3):
+        if plc_client is None:
+            connect_plc()
         with plc_lock:
-            if plc_client is None:
-                connect_plc()
             if plc_client is not None:
                 try:
                     result = plc_client.write_register(
