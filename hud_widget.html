@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Oil Rig HUD Widget</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -191,7 +188,7 @@
 
   <!-- 3. ANEMOMETER / WIND + NOTIFICATIONS (SIDE BY SIDE) -->
   <section id="w-anemometer" class="hidden w-full max-w-[880px] grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
-    <div class="widget-card p-3.5 flex flex-col justify-between gap-2.5 md:h-[310px]">
+    <div class="widget-card p-3.5 flex flex-col justify-between gap-2.5 md:h-[345px] overflow-hidden">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="text-xl font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">ANEMOMETER</span>
@@ -242,48 +239,24 @@
     </div>
 
     <!-- Side-by-Side Notifications Panel -->
-    <div class="widget-card-orange p-3.5 flex flex-col gap-2.5 md:h-[310px] overflow-hidden">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
+    <div class="widget-card-orange p-3.5 flex flex-col gap-2.5 md:h-[345px] overflow-hidden">
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
           <span class="p-1.5 rounded-lg border border-[#FF6D00]/70 bg-[#FF6D00]/15 text-[#FFE600] shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
               <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
             </svg>
           </span>
-          <span class="text-xl font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o truncate">NOTIFICATIONS</span>
+          <span class="text-base font-extrabold uppercase tracking-wider text-[#FF8F00] glow-o whitespace-nowrap">NOTIFICATIONS</span>
           <span id="wa-unread-badge" class="px-2 py-0.5 rounded-md text-xs font-black uppercase bg-white/10 text-white/70 border border-white/15 shrink-0">0</span>
         </div>
-        <button onclick="markAllAlertsRead()" class="px-2.5 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600]/15 hover:bg-[#FFE600]/30 text-[#FFE600] border border-[#FFE600]/50 cursor-pointer shrink-0">
+        <button onclick="markAllAlertsRead()" class="px-2 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600]/15 hover:bg-[#FFE600]/30 text-[#FFE600] border border-[#FFE600]/50 cursor-pointer shrink-0">
           Mark All
         </button>
       </div>
       <div id="wa-alerts-list" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-0.5">
         <div class="sub-tile p-3 text-center text-sm text-white/60 my-auto">Loading alerts...</div>
-      </div>
-    </div>
-
-    <!-- Full-Width Pan & Zoom Wind History Graph -->
-    <div class="md:col-span-2 widget-card p-3.5 flex flex-col gap-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">WIND TREND</span>
-          <span class="text-xs font-bold text-white/60 uppercase">Scroll to zoom • Drag to pan</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="setWindGraphScale('1h')" data-wscale="1h" class="wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer">1H</button>
-          <button onclick="setWindGraphScale('1d')" data-wscale="1d" class="wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1D</button>
-          <button onclick="setWindGraphScale('1w')" data-wscale="1w" class="wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1W</button>
-          <button onclick="setWindGraphScale('1m')" data-wscale="1m" class="wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1M</button>
-          <button onclick="setWindGraphScale('1y')" data-wscale="1y" class="wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1Y</button>
-          <span class="w-px h-4 bg-white/20 mx-0.5"></span>
-          <button onclick="zoomWindGraph(1.3)" title="Zoom In" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white text-xs font-black cursor-pointer">+</button>
-          <button onclick="zoomWindGraph(0.75)" title="Zoom Out" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white text-xs font-black cursor-pointer">−</button>
-          <button onclick="resetWindGraphZoom()" title="Reset Zoom" class="px-2 py-0.5 rounded bg-[#FF6D00]/25 hover:bg-[#FF6D00]/45 text-[#FF8F00] border border-[#FF6D00]/60 text-xs font-black uppercase cursor-pointer">Reset</button>
-        </div>
-      </div>
-      <div class="sub-tile p-2 h-[175px] relative">
-        <canvas id="wa-graph-canvas" class="w-full h-full cursor-grab"></canvas>
       </div>
     </div>
   </section>
@@ -779,9 +752,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       showActiveWidget();
       pollWidget();
-      pollWindGraph();
       setInterval(pollWidget, 2000);
-      setInterval(pollWindGraph, 5000);
       requestAnimationFrame(spinAnemometer);
     });
   </script>
