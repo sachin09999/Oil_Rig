@@ -6,6 +6,8 @@
   <title>Oil Rig Digital Twin — Projector HUD</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -894,6 +896,9 @@
 
     function setChartRange(range) {
       rigState.range = range;
+      Object.values(chartInstances).forEach(inst => {
+        if (inst && typeof inst.resetZoom === 'function') inst.resetZoom('none');
+      });
       const map = { '1h': '1H', '1d': '24H', '1w': '7D', '1m': '30D', '1y': '1Y' };
       document.querySelectorAll('.range-btn').forEach(b => {
         if (Object.values(map).includes(b.textContent.trim())) {
@@ -1016,12 +1021,87 @@
       return g;
     }
 
-    function baseChartOptions(yScales, showLegend = false) {
+    function formatRigXAxisTick(tsMs, range) {
+      const dt = new Date(tsMs);
+      if (Number.isNaN(dt.getTime())) return '';
+      if (range === '1y') return dt.toLocaleDateString([], { month: 'short', year: '2-digit' });
+      if (range === '1w' || range === '1m') return dt.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    function buildRigAlignedTicks(minMs, maxMs, range) {
+      if (!Number.isFinite(minMs) || !Number.isFinite(maxMs) || maxMs <= minMs) return [];
+      const ticks = [];
+      if (range === '1y') {
+        const d = new Date(minMs);
+        d.setDate(1); d.setHours(0, 0, 0, 0);
+        if (d.getTime() < minMs) d.setMonth(d.getMonth() + 1);
+        while (d.getTime() <= maxMs) {
+          ticks.push({ value: d.getTime() });
+          d.setMonth(d.getMonth() + 2);
+        }
+        return ticks;
+      }
+      if (range === '1w' || range === '1m') {
+        const dayStep = range === '1m' ? 5 : 1;
+        const d = new Date(minMs);
+        d.setHours(0, 0, 0, 0);
+        if (d.getTime() < minMs) d.setDate(d.getDate() + 1);
+        while (d.getTime() <= maxMs) {
+          ticks.push({ value: d.getTime() });
+          d.setDate(d.getDate() + dayStep);
+        }
+        return ticks;
+      }
+      if (range === '1d') {
+        const d = new Date(minMs);
+        d.setHours(0, 0, 0, 0);
+        while (d.getTime() < minMs) d.setHours(d.getHours() + 4);
+        while (d.getTime() <= maxMs) {
+          ticks.push({ value: d.getTime() });
+          d.setHours(d.getHours() + 4);
+        }
+        return ticks;
+      }
+      const step = 10 * 60 * 1000;
+      let t = Math.ceil(minMs / step) * step;
+      while (t <= maxMs) {
+        ticks.push({ value: t });
+        t += step;
+      }
+      return ticks;
+    }
+
+    function getRigSpanBounds(timestamps, range) {
+      const spanMap = {
+        '1h': 3600 * 1000,
+        '1d': 24 * 3600 * 1000,
+        '1w': 7 * 24 * 3600 * 1000,
+        '1m': 30 * 24 * 3600 * 1000,
+        '1y': 365 * 24 * 3600 * 1000
+      };
+      const spanMs = spanMap[range] || 3600 * 1000;
+      const now = Date.now();
+      const lastTs = (timestamps && timestamps.length) ? timestamps[timestamps.length - 1] : now;
+      const anchorEnd = (lastTs >= now - 60000) ? now : lastTs;
+      return { xMin: anchorEnd - spanMs, xMax: anchorEnd };
+    }
+
+    function baseChartOptions(yScales, showLegend = false, xMin = undefined, xMax = undefined) {
+      const range = rigState.range || '1h';
+      const xTitleMap = {
+        '1h': 'TIME (LAST 1 HOUR)',
+        '1d': 'TIME (LAST 24 HOURS)',
+        '1w': 'DATE (LAST 7 DAYS)',
+        '1m': 'DATE (LAST 30 DAYS)',
+        '1y': 'DATE (LAST 1 YEAR)'
+      };
       return {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 250 },
-        interaction: { mode: 'index', intersect: false },
+        animation: false,
+        parsing: false,
+        interaction: { mode: 'nearest', axis: 'x', intersect: false },
         plugins: {
           legend: {
             display: showLegend,
@@ -1029,8 +1109,12 @@
               color: '#FFFFFF',
               usePointStyle: true,
               pointStyle: 'circle',
-              font: { family: 'Chakra Petch', weight: '700', size: 13 }
+              font: { family: 'Chakra Petch', weight: '700', size: 18 }
             }
+          },
+          zoom: {
+            pan: { enabled: true, mode: 'x' },
+            zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' }
           },
           tooltip: {
             enabled: true,
@@ -1039,22 +1123,39 @@
             bodyColor: '#FFFFFF',
             borderColor: 'rgba(255, 230, 0, 0.75)',
             borderWidth: 1.5,
-            padding: 10,
-            titleFont: { family: 'Chakra Petch', weight: '700', size: 14 },
-            bodyFont: { family: 'Chakra Petch', weight: '700', size: 14 },
-            displayColors: true
+            padding: 12,
+            titleFont: { family: 'Chakra Petch', weight: '700', size: 20 },
+            bodyFont: { family: 'Chakra Petch', weight: '700', size: 20 },
+            displayColors: true,
+            callbacks: {
+              title: (items) => (items && items.length) ? new Date(items[0].parsed.x).toLocaleString() : ''
+            }
           }
         },
         scales: {
           x: {
+            type: 'linear',
+            min: xMin,
+            max: xMax,
             title: {
               display: true,
-              text: 'TIME',
+              text: xTitleMap[range] || 'TIME',
               color: '#FFE600',
-              font: { family: 'Chakra Petch', weight: '700', size: 22 }
+              font: { family: 'Chakra Petch', weight: '700', size: 31 }
             },
             grid: { color: 'rgba(255,255,255,0.1)' },
-            ticks: { color: '#FFFFFF', padding: 8, maxRotation: 0, autoSkip: true, maxTicksLimit: 6, font: { family: 'Chakra Petch', weight: '700', size: 20 } }
+            afterBuildTicks: (axis) => {
+              const aligned = buildRigAlignedTicks(axis.min, axis.max, rigState.range || '1h');
+              if (aligned.length >= 2) axis.ticks = aligned;
+            },
+            ticks: {
+              color: '#FFFFFF',
+              padding: 8,
+              maxRotation: 0,
+              autoSkip: false,
+              font: { family: 'Chakra Petch', weight: '700', size: 28 },
+              callback: (val) => formatRigXAxisTick(val, rigState.range || '1h')
+            }
           },
           ...yScales
         }
@@ -1065,25 +1166,57 @@
       const canvas = document.getElementById(canvasId);
       if (!canvas || typeof Chart === 'undefined') return;
       const ctx = canvas.getContext('2d');
-      const labels = (rigState.graphData.labels && rigState.graphData.labels.length) ? rigState.graphData.labels : ['--'];
-      const data = (series && series.length) ? series : [null];
-      if (chartInstances[canvasId]) chartInstances[canvasId].destroy();
+      const range = rigState.range || '1h';
+      const tsList = rigState.graphData.timestamps || [];
+      const points = (series || []).map((v, i) => ({
+        x: tsList[i] || Date.now(),
+        y: v
+      }));
+      const { xMin, xMax } = getRigSpanBounds(tsList, range);
+      const xTitleMap = {
+        '1h': 'TIME (LAST 1 HOUR)',
+        '1d': 'TIME (LAST 24 HOURS)',
+        '1w': 'DATE (LAST 7 DAYS)',
+        '1m': 'DATE (LAST 30 DAYS)',
+        '1y': 'DATE (LAST 1 YEAR)'
+      };
+
+      const existing = chartInstances[canvasId];
+      if (existing && existing.canvas === canvas && existing.config.options.scales.x.type === 'linear' && existing.data.datasets.length === 1) {
+        existing.data.datasets[0].data = points;
+        existing.data.datasets[0].label = `${label} (${unit})`;
+        existing.data.datasets[0].borderColor = color;
+        const rangeChanged = existing.__lastRange !== range;
+        existing.__lastRange = range;
+        if (rangeChanged || !(existing.isZoomedOrPanned && existing.isZoomedOrPanned())) {
+          existing.options.scales.x.min = xMin;
+          existing.options.scales.x.max = xMax;
+        }
+        existing.options.scales.x.title.text = xTitleMap[range] || 'TIME';
+        existing.options.scales.y.min = minY;
+        existing.options.scales.y.suggestedMax = maxY;
+        existing.options.scales.y.title.text = `${label.toUpperCase()} (${unit})`;
+        existing.options.scales.y.title.color = color;
+        existing.update('none');
+        return;
+      }
+
+      if (existing) existing.destroy();
       chartInstances[canvasId] = new Chart(ctx, {
         type: 'line',
         data: {
-          labels,
           datasets: [{
             label: `${label} (${unit})`,
-            data,
+            data: points,
             borderColor: color,
             backgroundColor: makeGradient(ctx, color),
-            borderWidth: 3,
+            borderWidth: 3.5,
             pointRadius: 0,
             pointHoverRadius: 6,
             pointHoverBackgroundColor: '#FFFFFF',
             pointHoverBorderColor: color,
             pointHoverBorderWidth: 2.5,
-            tension: 0.32,
+            tension: 0.25,
             fill: true,
             spanGaps: true
           }]
@@ -1096,13 +1229,18 @@
               display: true,
               text: `${label.toUpperCase()} (${unit})`,
               color: color,
-              font: { family: 'Chakra Petch', weight: '700', size: 22 }
+              font: { family: 'Chakra Petch', weight: '700', size: 31 }
             },
             grid: { color: 'rgba(255,255,255,0.14)' },
-            ticks: { color: '#FFFFFF', padding: 8, font: { family: 'Chakra Petch', weight: '700', size: 20 } }
+            ticks: { color: '#FFFFFF', padding: 8, font: { family: 'Chakra Petch', weight: '700', size: 28 } }
           }
-        }, false)
+        }, false, xMin, xMax)
       });
+      chartInstances[canvasId].__lastRange = range;
+      canvas.style.cursor = 'grab';
+      canvas.ondblclick = () => {
+        if (chartInstances[canvasId]?.resetZoom) chartInstances[canvasId].resetZoom();
+      };
     }
 
     function renderEnvMultiChart(canvasId) {
@@ -1241,15 +1379,18 @@
         const res = await fetch(`/api/graph/${encodeURIComponent(scale)}`, { cache: 'no-store' });
         if (!res.ok) return;
         const json = await res.json();
-        const pts = Array.isArray(json.data) ? json.data : [];
+        const pts = (Array.isArray(json.data) ? json.data : [])
+          .filter(p => p && p.timestamp !== undefined && p.timestamp !== null)
+          .sort((a, b) => Number(a.timestamp) - Number(b.timestamp));
         rigState.graphData.power = pts.map(p => p.power === null || p.power === undefined ? null : Number(p.power));
         rigState.graphData.wind = pts.map(p => p.wind === null || p.wind === undefined ? null : Number(p.wind));
         rigState.graphData.temperature = pts.map(p => p.temperature === null || p.temperature === undefined ? null : Number(p.temperature));
         rigState.graphData.humidity = pts.map(p => p.humidity === null || p.humidity === undefined ? null : Number(p.humidity));
         rigState.graphData.pressure = pts.map(p => p.pressure === null || p.pressure === undefined ? null : Number(p.pressure));
+        rigState.graphData.timestamps = pts.map(p => Number(p.timestamp) * 1000);
         rigState.graphData.labels = pts.map(p => {
           const dt = new Date((p.timestamp || 0) * 1000);
-          return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
         });
         drawAllCharts();
         if (rigState.modalType) drawMaximizedChart();
