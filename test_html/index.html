@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oil Rig — Smart Operations Test Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      font-family: 'Chakra Petch', 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #171c26 0%, #0b0e14 100%);
+      color: #FFFFFF;
+    }
+    .hud-card {
+      background: linear-gradient(155deg, rgba(16, 20, 28, 0.82) 0%, rgba(36, 24, 10, 0.78) 100%);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 230, 0, 0.72);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 190, 0, 0.14);
+      border-radius: 18px;
+    }
+    .hud-card-orange {
+      background: linear-gradient(155deg, rgba(20, 17, 16, 0.82) 0%, rgba(38, 20, 10, 0.78) 100%);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 109, 0, 0.78);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 109, 0, 0.16);
+      border-radius: 18px;
+    }
+    .sub-tile {
+      background: rgba(8, 11, 16, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+    }
+    .tank-shell {
+      position: relative;
+      width: 110px;
+      height: 185px;
+      border: 3px solid #FFE600;
+      border-radius: 18px;
+      background: rgba(5, 8, 12, 0.8);
+      overflow: hidden;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9), 0 0 18px rgba(255, 230, 0, 0.22);
+    }
+    .tank-liquid {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(180deg, #FFE600 0%, #FF6D00 65%, #9A3412 100%);
+      transition: height 0.4s ease;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+  </style>
+</head>
+<body class="p-4 sm:p-6">
+  <audio id="alarmAudio" src="/audio/audio_alert.mp3" preload="auto"></audio>
+
+  <div class="max-w-6xl mx-auto flex flex-col gap-4">
+    <!-- HEADER -->
+    <header class="hud-card px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="w-3 h-3 rounded-full bg-[#FFE600] pulse-dot"></span>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black uppercase tracking-widest text-[#FFE600]">OIL RIG — SMART OPS TEST LAB</h1>
+          <p class="text-xs font-bold text-white/60 uppercase tracking-wider">100% Real PLC Hardware Telemetry · Zero Simulated Data</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span id="hdr-plc" class="px-3 py-1 rounded-xl text-xs font-black uppercase bg-white/10 border border-white/20 text-white/80">CHECKING PLC...</span>
+        <a href="/" class="px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-[#FFE600] text-[#0D0D0D] hover:bg-[#ffea33]">MAIN HUD</a>
+      </div>
+    </header>
+
+    <!-- MAIN 2x2 GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+      <!-- 1. AUTOMATED TANK / BARREL FILL -->
+      <section class="hud-card p-5 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600]">1. TARGET BARREL / TANK FILL</span>
+          <span id="tank-status" class="px-2.5 py-0.5 rounded-lg text-xs font-black uppercase bg-white/10 text-white border border-white/20">IDLE</span>
+        </div>
+
+        <div class="flex items-center gap-5">
+          <div class="tank-shell shrink-0">
+            <div id="tank-liquid" class="tank-liquid" style="height: 0%;"></div>
+            <div class="relative z-10 h-full flex flex-col items-center justify-center text-center px-2">
+              <div id="tank-pct" class="text-2xl font-black text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">0%</div>
+              <div id="tank-liters" class="text-xs font-bold text-white/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">0.00 / 2.00 L</div>
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col gap-3">
+            <div class="grid grid-cols-2 gap-2">
+              <div class="sub-tile p-2.5">
+                <label class="text-[11px] font-bold uppercase text-white/60 block">TARGET (LITERS)</label>
+                <select id="target-liters" onchange="updateTankUI()" class="w-full mt-1 bg-black/60 border border-[#FFE600]/50 rounded-lg px-2 py-1 text-base font-black text-[#FFE600]">
+                  <option value="1">1.0 L</option>
+                  <option value="2" selected>2.0 L</option>
+                  <option value="5">5.0 L</option>
+                  <option value="10">10.0 L</option>
+                </select>
+              </div>
+              <div class="sub-tile p-2.5">
+                <label class="text-[11px] font-bold uppercase text-white/60 block">PUMP FLOW (L/MIN)</label>
+                <input id="flow-rate" type="number" step="0.1" min="0.1" value="1.5" class="w-full mt-1 bg-black/60 border border-[#FFE600]/50 rounded-lg px-2 py-1 text-base font-black text-white" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="startBatchFill()" class="py-2.5 px-3 rounded-xl bg-[#FFE600] hover:bg-[#ffea33] text-[#0D0D0D] font-black text-sm uppercase cursor-pointer">START FILL BATCH</button>
+              <button onclick="stopBatchFill()" class="py-2.5 px-3 rounded-xl bg-[#FF3D00] hover:bg-[#ff5722] text-white font-black text-sm uppercase cursor-pointer">STOP &amp; RESET</button>
+            </div>
+            <div class="text-xs font-bold text-white/65">
+              Fills using real PLC runtime while pump is ON, and automatically sends <code class="text-[#FFE600]">POST /api/motor/off</code> at 100%.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. STORM-TRIP & AUTO-RECOVERY GUARD -->
+      <section class="hud-card-orange p-5 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <span class="text-base font-extrabold uppercase tracking-widest text-[#FF8F00]">2. STORM INTERLOCK &amp; AUTO-RECOVERY</span>
+          <button id="guard-toggle" onclick="toggleAutoGuard()" class="px-3 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600] text-[#0D0D0D] cursor-pointer">AUTO-GUARD: ON</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="sub-tile p-3">
+            <div class="text-xs font-bold uppercase text-[#FFE600]">LIVE WIND</div>
+            <div id="sg-wind" class="text-2xl font-black text-white mt-1">-- m/s</div>
+          </div>
+          <div class="sub-tile p-3">
+            <div class="text-xs font-bold uppercase text-[#FF8F00]">TRIP LIMIT</div>
+            <div id="sg-limit" class="text-2xl font-black text-white mt-1">2.2 m/s</div>
+          </div>
+          <div class="sub-tile p-3">
+            <div class="text-xs font-bold uppercase text-[#FFE600]">HEADROOM</div>
+            <div id="sg-margin" class="text-2xl font-black text-white mt-1">-- m/s</div>
+          </div>
+        </div>
+
+        <div class="sub-tile p-3 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold uppercase text-white/60">INTERLOCK STATE</div>
+            <div id="sg-state" class="text-lg font-black text-[#FFE600] mt-0.5">MONITORING LIVE WIND</div>
+          </div>
+          <div id="sg-countdown" class="text-xl font-black text-white"></div>
+        </div>
+
+        <div class="text-xs font-bold text-white/65">
+          Spin/blow on the real anemometer: at <span class="text-[#FF8F00]">≥ 2.2 m/s</span> it auto-stops the pump, then auto-resumes after 10s of calm wind (&lt; 1.5 m/s).
+        </div>
+      </section>
+
+      <!-- 3. CURRENT-SIGNATURE FAULT DETECTION & ENERGY KPIs -->
+      <section class="hud-card-orange p-5 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-base font-extrabold uppercase tracking-widest text-[#FF8F00]">3. PUMP DIAGNOSTICS &amp; ENERGY KPI</span>
+          <span id="diag-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-black uppercase bg-white/10 text-white border border-white/20">STANDBY</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="sub-tile p-2.5">
+            <div class="text-xs font-bold uppercase text-[#FFE600]">VOLTAGE</div>
+            <div id="kpi-volt" class="text-xl font-black text-white mt-0.5">-- V</div>
+          </div>
+          <div class="sub-tile p-2.5">
+            <div class="text-xs font-bold uppercase text-[#FF8F00]">CURRENT</div>
+            <div id="kpi-curr" class="text-xl font-black text-white mt-0.5">-- A</div>
+          </div>
+          <div class="sub-tile p-2.5">
+            <div class="text-xs font-bold uppercase text-[#FFE600]">POWER</div>
+            <div id="kpi-power" class="text-xl font-black text-white mt-0.5">-- W</div>
+          </div>
+          <div class="sub-tile p-2.5">
+            <div class="text-xs font-bold uppercase text-[#FF8F00]">DUTY CYCLE</div>
+            <div id="kpi-duty" class="text-xl font-black text-white mt-0.5">0.0%</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="sub-tile p-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-white/65">RUN ENERGY</span>
+            <span id="kpi-wh" class="text-lg font-black text-[#FFE600]">0.000 Wh</span>
+          </div>
+          <div class="sub-tile p-3 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase text-white/65">ENVIRONMENT</span>
+            <span id="kpi-env" class="text-sm font-black text-white">-- °C · -- %</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. GUEST RUN SCORECARD & EVENT LOG -->
+      <section class="hud-card p-5 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600]">4. GUEST RUN SCORECARD</span>
+          <button onclick="resetGuestRun()" class="px-3 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600] text-[#0D0D0D] hover:bg-[#ffea33] cursor-pointer">NEW GUEST RUN</button>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="sub-tile p-2.5">
+            <div class="text-[11px] font-bold uppercase text-white/60">PUMP TIME</div>
+            <div id="gr-time" class="text-lg font-black text-white mt-0.5">0s</div>
+          </div>
+          <div class="sub-tile p-2.5">
+            <div class="text-[11px] font-bold uppercase text-white/60">PUMPED</div>
+            <div id="gr-vol" class="text-lg font-black text-[#FFE600] mt-0.5">0.00 L</div>
+          </div>
+          <div class="sub-tile p-2.5">
+            <div class="text-[11px] font-bold uppercase text-white/60">PEAK WIND</div>
+            <div id="gr-wind" class="text-lg font-black text-white mt-0.5">0.00 m/s</div>
+          </div>
+          <div class="sub-tile p-2.5">
+            <div class="text-[11px] font-bold uppercase text-white/60">SAFETY TRIPS</div>
+            <div id="gr-trips" class="text-lg font-black text-[#FF8F00] mt-0.5">0</div>
+          </div>
+        </div>
+
+        <div id="event-log" class="sub-tile p-3 h-28 overflow-y-auto flex flex-col gap-1 text-xs font-bold text-white/85">
+          <div class="text-white/50">Waiting for live PLC telemetry...</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    let autoGuardEnabled = true;
+    let batchActive = false;
+    let batchPumpedLiters = 0;
+    let windTripPaused = false;
+    let calmWindSince = null;
+    let windLimit = 2.2;
+    let lastTickMs = Date.now();
+    let runEnergyWh = 0;
+    let guestRunSec = 0;
+    let guestRunLiters = 0;
+    let guestPeakWind = 0;
+    let guestTrips = 0;
+    let lastMotorOn = null;
+
+    function logEvent(msg, tone = '#FFE600') {
+      const box = document.getElementById('event-log');
+      if (!box) return;
+      const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const row = document.createElement('div');
+      row.innerHTML = `<span class="text-white/50">[${ts}]</span> <span style="color:${tone}">${msg}</span>`;
+      if (box.firstElementChild && box.firstElementChild.textContent.includes('Waiting for live')) box.innerHTML = '';
+      box.prepend(row);
+      while (box.children.length > 20) box.removeChild(box.lastChild);
+    }
+
+    function updateTankUI() {
+      const target = Math.max(0.1, Number(document.getElementById('target-liters').value) || 2);
+      const pct = Math.min(100, (batchPumpedLiters / target) * 100);
+      document.getElementById('tank-liquid').style.height = `${pct.toFixed(1)}%`;
+      document.getElementById('tank-pct').textContent = `${pct.toFixed(0)}%`;
+      document.getElementById('tank-liters').textContent = `${batchPumpedLiters.toFixed(2)} / ${target.toFixed(2)} L`;
+    }
+
+    async function sendMotor(on) {
+      try {
+        const res = await fetch(on ? '/api/motor/on' : '/api/motor/off', { method: 'POST' });
+        return res.ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function startBatchFill() {
+      batchPumpedLiters = 0;
+      batchActive = true;
+      windTripPaused = false;
+      calmWindSince = null;
+      updateTankUI();
+      document.getElementById('tank-status').textContent = 'FILLING';
+      const ok = await sendMotor(true);
+      logEvent(ok ? 'Batch fill started — PLC Pump ON' : 'Batch start failed — PLC unreachable', ok ? '#FFE600' : '#FF3D00');
+    }
+
+    async function stopBatchFill() {
+      batchActive = false;
+      windTripPaused = false;
+      calmWindSince = null;
+      await sendMotor(false);
+      batchPumpedLiters = 0;
+      updateTankUI();
+      document.getElementById('tank-status').textContent = 'IDLE';
+      logEvent('Batch stopped & tank reset', '#FF8F00');
+    }
+
+    function toggleAutoGuard() {
+      autoGuardEnabled = !autoGuardEnabled;
+      const btn = document.getElementById('guard-toggle');
+      btn.textContent = `AUTO-GUARD: ${autoGuardEnabled ? 'ON' : 'OFF'}`;
+      btn.style.background = autoGuardEnabled ? '#FFE600' : 'rgba(255,255,255,0.15)';
+      btn.style.color = autoGuardEnabled ? '#0D0D0D' : '#FFFFFF';
+      logEvent(`Storm Auto-Guard turned ${autoGuardEnabled ? 'ON' : 'OFF'}`);
+    }
+
+    function resetGuestRun() {
+      runEnergyWh = 0;
+      guestRunSec = 0;
+      guestRunLiters = 0;
+      guestPeakWind = 0;
+      guestTrips = 0;
+      document.getElementById('gr-time').textContent = '0s';
+      document.getElementById('gr-vol').textContent = '0.00 L';
+      document.getElementById('gr-wind').textContent = '0.00 m/s';
+      document.getElementById('gr-trips').textContent = '0';
+      document.getElementById('kpi-wh').textContent = '0.000 Wh';
+      logEvent('Guest Run scorecard reset', '#38BDF8');
+    }
+
+    async function pollTestLab() {
+      const now = Date.now();
+      const dtSec = Math.min(5, Math.max(0.2, (now - lastTickMs) / 1000));
+      lastTickMs = now;
+
+      try {
+        const [allRes, alertRes] = await Promise.all([
+          fetch('/api/all', { cache: 'no-store' }),
+          fetch('/api/alerts', { cache: 'no-store' }).catch(() => null)
+        ]);
+        if (!allRes.ok) return;
+        const d = await allRes.json();
+        if (alertRes && alertRes.ok) {
+          const aj = await alertRes.json();
+          if (Number(aj.limit) > 0) windLimit = Number(aj.limit);
+        }
+
+        const num = (v) => (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) ? null : Number(v);
+        const w = num(d.wind_speed);
+        const t = num(d.temperature);
+        const h = num(d.humidity);
+        const v = num(d.motor_voltage);
+        const c = num(d.motor_current);
+        const p = num(d.motor_power);
+        const on = Number(d.motor_control) === 1;
+
+        document.getElementById('hdr-plc').textContent = d.connected ? 'PLC CONNECTED' : 'PLC DISCONNECTED';
+        if (lastMotorOn !== null && lastMotorOn !== on) {
+          logEvent(`PLC Pump state changed -> ${on ? 'RUNNING' : 'STOPPED'}`, on ? '#FFE600' : '#FF8F00');
+        }
+        lastMotorOn = on;
+
+        // Flow & energy integration from real runtime
+        const flowLPerMin = Math.max(0.1, Number(document.getElementById('flow-rate').value) || 1.5);
+        if (on && d.connected) {
+          const dL = (flowLPerMin / 60) * dtSec;
+          guestRunSec += dtSec;
+          guestRunLiters += dL;
+          if (p !== null) runEnergyWh += (p * dtSec) / 3600;
+          if (batchActive) {
+            batchPumpedLiters += dL;
+            const target = Math.max(0.1, Number(document.getElementById('target-liters').value) || 2);
+            updateTankUI();
+            if (batchPumpedLiters >= target) {
+              batchActive = false;
+              document.getElementById('tank-status').textContent = 'COMPLETE';
+              await sendMotor(false);
+              logEvent(`Target ${target.toFixed(1)} L reached — Pump auto-stopped!`, '#22C55E');
+            }
+          }
+        }
+
+        // Storm Interlock & Auto-Recovery
+        document.getElementById('sg-wind').textContent = w === null ? '-- m/s' : `${w.toFixed(2)} m/s`;
+        document.getElementById('sg-limit').textContent = `${windLimit.toFixed(1)} m/s`;
+        document.getElementById('sg-margin').textContent = w === null ? '-- m/s' : `${(windLimit - w).toFixed(2)} m/s`;
+        if (w !== null && w > guestPeakWind) guestPeakWind = w;
+
+        if (autoGuardEnabled && w !== null) {
+          if (w >= windLimit && (on || batchActive) && !windTripPaused) {
+            windTripPaused = true;
+            calmWindSince = null;
+            guestTrips += 1;
+            await sendMotor(false);
+            const aud = document.getElementById('alarmAudio');
+            if (aud) aud.play().catch(() => {});
+            document.getElementById('sg-state').textContent = 'TRIPPED: HIGH WIND SHUTOFF';
+            document.getElementById('tank-status').textContent = batchActive ? 'PAUSED (WIND)' : 'TRIPPED';
+            logEvent(`High wind ${w.toFixed(2)} m/s >= ${windLimit} m/s — Pump auto-stopped!`, '#FF3D00');
+          } else if (windTripPaused) {
+            if (w < 1.5) {
+              if (!calmWindSince) calmWindSince = now;
+              const rem = Math.max(0, 10 - (now - calmWindSince) / 1000);
+              document.getElementById('sg-state').textContent = 'WIND CALM — AUTO-RECOVERING';
+              document.getElementById('sg-countdown').textContent = `${rem.toFixed(0)}s`;
+              if (rem <= 0) {
+                windTripPaused = false;
+                calmWindSince = null;
+                document.getElementById('sg-countdown').textContent = '';
+                document.getElementById('sg-state').textContent = 'MONITORING LIVE WIND';
+                if (batchActive) {
+                  document.getElementById('tank-status').textContent = 'FILLING';
+                  await sendMotor(true);
+                  logEvent('Wind safe for 10s — Batch fill auto-resumed!', '#22C55E');
+                }
+              }
+            } else {
+              calmWindSince = null;
+              document.getElementById('sg-state').textContent = 'WAITING FOR WIND < 1.5 m/s';
+              document.getElementById('sg-countdown').textContent = '';
+            }
+          } else {
+            document.getElementById('sg-state').textContent = 'MONITORING LIVE WIND';
+            document.getElementById('sg-countdown').textContent = '';
+          }
+        }
+
+        // Diagnostics & KPIs
+        document.getElementById('kpi-volt').textContent = v === null ? '-- V' : `${v.toFixed(2)} V`;
+        document.getElementById('kpi-curr').textContent = c === null ? '-- A' : `${c.toFixed(2)} A`;
+        document.getElementById('kpi-power').textContent = p === null ? '-- W' : `${p.toFixed(1)} W`;
+        const runMin = num(d.motor_total_running_min) ?? 0;
+        const idleMin = num(d.motor_total_idle_min) ?? 0;
+        const duty = (runMin + idleMin) > 0 ? (runMin / (runMin + idleMin)) * 100 : 0;
+        document.getElementById('kpi-duty').textContent = `${duty.toFixed(1)}%`;
+        document.getElementById('kpi-wh').textContent = `${runEnergyWh.toFixed(3)} Wh`;
+        document.getElementById('kpi-env').textContent = `${t === null ? '--' : t.toFixed(1)} °C · ${h === null ? '--' : h.toFixed(0)} %`;
+
+        const diag = document.getElementById('diag-badge');
+        if (on) {
+          diag.textContent = (c !== null && c > 0.02) ? 'STEADY FLOW' : 'NO CURRENT / DRY RUN';
+          diag.style.color = (c !== null && c > 0.02) ? '#FFE600' : '#FF3D00';
+        } else {
+          diag.textContent = 'STANDBY';
+          diag.style.color = '#FFFFFF';
+        }
+
+        // Guest Run Scorecard
+        document.getElementById('gr-time').textContent = `${Math.round(guestRunSec)}s`;
+        document.getElementById('gr-vol').textContent = `${guestRunLiters.toFixed(2)} L`;
+        document.getElementById('gr-wind').textContent = `${guestPeakWind.toFixed(2)} m/s`;
+        document.getElementById('gr-trips').textContent = String(guestTrips);
+      } catch (_) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateTankUI();
+      pollTestLab();
+      setInterval(pollTestLab, 1500);
+    });
+  </script>
+</body>
+</html>

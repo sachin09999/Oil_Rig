@@ -17,6 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application source code and assets
 COPY PLC.py oil_rig.py wind_speed.py hud_dashboard.html hud_widget.html ./
 COPY audio/ ./audio/
+COPY test_html/ ./test_html/
 
 # Expose web dashboard port
 EXPOSE 5000
