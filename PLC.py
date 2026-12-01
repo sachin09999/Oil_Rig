@@ -2698,6 +2698,11 @@ def test_html_page():
     return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_html"), "index.html")
 
 
+@app.get("/pump.png")
+def pump_icon_file():
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "pump.png")
+
+
 @app.get("/")
 def home_page():
     return render_hud_page("twin")
