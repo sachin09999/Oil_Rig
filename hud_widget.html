@@ -188,7 +188,7 @@
 
   <!-- 3. ANEMOMETER / WIND + NOTIFICATIONS (SIDE BY SIDE) -->
   <section id="w-anemometer" class="hidden w-full max-w-[880px] grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
-    <div class="widget-card p-3.5 flex flex-col gap-3">
+    <div class="widget-card p-3.5 flex flex-col justify-between gap-2.5 md:h-[310px]">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="text-xl font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">ANEMOMETER</span>
@@ -239,7 +239,7 @@
     </div>
 
     <!-- Side-by-Side Notifications Panel -->
-    <div class="widget-card-orange p-3.5 flex flex-col gap-2.5 min-h-[270px] max-h-[340px]">
+    <div class="widget-card-orange p-3.5 flex flex-col gap-2.5 md:h-[310px] overflow-hidden">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span class="p-1.5 rounded-lg border border-[#FF6D00]/70 bg-[#FF6D00]/15 text-[#FFE600] shrink-0">
@@ -255,7 +255,7 @@
           Mark All
         </button>
       </div>
-      <div id="wa-alerts-list" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-0.5">
+      <div id="wa-alerts-list" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-0.5">
         <div class="sub-tile p-3 text-center text-sm text-white/60 my-auto">Loading alerts...</div>
       </div>
     </div>
