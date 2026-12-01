@@ -2693,6 +2693,30 @@ def widget_power_page():
     return render_hud_widget("power")
 
 
+@app.get("/widget/health")
+@app.get("/widget/score")
+def widget_health_page():
+    return render_hud_widget("health")
+
+
+@app.get("/widget/pump-iq")
+@app.get("/widget/diagnostics")
+def widget_pump_iq_page():
+    return render_hud_widget("pump-iq")
+
+
+@app.get("/widget/safety")
+@app.get("/widget/interlock")
+def widget_safety_page():
+    return render_hud_widget("safety")
+
+
+@app.get("/widget/env-risk")
+@app.get("/widget/dewpoint")
+def widget_env_risk_page():
+    return render_hud_widget("env-risk")
+
+
 @app.get("/")
 def home_page():
     return render_hud_page("twin")
