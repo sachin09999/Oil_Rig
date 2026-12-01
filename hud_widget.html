@@ -77,6 +77,10 @@
         <span class="w-2.5 h-2.5 rounded-full bg-[#FF6D00] pulse-dot" id="wp-dot"></span>
         <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">PUMP CONTROL</span>
       </div>
+      <svg class="w-7 h-7 text-[#FFE600] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
     </div>
 
     <div class="sub-tile p-3 flex items-center justify-between gap-3">
@@ -120,8 +124,13 @@
     <div class="flex flex-col gap-2">
       <!-- Temperature -->
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
-        <div class="flex items-baseline justify-between">
-          <span class="text-base font-bold uppercase tracking-wider text-[#FF8F00]">TEMPERATURE</span>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-base font-bold uppercase tracking-wider text-[#FF8F00]">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+            </svg>
+            <span>TEMPERATURE</span>
+          </span>
           <span id="ws-temp" class="text-xl font-black text-white leading-none">-- °C</span>
         </div>
         <div class="led-track w-full">
@@ -132,8 +141,13 @@
 
       <!-- Humidity -->
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
-        <div class="flex items-baseline justify-between">
-          <span class="text-base font-bold uppercase tracking-wider text-[#FFE600]">HUMIDITY</span>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-base font-bold uppercase tracking-wider text-[#FFE600]">
+            <svg class="w-5 h-5 text-[#38BDF8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+            <span>HUMIDITY</span>
+          </span>
           <span id="ws-hum" class="text-xl font-black text-white leading-none">-- %</span>
         </div>
         <div class="led-track w-full">
@@ -144,8 +158,15 @@
 
       <!-- Pressure -->
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
-        <div class="flex items-baseline justify-between">
-          <span class="text-base font-bold uppercase tracking-wider text-[#FF8F00]">PRESSURE</span>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-base font-bold uppercase tracking-wider text-[#FF8F00]">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 12l4-4"></path>
+              <path d="M12 7v1"></path>
+            </svg>
+            <span>PRESSURE</span>
+          </span>
           <span id="ws-press" class="text-xl font-black text-white leading-none">-- hPa</span>
         </div>
         <div class="led-track w-full">
@@ -202,8 +223,13 @@
 
     <div class="flex flex-col gap-2">
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
-        <div class="flex items-baseline justify-between">
-          <span class="text-base font-bold uppercase tracking-wider text-[#FFE600]">VOLTAGE</span>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-base font-bold uppercase tracking-wider text-[#FFE600]">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>VOLTAGE</span>
+          </span>
           <span id="wpw-v" class="text-xl font-black text-white leading-none">0.00 V</span>
         </div>
         <div class="led-track w-full">
@@ -213,8 +239,13 @@
       </div>
 
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
-        <div class="flex items-baseline justify-between">
-          <span class="text-base font-bold uppercase tracking-wider text-[#FF8F00]">CURRENT</span>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-base font-bold uppercase tracking-wider text-[#FF8F00]">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>CURRENT</span>
+          </span>
           <span id="wpw-c" class="text-xl font-black text-white leading-none">0.00 A</span>
         </div>
         <div class="led-track w-full">
@@ -224,8 +255,13 @@
       </div>
 
       <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
-        <div class="flex items-baseline justify-between">
-          <span class="text-base font-bold uppercase tracking-wider text-[#FF8F00]">POWER</span>
+        <div class="flex items-center justify-between">
+          <span class="flex items-center gap-2 text-base font-bold uppercase tracking-wider text-[#FF8F00]">
+            <svg class="w-5 h-5 text-[#FFE600] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            <span>POWER</span>
+          </span>
           <span id="wpw-p" class="text-xl font-black text-white leading-none">0.0 W</span>
         </div>
         <div class="led-track w-full">
@@ -246,28 +282,46 @@
     </div>
 
     <div class="grid grid-cols-3 gap-2">
-      <div class="sub-tile p-2 text-center">
-        <div class="text-sm font-bold text-[#FFE600] uppercase">WIND</div>
+      <div class="sub-tile p-2 text-center flex flex-col items-center">
+        <div class="flex items-center gap-1 text-sm font-bold text-[#FFE600] uppercase">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+          <span>WIND</span>
+        </div>
         <div id="wall-wind" class="text-base font-black text-white mt-0.5">0.00 m/s</div>
       </div>
-      <div class="sub-tile p-2 text-center">
-        <div class="text-sm font-bold text-[#FF8F00] uppercase">TEMP</div>
+      <div class="sub-tile p-2 text-center flex flex-col items-center">
+        <div class="flex items-center gap-1 text-sm font-bold text-[#FF8F00] uppercase">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+          <span>TEMP</span>
+        </div>
         <div id="wall-temp" class="text-base font-black text-white mt-0.5">-- °C</div>
       </div>
-      <div class="sub-tile p-2 text-center">
-        <div class="text-sm font-bold text-[#FFE600] uppercase">HUMIDITY</div>
+      <div class="sub-tile p-2 text-center flex flex-col items-center">
+        <div class="flex items-center gap-1 text-sm font-bold text-[#FFE600] uppercase">
+          <svg class="w-4 h-4 text-[#38BDF8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          <span>HUMIDITY</span>
+        </div>
         <div id="wall-hum" class="text-base font-black text-white mt-0.5">-- %</div>
       </div>
-      <div class="sub-tile p-2 text-center">
-        <div class="text-sm font-bold text-[#FF8F00] uppercase">PRESSURE</div>
+      <div class="sub-tile p-2 text-center flex flex-col items-center">
+        <div class="flex items-center gap-1 text-sm font-bold text-[#FF8F00] uppercase">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/></svg>
+          <span>PRESSURE</span>
+        </div>
         <div id="wall-press" class="text-base font-black text-white mt-0.5">-- hPa</div>
       </div>
-      <div class="sub-tile p-2 text-center">
-        <div class="text-sm font-bold text-[#FFE600] uppercase">POWER</div>
+      <div class="sub-tile p-2 text-center flex flex-col items-center">
+        <div class="flex items-center gap-1 text-sm font-bold text-[#FFE600] uppercase">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>POWER</span>
+        </div>
         <div id="wall-power" class="text-base font-black text-white mt-0.5">0.0 W</div>
       </div>
-      <div class="sub-tile p-2 text-center">
-        <div class="text-sm font-bold text-[#FF8F00] uppercase">PUMP</div>
+      <div class="sub-tile p-2 text-center flex flex-col items-center">
+        <div class="flex items-center gap-1 text-sm font-bold text-[#FF8F00] uppercase">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3"/></svg>
+          <span>PUMP</span>
+        </div>
         <div id="wall-pump" class="text-base font-black text-white mt-0.5">STOPPED</div>
       </div>
     </div>
