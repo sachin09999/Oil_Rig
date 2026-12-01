@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Oil Rig HUD Widget</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -259,6 +262,30 @@
         <div class="sub-tile p-3 text-center text-sm text-white/60 my-auto">Loading alerts...</div>
       </div>
     </div>
+
+    <!-- Full-Width Pan & Zoom Wind History Graph -->
+    <div class="md:col-span-2 widget-card p-3.5 flex flex-col gap-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">WIND TREND</span>
+          <span class="text-xs font-bold text-white/60 uppercase">Scroll to zoom • Drag to pan</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="setWindGraphScale('1h')" data-wscale="1h" class="wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer">1H</button>
+          <button onclick="setWindGraphScale('1d')" data-wscale="1d" class="wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1D</button>
+          <button onclick="setWindGraphScale('1w')" data-wscale="1w" class="wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1W</button>
+          <button onclick="setWindGraphScale('1m')" data-wscale="1m" class="wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1M</button>
+          <button onclick="setWindGraphScale('1y')" data-wscale="1y" class="wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1Y</button>
+          <span class="w-px h-4 bg-white/20 mx-0.5"></span>
+          <button onclick="zoomWindGraph(1.3)" title="Zoom In" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white text-xs font-black cursor-pointer">+</button>
+          <button onclick="zoomWindGraph(0.75)" title="Zoom Out" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white text-xs font-black cursor-pointer">−</button>
+          <button onclick="resetWindGraphZoom()" title="Reset Zoom" class="px-2 py-0.5 rounded bg-[#FF6D00]/25 hover:bg-[#FF6D00]/45 text-[#FF8F00] border border-[#FF6D00]/60 text-xs font-black uppercase cursor-pointer">Reset</button>
+        </div>
+      </div>
+      <div class="sub-tile p-2 h-[175px] relative">
+        <canvas id="wa-graph-canvas" class="w-full h-full cursor-grab"></canvas>
+      </div>
+    </div>
   </section>
 
   <!-- 4. POWER / ELECTRICAL (SINGLE UNIFIED WIDGET) -->
@@ -509,12 +536,17 @@
       if (WIDGET_MODE === 'anemometer') pollAlerts();
     }
 
+    let latestAlerts = [];
+    let windGraphScale = '1h';
+    let windChartInst = null;
+
     async function pollAlerts() {
       try {
         const res = await fetch('/api/alerts', { cache: 'no-store' });
         if (!res.ok) return;
         const json = await res.json();
         const alerts = Array.isArray(json.alerts) ? json.alerts : [];
+        latestAlerts = alerts;
         const unread = Number(json.unread || 0);
 
         const badge = document.getElementById('wa-unread-badge');
@@ -531,7 +563,7 @@
           list.innerHTML = `<div class="sub-tile p-3.5 text-center text-sm font-semibold text-white/60 my-auto">No wind alerts recorded<div class="text-xs text-white/45 mt-1">Limit: ${json.limit ?? 2.2} m/s</div></div>`;
           return;
         }
-        list.innerHTML = alerts.slice(0, 20).map(a => {
+        list.innerHTML = alerts.slice(0, 20).map((a, idx) => {
           const isUnread = !a.is_read;
           const isCrit = String(a.level || '').toLowerCase() === 'critical';
           const dt = a.ts ? new Date(Number(a.ts) * 1000) : null;
@@ -539,7 +571,7 @@
           const borderCls = isUnread ? (isCrit ? 'border-[#FF1744]/80 bg-[#FF1744]/12' : 'border-[#FF6D00]/80 bg-[#FF6D00]/12') : 'border-white/10 opacity-75';
           const pillCls = isCrit ? 'bg-[#FF1744] text-white' : 'bg-[#FF6D00] text-white';
           return `
-            <div class="sub-tile p-2.5 border ${borderCls} flex flex-col gap-1">
+            <div onclick="openAlertModal(${idx})" class="sub-tile p-2.5 border ${borderCls} flex flex-col gap-1 cursor-pointer hover:border-[#FFE600]/80 transition">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase ${pillCls} shrink-0">${String(a.level || 'ALERT').toUpperCase()}</span>
@@ -549,11 +581,165 @@
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-white/75 truncate">${a.message || ''}</span>
-                ${isUnread ? `<button onclick="markAlertRead(${a.id})" class="px-2 py-0.5 rounded bg-[#FFE600]/20 hover:bg-[#FFE600]/35 text-[#FFE600] text-[10px] font-black uppercase shrink-0 cursor-pointer">Ack</button>` : ''}
+                ${isUnread ? `<button onclick="event.stopPropagation(); markAlertRead(${a.id})" class="px-2 py-0.5 rounded bg-[#FFE600]/20 hover:bg-[#FFE600]/35 text-[#FFE600] text-[10px] font-black uppercase shrink-0 cursor-pointer">Ack</button>` : '<span class="text-[10px] font-bold text-white/40 uppercase shrink-0">View</span>'}
               </div>
             </div>
           `;
         }).join('');
+      } catch (_) {}
+    }
+
+    function openAlertModal(idx) {
+      const a = latestAlerts[idx];
+      if (!a) return;
+      const modal = document.getElementById('wa-alert-modal');
+      if (!modal) return;
+      const isCrit = String(a.level || '').toLowerCase() === 'critical';
+      const lvlEl = document.getElementById('wam-level');
+      lvlEl.textContent = String(a.level || 'ALERT').toUpperCase();
+      lvlEl.className = `px-2.5 py-1 rounded-md text-xs font-black uppercase ${isCrit ? 'bg-[#FF1744] text-white' : 'bg-[#FF6D00] text-white'}`;
+      document.getElementById('wam-title').textContent = a.title || 'Wind Alert';
+      document.getElementById('wam-msg').textContent = a.message || 'No details provided.';
+      const dt = a.ts ? new Date(Number(a.ts) * 1000) : null;
+      document.getElementById('wam-time').textContent = (dt && !Number.isNaN(dt.getTime())) ? dt.toLocaleString() : '--';
+      document.getElementById('wam-val').textContent = (a.value !== null && a.value !== undefined) ? `${Number(a.value).toFixed(2)} m/s` : '--';
+      const ackBtn = document.getElementById('wam-ack');
+      if (!a.is_read) {
+        ackBtn.classList.remove('hidden');
+        ackBtn.onclick = async () => { await markAlertRead(a.id); closeAlertModal(); };
+      } else {
+        ackBtn.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeAlertModal() {
+      const modal = document.getElementById('wa-alert-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function setWindGraphScale(scale) {
+      windGraphScale = scale;
+      document.querySelectorAll('.wscale-btn').forEach(b => {
+        const active = b.dataset.wscale === scale;
+        b.className = active
+          ? 'wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer'
+          : 'wscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
+      });
+      if (windChartInst && windChartInst.resetZoom) windChartInst.resetZoom('none');
+      pollWindGraph();
+    }
+
+    function zoomWindGraph(factor) {
+      if (windChartInst && typeof windChartInst.zoom === 'function') windChartInst.zoom(factor);
+    }
+
+    function resetWindGraphZoom() {
+      if (windChartInst && typeof windChartInst.resetZoom === 'function') windChartInst.resetZoom();
+    }
+
+    async function pollWindGraph() {
+      if (WIDGET_MODE !== 'anemometer' || typeof Chart === 'undefined') return;
+      try {
+        const res = await fetch(`/api/graph/${windGraphScale}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const pts = (Array.isArray(json.points) ? json.points : [])
+          .filter(p => p.wind !== null && p.wind !== undefined)
+          .map(p => ({ x: Number(p.timestamp) * 1000, y: Number(p.wind) }));
+        const limitPts = pts.length >= 2 ? [{ x: pts[0].x, y: 2.2 }, { x: pts[pts.length - 1].x, y: 2.2 }] : [];
+
+        const canvas = document.getElementById('wa-graph-canvas');
+        if (!canvas) return;
+        if (windChartInst) {
+          windChartInst.data.datasets[0].data = pts;
+          windChartInst.data.datasets[1].data = limitPts;
+          windChartInst.update('none');
+          return;
+        }
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 175);
+        grad.addColorStop(0, 'rgba(255, 230, 0, 0.35)');
+        grad.addColorStop(1, 'rgba(255, 230, 0, 0.02)');
+        windChartInst = new Chart(ctx, {
+          type: 'line',
+          data: {
+            datasets: [
+              {
+                label: 'Wind (m/s)',
+                data: pts,
+                borderColor: '#FFE600',
+                backgroundColor: grad,
+                borderWidth: 2.5,
+                pointRadius: 0,
+                pointHoverRadius: 5,
+                tension: 0.25,
+                fill: true
+              },
+              {
+                label: 'Limit (2.2 m/s)',
+                data: limitPts,
+                borderColor: 'rgba(255, 23, 68, 0.85)',
+                borderWidth: 1.5,
+                borderDash: [5, 4],
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            parsing: false,
+            interaction: { mode: 'nearest', axis: 'x', intersect: false },
+            plugins: {
+              legend: { display: false },
+              zoom: {
+                pan: { enabled: true, mode: 'x' },
+                zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(10,14,22,0.92)',
+                titleColor: '#FFE600',
+                bodyColor: '#FFFFFF',
+                callbacks: {
+                  title: (items) => items.length ? new Date(items[0].parsed.x).toLocaleString() : '',
+                  label: (c) => ` ${c.dataset.label}: ${Number(c.parsed.y).toFixed(2)} m/s`
+                }
+              }
+            },
+            scales: {
+              x: {
+                type: 'linear',
+                grid: { color: 'rgba(255,255,255,0.08)' },
+                ticks: {
+                  color: 'rgba(255,255,255,0.75)',
+                  maxTicksLimit: 6,
+                  maxRotation: 0,
+                  font: { family: 'Chakra Petch', size: 11, weight: '700' },
+                  callback: (v) => {
+                    const d = new Date(v);
+                    if (windGraphScale === '1w' || windGraphScale === '1m' || windGraphScale === '1y') {
+                      return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+                    }
+                    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+                  }
+                }
+              },
+              y: {
+                min: 0,
+                suggestedMax: 3.0,
+                grid: { color: 'rgba(255,255,255,0.1)' },
+                ticks: {
+                  color: 'rgba(255,255,255,0.75)',
+                  font: { family: 'Chakra Petch', size: 11, weight: '700' }
+                }
+              }
+            }
+          }
+        });
+        canvas.ondblclick = resetWindGraphZoom;
       } catch (_) {}
     }
 
@@ -593,9 +779,36 @@
     document.addEventListener('DOMContentLoaded', () => {
       showActiveWidget();
       pollWidget();
+      pollWindGraph();
       setInterval(pollWidget, 2000);
+      setInterval(pollWindGraph, 5000);
       requestAnimationFrame(spinAnemometer);
     });
   </script>
+
+  <!-- Full Notification Detail Modal -->
+  <div id="wa-alert-modal" onclick="if(event.target===this)closeAlertModal()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="widget-card-orange w-full max-w-[440px] p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <span id="wam-level" class="px-2.5 py-1 rounded-md text-xs font-black uppercase bg-[#FF1744] text-white">CRITICAL</span>
+        <button onclick="closeAlertModal()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-black uppercase cursor-pointer">Close</button>
+      </div>
+      <div id="wam-title" class="text-xl font-black text-[#FFE600]">Wind Alert</div>
+      <div id="wam-msg" class="sub-tile p-3 text-sm font-semibold text-white/90 whitespace-pre-wrap break-words"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <div class="sub-tile p-2.5">
+          <div class="text-[11px] font-bold uppercase text-white/55">TIMESTAMP</div>
+          <div id="wam-time" class="text-xs font-black text-white mt-0.5">--</div>
+        </div>
+        <div class="sub-tile p-2.5">
+          <div class="text-[11px] font-bold uppercase text-white/55">WIND READING</div>
+          <div id="wam-val" class="text-sm font-black text-[#FFE600] mt-0.5">--</div>
+        </div>
+      </div>
+      <button id="wam-ack" class="hidden w-full py-2 rounded-xl bg-[#FFE600] text-black font-black text-sm uppercase tracking-wider hover:bg-[#ffea33] cursor-pointer">
+        Acknowledge Alert
+      </button>
+    </div>
+  </div>
 </body>
 </html>
