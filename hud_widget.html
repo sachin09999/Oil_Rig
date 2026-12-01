@@ -186,8 +186,9 @@
     </div>
   </section>
 
-  <!-- 3. ANEMOMETER / WIND (SINGLE COMPACT WIDGET) -->
-  <section id="w-anemometer" class="hidden widget-card w-full max-w-[430px] p-3.5 flex flex-col gap-3">
+  <!-- 3. ANEMOMETER / WIND + NOTIFICATIONS (SIDE BY SIDE) -->
+  <section id="w-anemometer" class="hidden w-full max-w-[880px] grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
+    <div class="widget-card p-3.5 flex flex-col gap-3">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="text-xl font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">ANEMOMETER</span>
@@ -221,7 +222,7 @@
     </div>
 
     <!-- Beautiful Wind Alert Notification Strip (inside Anemometer widget only) -->
-    <div id="wa-alert-box" class="sub-tile px-3 py-2 flex items-center justify-between gap-2.5 border border-[#FFE600]/30 transition-all duration-300">
+    <div id="wa-alert-box" class="sub-tile px-3 py-2 flex items-center justify-between gap-2.5 border border-[#FFE600]/30 transition-all duration-300 mt-auto">
       <div class="flex items-center gap-2 min-w-0">
         <span id="wa-alert-icon" class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 bg-[#FFE600]/15 text-[#FFE600] border border-[#FFE600]/50">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -234,6 +235,29 @@
         </div>
       </div>
       <span id="wa-alert-pill" class="px-2 py-0.5 rounded-md text-xs font-black uppercase shrink-0 bg-[#FFE600]/15 text-[#FFE600] border border-[#FFE600]/50">OK</span>
+    </div>
+    </div>
+
+    <!-- Side-by-Side Notifications Panel -->
+    <div class="widget-card-orange p-3.5 flex flex-col gap-2.5 min-h-[270px] max-h-[340px]">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="p-1.5 rounded-lg border border-[#FF6D00]/70 bg-[#FF6D00]/15 text-[#FFE600] shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </span>
+          <span class="text-xl font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o truncate">NOTIFICATIONS</span>
+          <span id="wa-unread-badge" class="px-2 py-0.5 rounded-md text-xs font-black uppercase bg-white/10 text-white/70 border border-white/15 shrink-0">0</span>
+        </div>
+        <button onclick="markAllAlertsRead()" class="px-2.5 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600]/15 hover:bg-[#FFE600]/30 text-[#FFE600] border border-[#FFE600]/50 cursor-pointer shrink-0">
+          Mark All
+        </button>
+      </div>
+      <div id="wa-alerts-list" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-0.5">
+        <div class="sub-tile p-3 text-center text-sm text-white/60 my-auto">Loading alerts...</div>
+      </div>
     </div>
   </section>
 
@@ -481,6 +505,69 @@
         document.getElementById('wall-press').textContent = pr === null ? '-- hPa' : `${pr.toFixed(0)} hPa`;
         document.getElementById('wall-power').textContent = p === null ? '-- W' : `${p.toFixed(1)} W`;
         document.getElementById('wall-pump').textContent = on ? 'RUNNING' : 'STOPPED';
+      } catch (_) {}
+      if (WIDGET_MODE === 'anemometer') pollAlerts();
+    }
+
+    async function pollAlerts() {
+      try {
+        const res = await fetch('/api/alerts', { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const alerts = Array.isArray(json.alerts) ? json.alerts : [];
+        const unread = Number(json.unread || 0);
+
+        const badge = document.getElementById('wa-unread-badge');
+        if (badge) {
+          badge.textContent = unread > 0 ? `${unread} NEW` : '0';
+          badge.className = unread > 0
+            ? 'px-2 py-0.5 rounded-md text-xs font-black uppercase bg-[#FF1744] text-white animate-pulse shrink-0'
+            : 'px-2 py-0.5 rounded-md text-xs font-black uppercase bg-white/10 text-white/70 border border-white/15 shrink-0';
+        }
+
+        const list = document.getElementById('wa-alerts-list');
+        if (!list) return;
+        if (!alerts.length) {
+          list.innerHTML = `<div class="sub-tile p-3.5 text-center text-sm font-semibold text-white/60 my-auto">No wind alerts recorded<div class="text-xs text-white/45 mt-1">Limit: ${json.limit ?? 2.2} m/s</div></div>`;
+          return;
+        }
+        list.innerHTML = alerts.slice(0, 20).map(a => {
+          const isUnread = !a.is_read;
+          const isCrit = String(a.level || '').toLowerCase() === 'critical';
+          const dt = a.ts ? new Date(Number(a.ts) * 1000) : null;
+          const timeStr = (dt && !Number.isNaN(dt.getTime())) ? dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '--';
+          const borderCls = isUnread ? (isCrit ? 'border-[#FF1744]/80 bg-[#FF1744]/12' : 'border-[#FF6D00]/80 bg-[#FF6D00]/12') : 'border-white/10 opacity-75';
+          const pillCls = isCrit ? 'bg-[#FF1744] text-white' : 'bg-[#FF6D00] text-white';
+          return `
+            <div class="sub-tile p-2.5 border ${borderCls} flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase ${pillCls} shrink-0">${String(a.level || 'ALERT').toUpperCase()}</span>
+                  <span class="text-xs font-black text-white truncate">${a.title || 'Wind Alert'}</span>
+                </div>
+                <span class="text-[11px] font-bold text-white/55 shrink-0">${timeStr}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-white/75 truncate">${a.message || ''}</span>
+                ${isUnread ? `<button onclick="markAlertRead(${a.id})" class="px-2 py-0.5 rounded bg-[#FFE600]/20 hover:bg-[#FFE600]/35 text-[#FFE600] text-[10px] font-black uppercase shrink-0 cursor-pointer">Ack</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (_) {}
+    }
+
+    async function markAlertRead(id) {
+      try {
+        await fetch(`/api/alerts/${id}/read`, { method: 'POST' });
+        pollAlerts();
+      } catch (_) {}
+    }
+
+    async function markAllAlertsRead() {
+      try {
+        await fetch('/api/alerts/read_all', { method: 'POST' });
+        pollAlerts();
       } catch (_) {}
     }
 
