@@ -1257,8 +1257,39 @@ def api_graph(scale):
         1y  last 365 days, daily averages from daily_agg
     """
     now = time.time()
+    date_str = request.args.get("date", "").strip()
     try:
         conn = sqlite3.connect(DB_PATH, timeout=10)
+        if date_str:
+            try:
+                day_start = datetime.strptime(date_str, "%Y-%m-%d")
+            except ValueError:
+                conn.close()
+                return jsonify({"error": "date must be YYYY-MM-DD"}), 400
+            start_ts = day_start.timestamp()
+            end_ts = start_ts + 86400
+            if start_ts > now:
+                conn.close()
+                return jsonify({"error": "future date not allowed"}), 400
+            rows = conn.execute("""
+                SELECT CAST(timestamp / 120 AS INTEGER) * 120 AS t,
+                       AVG(temperature), AVG(humidity), AVG(pressure), AVG(wind_speed),
+                       AVG(motor_power), AVG(motor_voltage), AVG(motor_current)
+                FROM readings
+                WHERE timestamp >= ? AND timestamp < ?
+                GROUP BY CAST(timestamp / 120 AS INTEGER)
+                ORDER BY t
+            """, (start_ts, end_ts)).fetchall()
+            if not rows:
+                rows = conn.execute("""
+                    SELECT hour_bucket, temp_avg, humidity_avg, pressure_avg, wind_avg,
+                           motor_power_avg, motor_voltage_avg, motor_current_avg
+                    FROM hourly_agg
+                    WHERE hour_bucket >= ? AND hour_bucket < ?
+                    ORDER BY hour_bucket
+                """, (start_ts, end_ts)).fetchall()
+            conn.close()
+            return jsonify({"scale": "date", "date": date_str, "data": _graph_points(rows)})
         if scale == "1h":
             rows = conn.execute("""
                 SELECT timestamp, temperature, humidity, pressure, wind_speed,

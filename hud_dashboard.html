@@ -8,6 +8,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -22,6 +24,59 @@
     * {
       box-sizing: border-box;
       user-select: none;
+    }
+
+    /* Modern HUD Dark Calendar (Flatpickr) */
+    .flatpickr-calendar {
+      background: rgba(14, 18, 28, 0.96) !important;
+      backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 230, 0, 0.7) !important;
+      border-radius: 18px !important;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75), 0 0 24px rgba(255, 230, 0, 0.18) !important;
+      font-family: 'Chakra Petch', sans-serif !important;
+      padding: 8px !important;
+    }
+    .flatpickr-months .flatpickr-month,
+    .flatpickr-current-month .flatpickr-monthDropdown-months,
+    span.flatpickr-weekday {
+      color: #FFE600 !important;
+      fill: #FFE600 !important;
+      font-weight: 800 !important;
+    }
+    .flatpickr-months .flatpickr-prev-month,
+    .flatpickr-months .flatpickr-next-month {
+      color: #FFE600 !important;
+      fill: #FFE600 !important;
+    }
+    .flatpickr-current-month input.cur-year {
+      color: #FFFFFF !important;
+      font-weight: 800 !important;
+    }
+    .flatpickr-day {
+      color: #FFFFFF !important;
+      font-weight: 700 !important;
+      border-radius: 10px !important;
+    }
+    .flatpickr-day:hover {
+      background: rgba(255, 230, 0, 0.22) !important;
+      border-color: #FFE600 !important;
+    }
+    .flatpickr-day.today {
+      border-color: #FF6D00 !important;
+      color: #FF8F00 !important;
+    }
+    .flatpickr-day.selected {
+      background: #FFE600 !important;
+      border-color: #FFE600 !important;
+      color: #0D0D0D !important;
+      font-weight: 900 !important;
+    }
+    .flatpickr-day.flatpickr-disabled,
+    .flatpickr-day.flatpickr-disabled:hover {
+      color: rgba(255, 255, 255, 0.22) !important;
+      background: transparent !important;
+      border-color: transparent !important;
+      cursor: not-allowed !important;
     }
 
     html, body {
@@ -698,6 +753,23 @@
     <!-- TAB 3: HISTORY GRAPHS (POWER LOAD / WIND SPEED / ENVIRONMENT)         -->
     <!-- ===================================================================== -->
     <main id="view-history" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3 h-full overflow-hidden">
+      <!-- MODERN CALENDAR DATE PICKER BAR -->
+      <div class="hud-glass px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 text-base sm:text-lg font-extrabold uppercase tracking-wider text-[#FFE600]">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>SELECT HISTORY DATE</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="rigDateInput" type="text" readonly placeholder="Pick a date..."
+            class="px-3.5 py-1.5 rounded-xl bg-black/55 border border-[#FFE600]/65 text-white font-bold text-base sm:text-lg w-44 text-center cursor-pointer focus:outline-none focus:border-[#FFE600]" />
+          <button id="rigDateClearBtn" type="button" onclick="clearRigDateFilter()"
+            class="hidden px-3 py-1.5 rounded-xl bg-[#FF6D00]/25 hover:bg-[#FF6D00]/45 border border-[#FF6D00]/80 text-[#FFE600] font-black text-sm uppercase tracking-wider cursor-pointer">
+            ✕ Back to Live
+          </button>
+        </div>
+      </div>
 
       <!-- CHART 1: POWER LOAD -->
       <section id="hist-panel-power" class="flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
@@ -912,6 +984,12 @@
 
     function setChartRange(range) {
       rigState.range = range;
+      rigState.selectedDate = null;
+      const dateInput = document.getElementById('rigDateInput');
+      if (dateInput && dateInput._flatpickr) dateInput._flatpickr.clear(false);
+      else if (dateInput) dateInput.value = '';
+      const clearBtn = document.getElementById('rigDateClearBtn');
+      if (clearBtn) clearBtn.classList.add('hidden');
       Object.values(chartInstances).forEach(inst => {
         if (inst && typeof inst.resetZoom === 'function') inst.resetZoom('none');
       });
@@ -922,6 +1000,10 @@
         }
       });
       fetchGraphData(range, true);
+    }
+
+    function clearRigDateFilter() {
+      setChartRange(rigState.range || '1h');
     }
 
     function openMaximizeModal(type) {
@@ -1040,6 +1122,7 @@
     function formatRigXAxisTick(tsMs, range) {
       const dt = new Date(tsMs);
       if (Number.isNaN(dt.getTime())) return '';
+      if (rigState.selectedDate) return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
       if (range === '1y') return dt.toLocaleDateString([], { month: 'short', year: '2-digit' });
       if (range === '1w' || range === '1m') return dt.toLocaleDateString([], { month: 'short', day: 'numeric' });
       return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -1048,7 +1131,7 @@
     function buildRigAlignedTicks(minMs, maxMs, range) {
       if (!Number.isFinite(minMs) || !Number.isFinite(maxMs) || maxMs <= minMs) return [];
       const ticks = [];
-      if (range === '1y') {
+      if (!rigState.selectedDate && range === '1y') {
         const d = new Date(minMs);
         d.setDate(1); d.setHours(0, 0, 0, 0);
         if (d.getTime() < minMs) d.setMonth(d.getMonth() + 1);
@@ -1058,7 +1141,7 @@
         }
         return ticks;
       }
-      if (range === '1w' || range === '1m') {
+      if (!rigState.selectedDate && (range === '1w' || range === '1m')) {
         const dayStep = range === '1m' ? 5 : 1;
         const d = new Date(minMs);
         d.setHours(0, 0, 0, 0);
@@ -1069,7 +1152,7 @@
         }
         return ticks;
       }
-      if (range === '1d') {
+      if (rigState.selectedDate || range === '1d') {
         const d = new Date(minMs);
         d.setHours(0, 0, 0, 0);
         while (d.getTime() < minMs) d.setHours(d.getHours() + 4);
@@ -1089,6 +1172,11 @@
     }
 
     function getRigSpanBounds(timestamps, range) {
+      if (rigState.selectedDate) {
+        const parts = rigState.selectedDate.split('-').map(Number);
+        const dayStart = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0).getTime();
+        return { xMin: dayStart, xMax: dayStart + 86400 * 1000 };
+      }
       const spanMap = {
         '1h': 3600 * 1000,
         '1d': 24 * 3600 * 1000,
@@ -1420,7 +1508,10 @@
     async function fetchGraphData(scale, showLoader = false) {
       if (showLoader) setGraphLoading(true);
       try {
-        const res = await fetch(`/api/graph/${encodeURIComponent(scale)}`, { cache: 'no-store' });
+        const url = rigState.selectedDate
+          ? `/api/graph/1d?date=${encodeURIComponent(rigState.selectedDate)}`
+          : `/api/graph/${encodeURIComponent(scale)}`;
+        const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return;
         const json = await res.json();
         const pts = (Array.isArray(json.data) ? json.data : [])
@@ -1527,6 +1618,28 @@
       pollAll();
       pollAlerts();
       fetchGraphData('1h');
+      if (typeof flatpickr !== 'undefined') {
+        flatpickr('#rigDateInput', {
+          dateFormat: 'Y-m-d',
+          maxDate: 'today',
+          disableMobile: true,
+          onChange: (selectedDates, dateStr) => {
+            if (!dateStr) return;
+            rigState.selectedDate = dateStr;
+            const clearBtn = document.getElementById('rigDateClearBtn');
+            if (clearBtn) clearBtn.classList.remove('hidden');
+            document.querySelectorAll('.range-btn').forEach(b => {
+              if (['1H', '24H', '7D', '30D', '1Y'].includes(b.textContent.trim())) {
+                b.classList.remove('active');
+              }
+            });
+            Object.values(chartInstances).forEach(inst => {
+              if (inst && typeof inst.resetZoom === 'function') inst.resetZoom('none');
+            });
+            fetchGraphData('1d', true);
+          }
+        });
+      }
       setInterval(pollAll, 2000);
       setInterval(pollAlerts, 4000);
       setInterval(() => {
