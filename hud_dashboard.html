@@ -753,23 +753,6 @@
     <!-- TAB 3: HISTORY GRAPHS (POWER LOAD / WIND SPEED / ENVIRONMENT)         -->
     <!-- ===================================================================== -->
     <main id="view-history" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3 h-full overflow-hidden">
-      <!-- MODERN CALENDAR DATE PICKER BAR -->
-      <div class="hud-glass px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-2 text-base sm:text-lg font-extrabold uppercase tracking-wider text-[#FFE600]">
-          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-          </svg>
-          <span>SELECT HISTORY DATE</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <input id="rigDateInput" type="text" readonly placeholder="Pick a date..."
-            class="px-3.5 py-1.5 rounded-xl bg-black/55 border border-[#FFE600]/65 text-white font-bold text-base sm:text-lg w-44 text-center cursor-pointer focus:outline-none focus:border-[#FFE600]" />
-          <button id="rigDateClearBtn" type="button" onclick="clearRigDateFilter()"
-            class="hidden px-3 py-1.5 rounded-xl bg-[#FF6D00]/25 hover:bg-[#FF6D00]/45 border border-[#FF6D00]/80 text-[#FFE600] font-black text-sm uppercase tracking-wider cursor-pointer">
-            ✕ Back to Live
-          </button>
-        </div>
-      </div>
 
       <!-- CHART 1: POWER LOAD -->
       <section id="hist-panel-power" class="flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
@@ -786,12 +769,18 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-5 gap-2 shrink-0">
+        <div class="grid grid-cols-6 gap-2 shrink-0">
           <button onclick="setChartRange('1h')" class="range-btn active py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1H</button>
           <button onclick="setChartRange('1d')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">24H</button>
           <button onclick="setChartRange('1w')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">7D</button>
           <button onclick="setChartRange('1m')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">30D</button>
           <button onclick="setChartRange('1y')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1Y</button>
+          <button type="button" class="rig-date-btn range-btn py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-xl sm:text-2xl font-black cursor-pointer" title="Pick history date">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span class="rig-date-label hidden text-lg sm:text-xl"></span>
+          </button>
         </div>
 
         <div class="flex-1 min-h-0 w-full relative overflow-hidden">
@@ -818,12 +807,18 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-5 gap-2 shrink-0">
+        <div class="grid grid-cols-6 gap-2 shrink-0">
           <button onclick="setChartRange('1h')" class="range-btn active py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1H</button>
           <button onclick="setChartRange('1d')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">24H</button>
           <button onclick="setChartRange('1w')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">7D</button>
           <button onclick="setChartRange('1m')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">30D</button>
           <button onclick="setChartRange('1y')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1Y</button>
+          <button type="button" class="rig-date-btn range-btn py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-xl sm:text-2xl font-black cursor-pointer" title="Pick history date">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span class="rig-date-label hidden text-lg sm:text-xl"></span>
+          </button>
         </div>
 
         <div class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
@@ -864,12 +859,18 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-5 gap-2 shrink-0">
+        <div class="grid grid-cols-6 gap-2 shrink-0">
           <button onclick="setChartRange('1h')" class="range-btn active py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1H</button>
           <button onclick="setChartRange('1d')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">24H</button>
           <button onclick="setChartRange('1w')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">7D</button>
           <button onclick="setChartRange('1m')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">30D</button>
           <button onclick="setChartRange('1y')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1Y</button>
+          <button type="button" class="rig-date-btn range-btn py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-xl sm:text-2xl font-black cursor-pointer" title="Pick history date">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span class="rig-date-label hidden text-lg sm:text-xl"></span>
+          </button>
         </div>
 
         <div class="flex-1 min-h-0 w-full relative rounded-xl bg-black/25 border border-[#FFE600]/30 p-2 overflow-hidden">
@@ -890,12 +891,18 @@
           <div id="modalLiveReadout" class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#FFFFFF] proj-text-shadow">0.0 W</div>
         </div>
         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+          <div class="grid grid-cols-6 gap-1.5 sm:gap-2">
             <button onclick="setChartRange('1h')" class="range-btn active px-4 py-2 rounded-xl text-2xl sm:text-3xl">1H</button>
             <button onclick="setChartRange('1d')" class="range-btn px-4 py-2 rounded-xl text-2xl sm:text-3xl">24H</button>
             <button onclick="setChartRange('1w')" class="range-btn px-4 py-2 rounded-xl text-2xl sm:text-3xl">7D</button>
             <button onclick="setChartRange('1m')" class="range-btn px-4 py-2 rounded-xl text-2xl sm:text-3xl">30D</button>
             <button onclick="setChartRange('1y')" class="range-btn px-4 py-2 rounded-xl text-2xl sm:text-3xl">1Y</button>
+            <button type="button" class="rig-date-btn range-btn px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 text-lg sm:text-xl font-black cursor-pointer" title="Pick history date">
+              <svg class="w-6 h-6 sm:w-7 sm:h-7 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              <span class="rig-date-label hidden text-base sm:text-lg"></span>
+            </button>
           </div>
           <button type="button" onclick="closeMaximizeModal()" class="px-4 sm:px-6 py-2 rounded-2xl border-2 border-[#FF3D00] bg-[#FF3D00]/40 hover:bg-[#FF3D00] text-white text-lg sm:text-xl font-black tracking-wider transition shadow-lg cursor-pointer">
             ✕ CLOSE FULL VIEW
@@ -985,11 +992,12 @@
     function setChartRange(range) {
       rigState.range = range;
       rigState.selectedDate = null;
-      const dateInput = document.getElementById('rigDateInput');
-      if (dateInput && dateInput._flatpickr) dateInput._flatpickr.clear(false);
-      else if (dateInput) dateInput.value = '';
-      const clearBtn = document.getElementById('rigDateClearBtn');
-      if (clearBtn) clearBtn.classList.add('hidden');
+      document.querySelectorAll('.rig-date-btn').forEach(btn => {
+        btn.classList.remove('active');
+        const lbl = btn.querySelector('.rig-date-label');
+        if (lbl) { lbl.textContent = ''; lbl.classList.add('hidden'); }
+        if (btn._flatpickr) btn._flatpickr.clear(false);
+      });
       Object.values(chartInstances).forEach(inst => {
         if (inst && typeof inst.resetZoom === 'function') inst.resetZoom('none');
       });
@@ -1000,10 +1008,6 @@
         }
       });
       fetchGraphData(range, true);
-    }
-
-    function clearRigDateFilter() {
-      setChartRange(rigState.range || '1h');
     }
 
     function openMaximizeModal(type) {
@@ -1619,25 +1623,33 @@
       pollAlerts();
       fetchGraphData('1h');
       if (typeof flatpickr !== 'undefined') {
-        flatpickr('#rigDateInput', {
-          dateFormat: 'Y-m-d',
-          maxDate: 'today',
-          disableMobile: true,
-          onChange: (selectedDates, dateStr) => {
-            if (!dateStr) return;
-            rigState.selectedDate = dateStr;
-            const clearBtn = document.getElementById('rigDateClearBtn');
-            if (clearBtn) clearBtn.classList.remove('hidden');
-            document.querySelectorAll('.range-btn').forEach(b => {
-              if (['1H', '24H', '7D', '30D', '1Y'].includes(b.textContent.trim())) {
-                b.classList.remove('active');
-              }
-            });
-            Object.values(chartInstances).forEach(inst => {
-              if (inst && typeof inst.resetZoom === 'function') inst.resetZoom('none');
-            });
-            fetchGraphData('1d', true);
-          }
+        document.querySelectorAll('.rig-date-btn').forEach(btn => {
+          flatpickr(btn, {
+            dateFormat: 'Y-m-d',
+            maxDate: 'today',
+            disableMobile: true,
+            onChange: (selectedDates, dateStr) => {
+              if (!dateStr) return;
+              rigState.selectedDate = dateStr;
+              document.querySelectorAll('.range-btn').forEach(b => {
+                if (['1H', '24H', '7D', '30D', '1Y'].includes(b.textContent.trim())) {
+                  b.classList.remove('active');
+                }
+              });
+              document.querySelectorAll('.rig-date-btn').forEach(b => {
+                b.classList.add('active');
+                const lbl = b.querySelector('.rig-date-label');
+                if (lbl) {
+                  lbl.textContent = dateStr.slice(5);
+                  lbl.classList.remove('hidden');
+                }
+              });
+              Object.values(chartInstances).forEach(inst => {
+                if (inst && typeof inst.resetZoom === 'function') inst.resetZoom('none');
+              });
+              fetchGraphData('1d', true);
+            }
+          });
         });
       }
       setInterval(pollAll, 2000);
