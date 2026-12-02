@@ -724,6 +724,10 @@
 
         <div class="flex-1 min-h-0 w-full relative overflow-hidden">
           <canvas id="chartPowerCanvas" class="w-full h-full block relative z-10"></canvas>
+          <div class="chart-loading-overlay hidden absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[2px] pointer-events-none">
+            <div class="w-10 h-10 rounded-full border-4 border-[#FFE600]/25 border-t-[#FFE600] animate-spin"></div>
+            <span class="text-xl font-black uppercase tracking-widest text-[#FFE600] proj-glow-yellow">LOADING...</span>
+          </div>
         </div>
       </section>
 
@@ -753,6 +757,10 @@
         <div class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
           <div class="lg:col-span-8 h-full min-h-0 relative overflow-hidden">
             <canvas id="chartWindCanvas" class="w-full h-full block relative z-10"></canvas>
+            <div class="chart-loading-overlay hidden absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[2px] pointer-events-none">
+              <div class="w-10 h-10 rounded-full border-4 border-[#FFE600]/25 border-t-[#FFE600] animate-spin"></div>
+              <span class="text-xl font-black uppercase tracking-widest text-[#FFE600] proj-glow-yellow">LOADING...</span>
+            </div>
           </div>
           <div class="lg:col-span-4 hud-glass p-4 flex flex-col items-center justify-between h-full min-h-0 overflow-hidden">
             <div class="text-2xl sm:text-3xl font-black uppercase text-[#FFE600] proj-glow-yellow">LIVE ANEMOMETER</div>
@@ -794,6 +802,10 @@
 
         <div class="flex-1 min-h-0 w-full relative rounded-xl bg-black/25 border border-[#FFE600]/30 p-2 overflow-hidden">
           <canvas id="chartEnvCanvas"></canvas>
+          <div class="chart-loading-overlay hidden absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[2px] pointer-events-none">
+            <div class="w-10 h-10 rounded-full border-4 border-[#FFE600]/25 border-t-[#FFE600] animate-spin"></div>
+            <span class="text-xl font-black uppercase tracking-widest text-[#FFE600] proj-glow-yellow">LOADING...</span>
+          </div>
         </div>
       </section>
     </main>
@@ -821,6 +833,10 @@
 
       <div class="hud-glass my-3 flex-1 w-full p-2 sm:p-4 relative flex items-center justify-center overflow-hidden">
         <canvas id="maximizedCanvas" class="w-full h-full block relative z-10"></canvas>
+        <div class="chart-loading-overlay hidden absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[2px] pointer-events-none">
+          <div class="w-10 h-10 rounded-full border-4 border-[#FFE600]/25 border-t-[#FFE600] animate-spin"></div>
+          <span class="text-xl font-black uppercase tracking-widest text-[#FFE600] proj-glow-yellow">LOADING...</span>
+        </div>
       </div>
     </div>
   </div>
@@ -905,7 +921,7 @@
           b.classList.toggle('active', b.textContent.trim() === map[range]);
         }
       });
-      fetchGraphData(range);
+      fetchGraphData(range, true);
     }
 
     function openMaximizeModal(type) {
@@ -1102,6 +1118,7 @@
         animation: false,
         parsing: false,
         interaction: { mode: 'nearest', axis: 'x', intersect: false },
+        hover: { mode: 'nearest', axis: 'x', intersect: false },
         plugins: {
           legend: {
             display: showLegend,
@@ -1202,8 +1219,28 @@
       }
 
       if (existing) existing.destroy();
+      const crosshairPlugin = {
+        id: 'rigCrosshair',
+        afterDraw(chart) {
+          const active = chart.tooltip && chart.tooltip.getActiveElements ? chart.tooltip.getActiveElements() : [];
+          if (!active || !active.length) return;
+          const x = active[0].element.x;
+          const { top, bottom } = chart.chartArea;
+          const c = chart.ctx;
+          c.save();
+          c.beginPath();
+          c.moveTo(x, top);
+          c.lineTo(x, bottom);
+          c.lineWidth = 2;
+          c.strokeStyle = 'rgba(255, 230, 0, 0.75)';
+          c.setLineDash([5, 4]);
+          c.stroke();
+          c.restore();
+        }
+      };
       chartInstances[canvasId] = new Chart(ctx, {
         type: 'line',
+        plugins: [crosshairPlugin],
         data: {
           datasets: [{
             label: `${label} (${unit})`,
@@ -1212,10 +1249,10 @@
             backgroundColor: makeGradient(ctx, color),
             borderWidth: 3.5,
             pointRadius: 0,
-            pointHoverRadius: 6,
+            pointHoverRadius: 8,
             pointHoverBackgroundColor: '#FFFFFF',
             pointHoverBorderColor: color,
-            pointHoverBorderWidth: 2.5,
+            pointHoverBorderWidth: 3,
             tension: 0.25,
             fill: true,
             spanGaps: true
@@ -1374,7 +1411,14 @@
       } catch (_) {}
     }
 
-    async function fetchGraphData(scale) {
+    function setGraphLoading(isLoading) {
+      document.querySelectorAll('.chart-loading-overlay').forEach(el => {
+        el.classList.toggle('hidden', !isLoading);
+      });
+    }
+
+    async function fetchGraphData(scale, showLoader = false) {
+      if (showLoader) setGraphLoading(true);
       try {
         const res = await fetch(`/api/graph/${encodeURIComponent(scale)}`, { cache: 'no-store' });
         if (!res.ok) return;
@@ -1394,7 +1438,10 @@
         });
         drawAllCharts();
         if (rigState.modalType) drawMaximizedChart();
-      } catch (_) {}
+      } catch (_) {
+      } finally {
+        if (showLoader) setGraphLoading(false);
+      }
     }
 
     async function setPumpState(turnOn) {
