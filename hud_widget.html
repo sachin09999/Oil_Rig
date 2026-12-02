@@ -187,14 +187,14 @@
   </section>
 
   <!-- 3. ANEMOMETER / WIND + NOTIFICATIONS (SIDE BY SIDE) -->
-  <section id="w-anemometer" class="hidden w-full max-w-[880px] grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
-    <div class="widget-card p-3.5 flex flex-col justify-between gap-2.5 md:h-[285px] overflow-hidden">
+  <section id="w-anemometer" class="hidden w-full max-w-[740px] grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
+    <div class="widget-card p-3 flex flex-col justify-between gap-2 md:h-[240px] overflow-hidden">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <span class="text-xl font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">ANEMOMETER</span>
-        <span id="wa-zone" class="px-2 py-0.5 rounded-md bg-[#FFE600] text-[#0D0D0D] font-black text-base uppercase">CALM</span>
+        <span class="text-lg font-extrabold uppercase tracking-widest text-[#FFE600] glow-y">ANEMOMETER</span>
+        <span id="wa-zone" class="px-2 py-0.5 rounded-md bg-[#FFE600] text-[#0D0D0D] font-black text-sm uppercase">CALM</span>
       </div>
-      <svg class="w-[92px] h-[92px] shrink-0" viewBox="0 0 64 64">
+      <svg class="w-[68px] h-[68px] shrink-0" viewBox="0 0 64 64">
         <line x1="32" y1="32" x2="32" y2="56" stroke="#FFE600" stroke-width="3.5"/>
         <g id="wa-rotor" transform="rotate(0 32 28)">
           <line x1="10" y1="28" x2="54" y2="28" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
@@ -206,9 +206,9 @@
       </svg>
     </div>
 
-    <div class="sub-tile py-3 px-4 flex items-baseline justify-between">
-      <span class="text-xl font-bold uppercase tracking-wider text-white/70">WIND SPEED</span>
-      <div id="wa-val" class="text-4xl font-black text-white leading-none">0.00 <span class="text-lg font-bold text-[#FFE600]">m/s</span></div>
+    <div class="sub-tile py-2 px-3 flex items-baseline justify-between">
+      <span class="text-base font-bold uppercase tracking-wider text-white/70">WIND SPEED</span>
+      <div id="wa-val" class="text-3xl font-black text-white leading-none">0.00 <span class="text-base font-bold text-[#FFE600]">m/s</span></div>
     </div>
 
     <div class="flex flex-col gap-1">
@@ -216,14 +216,14 @@
         <div id="wa-bar" class="h-full bg-gradient-to-r from-[#38BDF8] via-[#FFE600] to-[#FF3D00] transition-all duration-200" style="width: 0%;"></div>
         <div class="led-ticks absolute inset-0 pointer-events-none"></div>
       </div>
-      <div class="flex justify-between text-base font-bold text-white/60">
+      <div class="flex justify-between text-sm font-bold text-white/60">
         <span>0 m/s</span><span>1.5 m/s</span><span class="text-[#FF8F00]">3.0 m/s</span>
       </div>
     </div>
     </div>
 
     <!-- Side-by-Side Notifications Panel -->
-    <div class="widget-card-orange p-3.5 flex flex-col gap-2.5 md:h-[285px] overflow-hidden">
+    <div class="widget-card-orange p-3 flex flex-col gap-2 md:h-[240px] overflow-hidden">
       <div class="flex items-center justify-between gap-1.5">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="p-1.5 rounded-lg border border-[#FF6D00]/70 bg-[#FF6D00]/15 text-[#FFE600] shrink-0">
@@ -477,7 +477,7 @@
           list.innerHTML = `<div class="sub-tile p-3.5 text-center text-sm font-semibold text-white/60 my-auto">No wind alerts recorded<div class="text-xs text-white/45 mt-1">Limit: ${json.limit ?? 2.2} m/s</div></div>`;
           return;
         }
-        list.innerHTML = alerts.slice(0, 20).map((a, idx) => {
+        list.innerHTML = alerts.slice(0, 3).map((a, idx) => {
           const isUnread = !a.is_read;
           const isCrit = String(a.level || '').toLowerCase() === 'critical';
           const dt = a.ts ? new Date(Number(a.ts) * 1000) : null;
@@ -485,7 +485,7 @@
           const borderCls = isUnread ? (isCrit ? 'border-[#FF1744]/80 bg-[#FF1744]/12' : 'border-[#FF6D00]/80 bg-[#FF6D00]/12') : 'border-white/10 opacity-75';
           const pillCls = isCrit ? 'bg-[#FF1744] text-white' : 'bg-[#FF6D00] text-white';
           return `
-            <div onclick="openAlertModal(${idx})" class="sub-tile p-2.5 border ${borderCls} flex flex-col gap-1 cursor-pointer hover:border-[#FFE600]/80 transition">
+            <div onclick="openAlertModal(${idx})" class="sub-tile p-2 border ${borderCls} flex flex-col gap-0.5 cursor-pointer hover:border-[#FFE600]/80 transition">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase ${pillCls} shrink-0">${String(a.level || 'ALERT').toUpperCase()}</span>
