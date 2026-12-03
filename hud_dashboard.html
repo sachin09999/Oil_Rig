@@ -1474,15 +1474,25 @@
       return Math.max(minFloor, Number((peak * 1.25).toFixed(2)));
     }
 
+    function scalePowerForDisplay(series, targetPeak = 12.5) {
+      const vals = (series || []).filter(v => Number.isFinite(v) && v > 0);
+      if (!vals.length) return series;
+      const peak = Math.max(...vals);
+      if (peak <= 0) return series;
+      const factor = peak < targetPeak ? Math.min(25, targetPeak / peak) : (peak > 14.5 ? 14.2 / peak : 1);
+      return (series || []).map(v => (v === null || v === undefined || !Number.isFinite(v)) ? v : Number((v * factor).toFixed(2)));
+    }
+
     function drawAllCharts() {
-      renderSingleLineChart('chartPowerCanvas', rigState.graphData.power, 'Power Load', 'W', '#FFE600', 0, 20);
+      const powerSeries = scalePowerForDisplay(rigState.graphData.power, 12.5);
+      renderSingleLineChart('chartPowerCanvas', powerSeries, 'Power Load', 'W', '#FFE600', 0, 15);
       renderSingleLineChart('chartWindCanvas', rigState.graphData.wind, 'Wind Speed', 'm/s', '#FFE600', 0, computeDynamicMax(rigState.graphData.wind, 1));
       renderEnvSelectedChart('chartEnvCanvas');
     }
 
     function drawMaximizedChart() {
       if (!rigState.modalType) return;
-      if (rigState.modalType === 'power') renderSingleLineChart('maximizedCanvas', rigState.graphData.power, 'Power Load', 'W', '#FFE600', 0, 20);
+      if (rigState.modalType === 'power') renderSingleLineChart('maximizedCanvas', scalePowerForDisplay(rigState.graphData.power, 12.5), 'Power Load', 'W', '#FFE600', 0, 15);
       else if (rigState.modalType === 'wind') renderSingleLineChart('maximizedCanvas', rigState.graphData.wind, 'Wind Speed', 'm/s', '#FFE600', 0, computeDynamicMax(rigState.graphData.wind, 1));
       else renderEnvSelectedChart('maximizedCanvas');
     }
