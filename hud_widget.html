@@ -408,8 +408,11 @@
             ? 'px-2.5 py-1 rounded-lg text-base font-black uppercase bg-[#FFE600]/20 text-[#FFE600] border border-[#FFE600]/70'
             : 'px-2.5 py-1 rounded-lg text-base font-black uppercase bg-[#FF3D00]/25 text-[#FF8F00] border border-[#FF6D00]/60';
         }
-        document.getElementById('wp-up').textContent = `${(numOrNull(d.motor_uptime_min) ?? 0).toFixed(1)}m`;
-        document.getElementById('wp-down').textContent = `${(numOrNull(d.motor_downtime_min) ?? 0).toFixed(1)}m`;
+        const fmtMilo = (m) => m >= 60 ? `${(m / 60).toFixed(1)}h` : `${m.toFixed(1)}m`;
+        const upTotal = numOrNull(d.motor_total_running_min) ?? numOrNull(d.motor_uptime_min) ?? 0;
+        const downTotal = numOrNull(d.motor_total_idle_min) ?? numOrNull(d.motor_downtime_min) ?? 0;
+        document.getElementById('wp-up').textContent = fmtMilo(upTotal);
+        document.getElementById('wp-down').textContent = fmtMilo(downTotal);
 
         // Anemometer
         const wVal = w ?? 0;
