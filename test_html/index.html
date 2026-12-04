@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,16 +8,25 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@600;700;800;900&display=swap"
+    rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; user-select: none; }
-    html, body {
-      margin: 0; padding: 0;
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
       min-height: 100vh;
       font-family: 'Chakra Petch', 'Inter', sans-serif;
       background: radial-gradient(circle at top, #171c26 0%, #0b0e14 100%);
       color: #FFFFFF;
     }
+
     .hud-card {
       background: linear-gradient(155deg, rgba(16, 20, 28, 0.82) 0%, rgba(36, 24, 10, 0.78) 100%);
       backdrop-filter: blur(10px);
@@ -24,6 +34,7 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 190, 0, 0.14);
       border-radius: 18px;
     }
+
     .hud-card-orange {
       background: linear-gradient(155deg, rgba(20, 17, 16, 0.82) 0%, rgba(38, 20, 10, 0.78) 100%);
       backdrop-filter: blur(10px);
@@ -31,11 +42,13 @@
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 109, 0, 0.16);
       border-radius: 18px;
     }
+
     .sub-tile {
       background: rgba(8, 11, 16, 0.55);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 12px;
     }
+
     .tank-shell {
       position: relative;
       width: 110px;
@@ -46,19 +59,36 @@
       overflow: hidden;
       box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9), 0 0 18px rgba(255, 230, 0, 0.22);
     }
+
     .tank-liquid {
       position: absolute;
-      bottom: 0; left: 0; right: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
       background: linear-gradient(180deg, #FFE600 0%, #FF6D00 65%, #9A3412 100%);
       transition: height 0.4s ease;
     }
+
     @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.45;
+        transform: scale(0.85);
+      }
     }
-    .pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+
+    .pulse-dot {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
   </style>
 </head>
+
 <body class="p-4 sm:p-6">
   <audio id="alarmAudio" src="/audio/audio_alert.mp3" preload="auto"></audio>
 
@@ -68,13 +98,19 @@
       <div class="flex items-center gap-3">
         <span class="w-3 h-3 rounded-full bg-[#FFE600] pulse-dot"></span>
         <div>
-          <h1 class="text-xl sm:text-2xl font-black uppercase tracking-widest text-[#FFE600]">OIL RIG — SMART OPS TEST LAB</h1>
-          <p class="text-xs font-bold text-white/60 uppercase tracking-wider">100% Real PLC Hardware Telemetry · Zero Simulated Data</p>
+          <h1 class="text-xl sm:text-2xl font-black uppercase tracking-widest text-[#FFE600]">OIL RIG — SMART OPS TEST
+            LAB</h1>
+          <p class="text-xs font-bold text-white/60 uppercase tracking-wider">100% Real PLC Hardware Telemetry · Zero
+            Simulated Data</p>
         </div>
       </div>
       <div class="flex items-center gap-2.5">
-        <span id="hdr-plc" class="px-3 py-1 rounded-xl text-xs font-black uppercase bg-white/10 border border-white/20 text-white/80">CHECKING PLC...</span>
-        <a href="/" class="px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-[#FFE600] text-[#0D0D0D] hover:bg-[#ffea33]">MAIN HUD</a>
+        <span id="hdr-plc"
+          class="px-3 py-1 rounded-xl text-xs font-black uppercase bg-white/10 border border-white/20 text-white/80">CHECKING
+          PLC...</span>
+        <a href="/"
+          class="px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-[#FFE600] text-[#0D0D0D] hover:bg-[#ffea33]">MAIN
+          HUD</a>
       </div>
     </header>
 
@@ -84,16 +120,20 @@
       <!-- 1. AUTOMATED TANK / BARREL FILL -->
       <section class="hud-card p-5 flex flex-col gap-4">
         <div class="flex items-center justify-between">
-          <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600]">1. TARGET BARREL / TANK FILL</span>
-          <span id="tank-status" class="px-2.5 py-0.5 rounded-lg text-xs font-black uppercase bg-white/10 text-white border border-white/20">IDLE</span>
+          <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600]">1. TARGET BARREL / TANK
+            FILL</span>
+          <span id="tank-status"
+            class="px-2.5 py-0.5 rounded-lg text-xs font-black uppercase bg-white/10 text-white border border-white/20">IDLE</span>
         </div>
 
         <div class="flex items-center gap-5">
           <div class="tank-shell shrink-0">
             <div id="tank-liquid" class="tank-liquid" style="height: 0%;"></div>
             <div class="relative z-10 h-full flex flex-col items-center justify-center text-center px-2">
-              <div id="tank-pct" class="text-2xl font-black text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">0%</div>
-              <div id="tank-liters" class="text-xs font-bold text-white/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">0.00 / 2.00 L</div>
+              <div id="tank-pct" class="text-2xl font-black text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">0%
+              </div>
+              <div id="tank-liters" class="text-xs font-bold text-white/90 drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+                0.00 / 2.00 L</div>
             </div>
           </div>
 
@@ -101,7 +141,8 @@
             <div class="grid grid-cols-2 gap-2">
               <div class="sub-tile p-2.5">
                 <label class="text-[11px] font-bold uppercase text-white/60 block">TARGET (LITERS)</label>
-                <select id="target-liters" onchange="updateTankUI()" class="w-full mt-1 bg-black/60 border border-[#FFE600]/50 rounded-lg px-2 py-1 text-base font-black text-[#FFE600]">
+                <select id="target-liters" onchange="updateTankUI()"
+                  class="w-full mt-1 bg-black/60 border border-[#FFE600]/50 rounded-lg px-2 py-1 text-base font-black text-[#FFE600]">
                   <option value="1">1.0 L</option>
                   <option value="2" selected>2.0 L</option>
                   <option value="5">5.0 L</option>
@@ -110,16 +151,22 @@
               </div>
               <div class="sub-tile p-2.5">
                 <label class="text-[11px] font-bold uppercase text-white/60 block">PUMP FLOW (L/MIN)</label>
-                <input id="flow-rate" type="number" step="0.1" min="0.1" value="1.5" class="w-full mt-1 bg-black/60 border border-[#FFE600]/50 rounded-lg px-2 py-1 text-base font-black text-white" />
+                <input id="flow-rate" type="number" step="0.1" min="0.1" value="1.5"
+                  class="w-full mt-1 bg-black/60 border border-[#FFE600]/50 rounded-lg px-2 py-1 text-base font-black text-white" />
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
-              <button onclick="startBatchFill()" class="py-2.5 px-3 rounded-xl bg-[#FFE600] hover:bg-[#ffea33] text-[#0D0D0D] font-black text-sm uppercase cursor-pointer">START FILL BATCH</button>
-              <button onclick="stopBatchFill()" class="py-2.5 px-3 rounded-xl bg-[#FF3D00] hover:bg-[#ff5722] text-white font-black text-sm uppercase cursor-pointer">STOP &amp; RESET</button>
+              <button onclick="startBatchFill()"
+                class="py-2.5 px-3 rounded-xl bg-[#FFE600] hover:bg-[#ffea33] text-[#0D0D0D] font-black text-sm uppercase cursor-pointer">START
+                FILL BATCH</button>
+              <button onclick="stopBatchFill()"
+                class="py-2.5 px-3 rounded-xl bg-[#FF3D00] hover:bg-[#ff5722] text-white font-black text-sm uppercase cursor-pointer">STOP
+                &amp; RESET</button>
             </div>
             <div class="text-xs font-bold text-white/65">
-              Fills using real PLC runtime while pump is ON, and automatically sends <code class="text-[#FFE600]">POST /api/motor/off</code> at 100%.
+              Fills using real PLC runtime while pump is ON, and automatically sends <code
+                class="text-[#FFE600]">POST /api/motor/off</code> at 100%.
             </div>
           </div>
         </div>
@@ -128,8 +175,11 @@
       <!-- 2. STORM-TRIP & AUTO-RECOVERY GUARD -->
       <section class="hud-card-orange p-5 flex flex-col justify-between gap-4">
         <div class="flex items-center justify-between">
-          <span class="text-base font-extrabold uppercase tracking-widest text-[#FF8F00]">2. STORM INTERLOCK &amp; AUTO-RECOVERY</span>
-          <button id="guard-toggle" onclick="toggleAutoGuard()" class="px-3 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600] text-[#0D0D0D] cursor-pointer">AUTO-GUARD: ON</button>
+          <span class="text-base font-extrabold uppercase tracking-widest text-[#FF8F00]">2. STORM INTERLOCK &amp;
+            AUTO-RECOVERY</span>
+          <button id="guard-toggle" onclick="toggleAutoGuard()"
+            class="px-3 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600] text-[#0D0D0D] cursor-pointer">AUTO-GUARD:
+            ON</button>
         </div>
 
         <div class="grid grid-cols-3 gap-2.5 text-center">
@@ -156,15 +206,18 @@
         </div>
 
         <div class="text-xs font-bold text-white/65">
-          Spin/blow on the real anemometer: at <span class="text-[#FF8F00]">≥ 2.2 m/s</span> it auto-stops the pump, then auto-resumes after 10s of calm wind (&lt; 1.5 m/s).
+          Spin/blow on the real anemometer: at <span class="text-[#FF8F00]">≥ 2.2 m/s</span> it auto-stops the pump,
+          then auto-resumes after 10s of calm wind (&lt; 1.5 m/s).
         </div>
       </section>
 
       <!-- 3. CURRENT-SIGNATURE FAULT DETECTION & ENERGY KPIs -->
       <section class="hud-card-orange p-5 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between">
-          <span class="text-base font-extrabold uppercase tracking-widest text-[#FF8F00]">3. PUMP DIAGNOSTICS &amp; ENERGY KPI</span>
-          <span id="diag-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-black uppercase bg-white/10 text-white border border-white/20">STANDBY</span>
+          <span class="text-base font-extrabold uppercase tracking-widest text-[#FF8F00]">3. PUMP DIAGNOSTICS &amp;
+            ENERGY KPI</span>
+          <span id="diag-badge"
+            class="px-2.5 py-0.5 rounded-lg text-xs font-black uppercase bg-white/10 text-white border border-white/20">STANDBY</span>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
@@ -202,7 +255,9 @@
       <section class="hud-card p-5 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between">
           <span class="text-base font-extrabold uppercase tracking-widest text-[#FFE600]">4. GUEST RUN SCORECARD</span>
-          <button onclick="resetGuestRun()" class="px-3 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600] text-[#0D0D0D] hover:bg-[#ffea33] cursor-pointer">NEW GUEST RUN</button>
+          <button onclick="resetGuestRun()"
+            class="px-3 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600] text-[#0D0D0D] hover:bg-[#ffea33] cursor-pointer">NEW
+            GUEST RUN</button>
         </div>
 
         <div class="grid grid-cols-4 gap-2 text-center">
@@ -224,7 +279,8 @@
           </div>
         </div>
 
-        <div id="event-log" class="sub-tile p-3 h-28 overflow-y-auto flex flex-col gap-1 text-xs font-bold text-white/85">
+        <div id="event-log"
+          class="sub-tile p-3 h-28 overflow-y-auto flex flex-col gap-1 text-xs font-bold text-white/85">
           <div class="text-white/50">Waiting for live PLC telemetry...</div>
         </div>
       </section>
@@ -385,7 +441,7 @@
             guestTrips += 1;
             await sendMotor(false);
             const aud = document.getElementById('alarmAudio');
-            if (aud) aud.play().catch(() => {});
+            if (aud) aud.play().catch(() => { });
             document.getElementById('sg-state').textContent = 'TRIPPED: HIGH WIND SHUTOFF';
             document.getElementById('tank-status').textContent = batchActive ? 'PAUSED (WIND)' : 'TRIPPED';
             logEvent(`High wind ${w.toFixed(2)} m/s >= ${windLimit} m/s — Pump auto-stopped!`, '#FF3D00');
@@ -442,7 +498,7 @@
         document.getElementById('gr-vol').textContent = `${guestRunLiters.toFixed(2)} L`;
         document.getElementById('gr-wind').textContent = `${guestPeakWind.toFixed(2)} m/s`;
         document.getElementById('gr-trips').textContent = String(guestTrips);
-      } catch (_) {}
+      } catch (_) { }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -452,5 +508,5 @@
     });
   </script>
 </body>
-</html>
 
+</html>
