@@ -427,7 +427,8 @@
 
           <!-- Bottom: Pump State & PLC Connection Readout -->
           <div class="w-full shrink-0 flex items-center justify-between gap-3 px-2 pt-1">
-            <div class="flex flex-col">
+            <div class="flex items-center gap-2.5">
+              <img src="/pump.png" alt="Pump" class="w-9 h-9 object-contain shrink-0" />
               <span class="text-xl sm:text-2xl font-black uppercase text-[#FFE600] proj-glow-yellow">PUMP STATE</span>
             </div>
             <div id="rigPumpStatusBadge" class="px-6 py-2 rounded-2xl border-2 border-white bg-[#FF6D00] text-white text-xl sm:text-2xl font-black uppercase tracking-widest shadow">
@@ -690,8 +691,11 @@
 
       <!-- LEFT (5 cols): PUMP ON/OFF CONTROL & RUNTIME STATS -->
       <section class="lg:col-span-5 hud-glass p-4 sm:p-6 flex flex-col justify-between h-full min-h-0 overflow-hidden border-[3px] border-[#FFE600]">
-        <div class="flex items-center justify-between shrink-0">
+        <div class="flex items-center justify-between shrink-0 gap-3">
           <span class="px-5 py-2 rounded-xl bg-[#FF6D00] border-2 border-[#FFE600] text-white font-black text-xl sm:text-2xl lg:text-3xl tracking-wider uppercase shadow">PUMP MOTOR CONTROL</span>
+          <div class="p-1.5 rounded-xl border-2 border-[#FFE600]/80 bg-[#FFE600]/15 shadow-[0_0_14px_rgba(255,230,0,0.35)] shrink-0">
+            <img src="/pump.png" alt="Pump" class="w-11 h-11 object-contain" />
+          </div>
         </div>
 
         <!-- Digital State & ON/OFF Buttons -->
