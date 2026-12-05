@@ -808,11 +808,19 @@
           </button>
         </div>
 
-        <div class="flex-1 min-h-0 w-full relative overflow-hidden">
-          <canvas id="chartPowerCanvas" class="w-full h-full block relative z-10"></canvas>
-          <div class="chart-loading-overlay hidden absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[2px] pointer-events-none">
-            <div class="w-10 h-10 rounded-full border-4 border-[#FFE600]/25 border-t-[#FFE600] animate-spin"></div>
-            <span class="text-xl font-black uppercase tracking-widest text-[#FFE600] proj-glow-yellow">LOADING...</span>
+        <div class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
+          <div class="lg:col-span-8 h-full min-h-0 relative overflow-hidden">
+            <canvas id="chartPowerCanvas" class="w-full h-full block relative z-10"></canvas>
+            <div class="chart-loading-overlay hidden absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[2px] pointer-events-none">
+              <div class="w-10 h-10 rounded-full border-4 border-[#FFE600]/25 border-t-[#FFE600] animate-spin"></div>
+              <span class="text-xl font-black uppercase tracking-widest text-[#FFE600] proj-glow-yellow">LOADING...</span>
+            </div>
+          </div>
+          <div class="lg:col-span-4 hud-glass p-4 flex flex-col items-center justify-between h-full min-h-0 overflow-hidden">
+            <div class="text-2xl sm:text-3xl font-black uppercase text-[#FFE600] proj-glow-yellow">LIVE PUMP LOAD</div>
+            <img src="/pump.png" alt="Pump" class="w-[180px] h-[180px] sm:w-[220px] sm:h-[220px] object-contain shrink-0" />
+            <div id="powerSideVal" class="value-projector font-black text-white proj-text-shadow leading-none">0.0 W</div>
+            <div id="powerSideState" class="px-6 py-2 rounded-2xl bg-[#FF6D00] text-white text-2xl font-black uppercase">STOPPED</div>
           </div>
         </div>
       </section>
