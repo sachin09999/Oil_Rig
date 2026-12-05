@@ -1172,6 +1172,14 @@
       document.getElementById('currentDigitalBar').style.width = `${Math.max(0, Math.min(100, (rigState.current / 10) * 100)).toFixed(1)}%`;
       document.getElementById('powerValue').textContent = `${rigState.power.toFixed(1)} W`;
       document.getElementById('chartPowerVal').textContent = `${rigState.power.toFixed(1)} W`;
+      const pSideVal = document.getElementById('powerSideVal');
+      if (pSideVal) pSideVal.textContent = `${rigState.power.toFixed(1)} W`;
+      const pSideState = document.getElementById('powerSideState');
+      if (pSideState) {
+        pSideState.textContent = rigState.motorOn ? 'RUNNING' : 'STOPPED';
+        pSideState.style.background = rigState.motorOn ? '#FFE600' : '#FF6D00';
+        pSideState.style.color = rigState.motorOn ? '#0D0D0D' : '#FFFFFF';
+      }
       document.getElementById('powerDigitalBar').style.width = `${Math.max(0, Math.min(100, (rigState.power / 150) * 100)).toFixed(1)}%`;
 
       // Pump State & Runtime
