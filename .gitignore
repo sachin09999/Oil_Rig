@@ -3,5 +3,6 @@ __pycache__/
 *.pyc
 frontend/node_modules/
 plc_data.db
+widget_sizes.json
 .DS_Store
 

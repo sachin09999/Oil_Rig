@@ -1,0 +1,19 @@
+name: Auto Deploy Oil Rig Dashboard
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Pull latest code and rebuild Docker container
+        run: |
+          cd /home/dts-sachin/wafi/Oil_Rig
+          git pull --ff-only origin main
+          docker compose down
+          docker compose up -d --build --remove-orphans
+          docker image prune -f
