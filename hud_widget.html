@@ -308,8 +308,8 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-baseline gap-2.5">
         <span class="w-2.5 h-2.5 rounded-full bg-[#FFE600] pulse-dot self-center"></span>
-        <h2 class="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#FFE600] glow-y">POWER LOAD</h2>
-        <span id="wpw-p" class="text-xl sm:text-2xl font-black text-white tabular-nums">0.0 W</span>
+        <h2 id="wpw-main-title" class="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#FFE600] glow-y">PUMP ENERGY</h2>
+        <span id="wpw-p" class="text-xl sm:text-2xl font-black text-white tabular-nums">0.00 Wh</span>
       </div>
       <div class="flex items-center gap-1.5">
         <button onclick="setPowerGraphMode('cumulative')" data-pmode="cumulative" class="pmode-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-black uppercase bg-[#FFE600] text-black cursor-pointer">ENERGY (Wh)</button>
@@ -507,7 +507,9 @@
         }
         document.getElementById('wpw-v').textContent = v === null ? '-- V' : `${v.toFixed(2)} V`;
         document.getElementById('wpw-c').textContent = c === null ? '-- A' : `${c.toFixed(2)} A`;
-        document.getElementById('wpw-p').textContent = pStr;
+        if (powerGraphMode === 'load') {
+          document.getElementById('wpw-p').textContent = pStr;
+        }
         if (sideVal) sideVal.textContent = pStr;
         if (p !== null) {
           livePowerPts.push({ x: Date.now(), p: Math.max(0, p) });
@@ -832,6 +834,8 @@
 
     function setPowerGraphMode(mode) {
       powerGraphMode = mode;
+      const titleEl = document.getElementById('wpw-main-title');
+      if (titleEl) titleEl.textContent = mode === 'cumulative' ? 'PUMP ENERGY' : 'POWER LOAD';
       document.querySelectorAll('.pmode-btn').forEach(b => {
         const active = b.getAttribute('data-pmode') === mode;
         b.className = active
@@ -934,11 +938,17 @@
         renderPowerDutyStrip(rawPts);
 
         const isCum = powerGraphMode === 'cumulative';
+        const energyStr = cumWh >= 1000 ? `${(cumWh / 1000).toFixed(2)} kWh` : `${cumWh.toFixed(2)} Wh`;
+        const titleEl = document.getElementById('wpw-main-title');
+        const headerValEl = document.getElementById('wpw-p');
+        if (titleEl) titleEl.textContent = isCum ? 'PUMP ENERGY' : 'POWER LOAD';
+        if (headerValEl && isCum) headerValEl.textContent = energyStr;
         const dataPts = isCum ? cumPts : loadPts;
         const strokeColor = isCum ? '#00E5FF' : '#FFE600';
         const unitLabel = isCum ? 'Wh' : 'W';
         const dsLabel = isCum ? 'Cumulative Energy (Wh)' : 'Power Load (W)';
         const yAxisTitle = isCum ? 'ENERGY (Wh)' : 'POWER (W)';
+        const yCumMax = Number((Math.max(0.05, cumWh * 1.2)).toFixed(2));
         const xAxisMap = {
           '1h': 'TIME (LAST 1 HOUR)',
           '1d': 'TIME (LAST 24 HOURS)',
@@ -959,7 +969,8 @@
           powerChartInst.data.datasets[0].data = dataPts;
           powerChartInst.data.datasets[0].borderColor = strokeColor;
           powerChartInst.data.datasets[0].backgroundColor = grad;
-          powerChartInst.options.scales.y.suggestedMax = isCum ? Math.max(0.02, cumWh * 1.25) : Math.max(12, peakW * 1.2);
+          powerChartInst.options.scales.y.max = isCum ? yCumMax : undefined;
+          powerChartInst.options.scales.y.suggestedMax = isCum ? yCumMax : Math.max(12, peakW * 1.2);
           powerChartInst.options.scales.y.title.text = yAxisTitle;
           powerChartInst.options.scales.x.title.text = xAxisTitle;
           if (!powerIsZoomed) {
@@ -1076,7 +1087,8 @@
               },
               y: {
                 min: 0,
-                suggestedMax: isCum ? Math.max(0.02, cumWh * 1.25) : Math.max(12, peakW * 1.2),
+                max: isCum ? yCumMax : undefined,
+                suggestedMax: isCum ? yCumMax : Math.max(12, peakW * 1.2),
                 grid: { color: 'rgba(255,255,255,0.1)' },
                 title: {
                   display: true,
