@@ -837,12 +837,13 @@
       pollPowerGraph();
     }
 
-    const ENERGY_RATE_USD_PER_KWH = Number(new URLSearchParams(window.location.search).get('rate')) || 0.15;
+    // US EIA 2026 Commercial average electricity rate ($0.1401/kWh) with 1000x Digital Twin rig scale (1 Wh model = 1 kWh real rig)
+    const ENERGY_RATE_USD_PER_KWH = Number(new URLSearchParams(window.location.search).get('rate')) || 0.1401;
+    const RIG_BILL_MULTIPLIER = Number(new URLSearchParams(window.location.search).get('mult')) || 1000;
 
     function formatUsdBill(wh) {
-      const usd = (Math.max(0, wh) / 1000) * ENERGY_RATE_USD_PER_KWH;
-      if (usd === 0) return '$0.00';
-      if (usd < 0.01) return `$${usd.toFixed(4)}`;
+      const kwhEquivalent = (Math.max(0, wh) * RIG_BILL_MULTIPLIER) / 1000;
+      const usd = kwhEquivalent * ENERGY_RATE_USD_PER_KWH;
       return `$${usd.toFixed(2)}`;
     }
 
