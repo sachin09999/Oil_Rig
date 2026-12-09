@@ -1131,10 +1131,21 @@
       if (icon >= 32 && icon <= 240) {
         const pImg = document.getElementById('wpw-pump-img');
         if (pImg) { pImg.style.width = `${icon}px`; pImg.style.height = `${icon}px`; }
+        active.querySelectorAll('img[src="/pump.png"], #wa-rotor-svg').forEach(el => {
+          if (el.id !== 'wpw-pump-img') {
+            el.style.width = `${icon}px`;
+            el.style.height = `${icon}px`;
+          }
+        });
       }
       if (gh >= 120 && gh <= 500) {
-        const gBox = document.getElementById('wpw-graph-canvas')?.parentElement;
-        if (gBox) gBox.style.height = `${gh}px`;
+        const gBox = (document.getElementById('wpw-graph-canvas') || document.getElementById('wa-graph-canvas'))?.parentElement;
+        if (WIDGET_MODE === 'anemometer') {
+          const waBox = document.getElementById('wa-graph-canvas')?.parentElement;
+          if (waBox) waBox.style.height = `${gh}px`;
+        } else if (gBox) {
+          gBox.style.height = `${gh}px`;
+        }
       }
     }
 

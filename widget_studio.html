@@ -190,11 +190,7 @@
     }
 
     function resetDefaults() {
-      document.getElementById('ctrl-w').value = 920;
-      document.getElementById('ctrl-gh').value = 225;
-      document.getElementById('ctrl-scale').value = 100;
-      document.getElementById('ctrl-font').value = 130;
-      document.getElementById('ctrl-icon').value = 82;
+      loadIntoSliders({});
       applyStudio();
     }
 
@@ -218,16 +214,25 @@
 
     let savedSizes = {};
 
+    const WIDGET_DEFAULTS = {
+      power: { w: 920, gh: 225, scale: 1, font: 130, icon: 82 },
+      pump: { w: 355, gh: 225, scale: 1, font: 130, icon: 52 },
+      anemometer: { w: 740, gh: 185, scale: 1, font: 130, icon: 56 },
+      sensors: { w: 365, gh: 225, scale: 1, font: 130, icon: 36 },
+      all: { w: 400, gh: 225, scale: 1, font: 130, icon: 30 }
+    };
+
     function getWidgetKey() {
       return document.getElementById('ctrl-widget').value.replace('/widget/', '');
     }
 
     function loadIntoSliders(cfg) {
-      document.getElementById('ctrl-w').value = cfg?.w || 920;
-      document.getElementById('ctrl-gh').value = cfg?.gh || 225;
-      document.getElementById('ctrl-scale').value = cfg?.scale ? Math.round(Number(cfg.scale) * 100) : 100;
-      document.getElementById('ctrl-font').value = cfg?.font || 130;
-      document.getElementById('ctrl-icon').value = cfg?.icon || 82;
+      const def = WIDGET_DEFAULTS[getWidgetKey()] || WIDGET_DEFAULTS.power;
+      document.getElementById('ctrl-w').value = cfg?.w || def.w;
+      document.getElementById('ctrl-gh').value = cfg?.gh || def.gh;
+      document.getElementById('ctrl-scale').value = cfg?.scale ? Math.round(Number(cfg.scale) * 100) : Math.round(def.scale * 100);
+      document.getElementById('ctrl-font').value = cfg?.font || def.font;
+      document.getElementById('ctrl-icon').value = cfg?.icon || def.icon;
     }
 
     function onWidgetSelect() {
