@@ -287,25 +287,25 @@
         <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-wider text-[#FFE600] glow-y">POWER LOAD</h2>
         <span id="wpw-p" class="text-2xl sm:text-3xl font-black text-white tabular-nums">0.0 W</span>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button onclick="setPowerGraphMode('cumulative')" data-pmode="cumulative" class="pmode-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer">ENERGY (Wh)</button>
-        <button onclick="setPowerGraphMode('load')" data-pmode="load" class="pmode-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">LOAD (W)</button>
+      <div class="flex items-center gap-2">
+        <button onclick="setPowerGraphMode('cumulative')" data-pmode="cumulative" class="pmode-btn px-3.5 py-1.5 rounded-xl text-sm sm:text-base font-black uppercase bg-[#FFE600] text-black cursor-pointer">ENERGY (Wh)</button>
+        <button onclick="setPowerGraphMode('load')" data-pmode="load" class="pmode-btn px-3.5 py-1.5 rounded-xl text-sm sm:text-base font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">LOAD (W)</button>
       </div>
     </div>
 
     <!-- Time Range Bar -->
     <div class="flex items-center justify-between gap-2 flex-wrap">
       <div class="grid grid-cols-5 gap-1.5 flex-1 min-w-[260px]">
-        <button onclick="setPowerGraphScale('1h')" data-pscale="1h" class="pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-[#FFE600] text-black cursor-pointer">1H</button>
-        <button onclick="setPowerGraphScale('1d')" data-pscale="1d" class="pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">24H</button>
-        <button onclick="setPowerGraphScale('1w')" data-pscale="1w" class="pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">7D</button>
-        <button onclick="setPowerGraphScale('1m')" data-pscale="1m" class="pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">30D</button>
-        <button onclick="setPowerGraphScale('1y')" data-pscale="1y" class="pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1Y</button>
+        <button onclick="setPowerGraphScale('1h')" data-pscale="1h" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-[#FFE600] text-black cursor-pointer">1H</button>
+        <button onclick="setPowerGraphScale('1d')" data-pscale="1d" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">24H</button>
+        <button onclick="setPowerGraphScale('1w')" data-pscale="1w" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">7D</button>
+        <button onclick="setPowerGraphScale('1m')" data-pscale="1m" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">30D</button>
+        <button onclick="setPowerGraphScale('1y')" data-pscale="1y" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1Y</button>
       </div>
       <div class="flex items-center gap-1">
-        <button onclick="zoomPowerGraph(1.25)" title="Zoom In" class="px-2.5 py-1.5 rounded-xl text-xs font-black bg-white/10 text-white hover:bg-white/20 cursor-pointer">+</button>
-        <button onclick="zoomPowerGraph(0.8)" title="Zoom Out" class="px-2.5 py-1.5 rounded-xl text-xs font-black bg-white/10 text-white hover:bg-white/20 cursor-pointer">-</button>
-        <button onclick="resetPowerGraphZoom()" title="Reset Zoom" class="px-2.5 py-1.5 rounded-xl text-xs font-black bg-white/10 text-[#FFE600] hover:bg-white/20 cursor-pointer">RST</button>
+        <button onclick="zoomPowerGraph(1.25)" title="Zoom In" class="px-3 py-1.5 rounded-xl text-base font-black bg-white/10 text-white hover:bg-white/20 cursor-pointer">+</button>
+        <button onclick="zoomPowerGraph(0.8)" title="Zoom Out" class="px-3 py-1.5 rounded-xl text-base font-black bg-white/10 text-white hover:bg-white/20 cursor-pointer">-</button>
+        <button onclick="resetPowerGraphZoom()" title="Reset Zoom" class="px-3 py-1.5 rounded-xl text-sm font-black bg-white/10 text-[#FFE600] hover:bg-white/20 cursor-pointer">RST</button>
       </div>
     </div>
 
@@ -315,44 +315,44 @@
       <div class="md:col-span-8 flex flex-col gap-2.5">
         <div class="sub-tile p-2.5 relative w-full h-[245px]">
           <canvas id="wpw-graph-canvas"></canvas>
-          <div id="wpw-graph-empty" class="hidden absolute inset-0 flex items-center justify-center text-sm font-bold uppercase tracking-wider text-white/60 pointer-events-none">
+          <div id="wpw-graph-empty" class="hidden absolute inset-0 flex items-center justify-center text-base font-black uppercase tracking-wider text-white/60 pointer-events-none">
             No telemetry data in selected window
           </div>
         </div>
 
-        <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider">
-            <span class="text-white/80">PUMP DUTY TIMELINE</span>
-            <div class="flex items-center gap-3">
+        <div class="sub-tile px-3.5 py-2.5 flex flex-col gap-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base font-black uppercase tracking-wider">
+            <span class="text-white/85">PUMP DUTY</span>
+            <div class="flex flex-wrap items-center gap-3">
               <span class="text-[#00E5FF]">TOTAL: <strong id="wpw-energy-total" class="text-white">0.00 Wh</strong></span>
               <span class="text-[#FFE600]">PEAK: <strong id="wpw-peak" class="text-white">0.0 W</strong></span>
               <span class="text-[#FF8F00]">RUN: <strong id="wpw-win-run" class="text-white">0.0m</strong></span>
             </div>
           </div>
-          <div id="wpw-duty-strip" class="w-full h-3 rounded-md overflow-hidden bg-black/50 flex"></div>
+          <div id="wpw-duty-strip" class="w-full h-3.5 rounded-md overflow-hidden bg-black/50 flex"></div>
         </div>
       </div>
 
       <!-- Right: LIVE PUMP LOAD Card with Large Pump Icon -->
       <div class="md:col-span-4 sub-tile p-3.5 flex flex-col items-center justify-between gap-2.5 text-center">
-        <div class="text-lg font-black uppercase tracking-wider text-[#FFE600] glow-y">LIVE PUMP LOAD</div>
+        <div class="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#FFE600] glow-y">LIVE PUMP LOAD</div>
 
         <div id="wpw-pump-icon-wrap" class="p-2 rounded-2xl border border-[#FFE600]/45 bg-black/25 transition">
           <img src="/pump.png" alt="Pump" class="w-[120px] h-[120px] object-contain" />
         </div>
 
-        <div id="wpw-side-val" class="text-3xl font-black text-white leading-none tabular-nums">0.0 W</div>
+        <div id="wpw-side-val" class="text-4xl font-black text-white leading-none tabular-nums">0.0 W</div>
 
-        <div id="wpw-draw-badge" class="px-4 py-1.5 rounded-xl bg-[#FF6D00] text-white text-sm font-black uppercase tracking-wider">STOPPED</div>
+        <div id="wpw-draw-badge" class="px-5 py-1.5 rounded-xl bg-[#FF6D00] text-white text-base sm:text-lg font-black uppercase tracking-wider">STOPPED</div>
 
-        <div class="grid grid-cols-2 gap-2 w-full pt-1 border-t border-white/10">
+        <div class="grid grid-cols-2 gap-2 w-full pt-2 border-t border-white/10">
           <div class="text-center">
-            <div class="text-[11px] font-bold uppercase text-[#FFE600]">VOLTAGE</div>
-            <div id="wpw-v" class="text-base font-black text-white tabular-nums">0.00 V</div>
+            <div class="text-sm font-black uppercase text-[#FFE600]">VOLTAGE</div>
+            <div id="wpw-v" class="text-xl sm:text-2xl font-black text-white tabular-nums mt-0.5">0.00 V</div>
           </div>
           <div class="text-center">
-            <div class="text-[11px] font-bold uppercase text-[#FF8F00]">CURRENT</div>
-            <div id="wpw-c" class="text-base font-black text-white tabular-nums">0.00 A</div>
+            <div class="text-sm font-black uppercase text-[#FF8F00]">CURRENT</div>
+            <div id="wpw-c" class="text-xl sm:text-2xl font-black text-white tabular-nums mt-0.5">0.00 A</div>
           </div>
         </div>
       </div>
@@ -487,8 +487,8 @@
         if (drawBadge) {
           drawBadge.textContent = on ? 'RUNNING' : 'STOPPED';
           drawBadge.className = on
-            ? 'px-4 py-1.5 rounded-xl bg-[#FFE600] text-black text-sm font-black uppercase tracking-wider shadow-[0_0_16px_rgba(255,230,0,0.45)]'
-            : 'px-4 py-1.5 rounded-xl bg-[#FF6D00] text-white text-sm font-black uppercase tracking-wider';
+            ? 'px-5 py-1.5 rounded-xl bg-[#FFE600] text-black text-base sm:text-lg font-black uppercase tracking-wider shadow-[0_0_16px_rgba(255,230,0,0.45)]'
+            : 'px-5 py-1.5 rounded-xl bg-[#FF6D00] text-white text-base sm:text-lg font-black uppercase tracking-wider';
         }
         if (pumpWrap) {
           pumpWrap.style.boxShadow = on ? '0 0 20px rgba(255, 230, 0, 0.55)' : 'none';
@@ -774,8 +774,8 @@
       document.querySelectorAll('.pscale-btn').forEach(b => {
         const active = b.getAttribute('data-pscale') === scale;
         b.className = active
-          ? 'pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-[#FFE600] text-black cursor-pointer'
-          : 'pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
+          ? 'pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-[#FFE600] text-black cursor-pointer'
+          : 'pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
       });
       if (powerChartInst && powerChartInst.resetZoom) powerChartInst.resetZoom('none');
       pollPowerGraph();
@@ -786,8 +786,8 @@
       document.querySelectorAll('.pmode-btn').forEach(b => {
         const active = b.getAttribute('data-pmode') === mode;
         b.className = active
-          ? 'pmode-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer'
-          : 'pmode-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
+          ? 'pmode-btn px-3.5 py-1.5 rounded-xl text-sm sm:text-base font-black uppercase bg-[#FFE600] text-black cursor-pointer'
+          : 'pmode-btn px-3.5 py-1.5 rounded-xl text-sm sm:text-base font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
       });
       pollPowerGraph();
     }
