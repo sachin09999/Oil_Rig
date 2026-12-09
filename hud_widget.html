@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Oil Rig HUD Widget</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -99,6 +104,24 @@
     .modal-pop {
       animation: modalPop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
+    .flatpickr-calendar {
+      background: rgba(14, 18, 26, 0.96) !important;
+      border: 1.5px solid #FFE600 !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75) !important;
+      color: #FFFFFF !important;
+      font-family: 'Chakra Petch', sans-serif !important;
+    }
+    .flatpickr-months .flatpickr-month,
+    .flatpickr-current-month .flatpickr-monthDropdown-months,
+    span.flatpickr-weekday {
+      color: #FFE600 !important;
+      font-weight: 800 !important;
+    }
+    .flatpickr-day { color: #FFFFFF !important; font-weight: 700 !important; }
+    .flatpickr-day:hover { background: rgba(255, 230, 0, 0.22) !important; border-color: #FFE600 !important; }
+    .flatpickr-day.selected { background: #FFE600 !important; color: #000000 !important; border-color: #FFE600 !important; }
+    .flatpickr-day.today { border-color: #FF8F00 !important; }
+    .flatpickr-day.flatpickr-disabled { color: rgba(255,255,255,0.22) !important; }
   </style>
 </head>
 <body class="flex items-center justify-center p-2.5">
@@ -293,14 +316,20 @@
       </div>
     </div>
 
-    <!-- Time Range Bar -->
+    <!-- Time Range Bar + Calendar + Pan/Zoom -->
     <div class="flex items-center justify-between gap-2 flex-wrap">
-      <div class="grid grid-cols-5 gap-1.5 flex-1 min-w-[260px]">
+      <div class="grid grid-cols-6 gap-1.5 flex-1 min-w-[290px]">
         <button onclick="setPowerGraphScale('1h')" data-pscale="1h" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-[#FFE600] text-black cursor-pointer">1H</button>
         <button onclick="setPowerGraphScale('1d')" data-pscale="1d" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">24H</button>
         <button onclick="setPowerGraphScale('1w')" data-pscale="1w" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">7D</button>
         <button onclick="setPowerGraphScale('1m')" data-pscale="1m" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">30D</button>
         <button onclick="setPowerGraphScale('1y')" data-pscale="1y" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1Y</button>
+        <button id="wpw-date-btn" type="button" title="Pick Date" class="py-1.5 px-2 rounded-xl text-sm sm:text-base font-black uppercase bg-white/10 text-white/85 hover:bg-white/20 cursor-pointer flex items-center justify-center gap-1">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span id="wpw-date-label" class="hidden text-xs font-black"></span>
+        </button>
       </div>
       <div class="flex items-center gap-1">
         <button onclick="zoomPowerGraph(1.25)" title="Zoom In" class="px-3 py-1.5 rounded-xl text-base font-black bg-white/10 text-white hover:bg-white/20 cursor-pointer">+</button>
@@ -679,8 +708,17 @@
             plugins: {
               legend: { display: false },
               zoom: {
-                pan: { enabled: true, mode: 'x' },
-                zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' }
+                pan: {
+                  enabled: true,
+                  mode: 'x',
+                  onPanComplete: () => { powerIsZoomed = true; }
+                },
+                zoom: {
+                  wheel: { enabled: true },
+                  pinch: { enabled: true },
+                  mode: 'x',
+                  onZoomComplete: () => { powerIsZoomed = true; }
+                }
               },
               tooltip: {
                 backgroundColor: 'rgba(10,14,22,0.92)',
@@ -755,10 +793,33 @@
 
     let powerGraphScale = '1h';
     let powerGraphMode = 'cumulative';
+    let powerSelectedDate = null;
+    let powerIsZoomed = false;
     let powerChartInst = null;
+
+    function getPowerWindowBounds() {
+      const now = Date.now();
+      if (powerSelectedDate) {
+        const start = new Date(`${powerSelectedDate}T00:00:00`).getTime();
+        const end = new Date(`${powerSelectedDate}T23:59:59`).getTime();
+        return { min: start, max: end };
+      }
+      const spans = { '1h': 3600000, '1d': 86400000, '1w': 7 * 86400000, '1m': 30 * 86400000, '1y': 365 * 86400000 };
+      const span = spans[powerGraphScale] || 3600000;
+      return { min: now - span, max: now };
+    }
 
     function setPowerGraphScale(scale) {
       powerGraphScale = scale;
+      powerSelectedDate = null;
+      powerIsZoomed = false;
+      const dateBtn = document.getElementById('wpw-date-btn');
+      const dateLbl = document.getElementById('wpw-date-label');
+      if (dateBtn) {
+        dateBtn.className = 'py-1.5 px-2 rounded-xl text-sm sm:text-base font-black uppercase bg-white/10 text-white/85 hover:bg-white/20 cursor-pointer flex items-center justify-center gap-1';
+        if (dateBtn._flatpickr) dateBtn._flatpickr.clear(false);
+      }
+      if (dateLbl) { dateLbl.textContent = ''; dateLbl.classList.add('hidden'); }
       document.querySelectorAll('.pscale-btn').forEach(b => {
         const active = b.getAttribute('data-pscale') === scale;
         b.className = active
@@ -781,11 +842,21 @@
     }
 
     function zoomPowerGraph(factor) {
-      if (powerChartInst && typeof powerChartInst.zoom === 'function') powerChartInst.zoom(factor);
+      if (powerChartInst && typeof powerChartInst.zoom === 'function') {
+        powerIsZoomed = true;
+        powerChartInst.zoom(factor);
+      }
     }
 
     function resetPowerGraphZoom() {
-      if (powerChartInst && typeof powerChartInst.resetZoom === 'function') powerChartInst.resetZoom();
+      powerIsZoomed = false;
+      if (powerChartInst) {
+        const b = getPowerWindowBounds();
+        powerChartInst.options.scales.x.min = b.min;
+        powerChartInst.options.scales.x.max = b.max;
+        if (typeof powerChartInst.resetZoom === 'function') powerChartInst.resetZoom('none');
+        powerChartInst.update('none');
+      }
     }
 
     function renderPowerDutyStrip(rawPts) {
@@ -810,7 +881,10 @@
     async function pollPowerGraph() {
       if (WIDGET_MODE !== 'power' || typeof Chart === 'undefined') return;
       try {
-        const res = await fetch(`/api/graph/${powerGraphScale}`, { cache: 'no-store' });
+        const url = powerSelectedDate
+          ? `/api/graph/1d?date=${encodeURIComponent(powerSelectedDate)}`
+          : `/api/graph/${powerGraphScale}`;
+        const res = await fetch(url, { cache: 'no-store' });
         if (!res.ok) return;
         const json = await res.json();
         const rawList = Array.isArray(json.data) ? json.data : (Array.isArray(json.points) ? json.points : []);
@@ -820,6 +894,7 @@
           .sort((a, b) => a.x - b.x);
         const emptyEl = document.getElementById('wpw-graph-empty');
         if (emptyEl) emptyEl.classList.toggle('hidden', rawPts.length > 0);
+        const bounds = getPowerWindowBounds();
 
         let cumWh = 0;
         let peakW = 0;
@@ -865,9 +940,14 @@
           powerChartInst.data.datasets[0].data = dataPts;
           powerChartInst.data.datasets[0].borderColor = strokeColor;
           powerChartInst.options.scales.y.suggestedMax = isCum ? Math.max(1, cumWh * 1.15) : 15;
+          if (!powerIsZoomed) {
+            powerChartInst.options.scales.x.min = bounds.min;
+            powerChartInst.options.scales.x.max = bounds.max;
+          }
           powerChartInst.update('none');
           return;
         }
+        canvas.style.cursor = 'grab';
         const ctx = canvas.getContext('2d');
         const grad = ctx.createLinearGradient(0, 0, 0, 200);
         grad.addColorStop(0, isCum ? 'rgba(0, 229, 255, 0.35)' : 'rgba(255, 230, 0, 0.35)');
@@ -897,8 +977,17 @@
             plugins: {
               legend: { display: false },
               zoom: {
-                pan: { enabled: true, mode: 'x' },
-                zoom: { wheel: { enabled: true }, pinch: { enabled: true }, mode: 'x' }
+                pan: {
+                  enabled: true,
+                  mode: 'x',
+                  onPanComplete: () => { powerIsZoomed = true; }
+                },
+                zoom: {
+                  wheel: { enabled: true },
+                  pinch: { enabled: true },
+                  mode: 'x',
+                  onZoomComplete: () => { powerIsZoomed = true; }
+                }
               },
               tooltip: {
                 backgroundColor: 'rgba(10,14,22,0.92)',
@@ -913,15 +1002,17 @@
             scales: {
               x: {
                 type: 'linear',
+                min: bounds.min,
+                max: bounds.max,
                 grid: { color: 'rgba(255,255,255,0.08)' },
                 ticks: {
-                  color: 'rgba(255,255,255,0.75)',
+                  color: 'rgba(255,255,255,0.85)',
                   maxTicksLimit: 6,
                   maxRotation: 0,
-                  font: { family: 'Chakra Petch', size: 11, weight: '700' },
+                  font: { family: 'Chakra Petch', size: 13, weight: '700' },
                   callback: (v) => {
                     const d = new Date(v);
-                    if (powerGraphScale === '1w' || powerGraphScale === '1m' || powerGraphScale === '1y') {
+                    if (!powerSelectedDate && (powerGraphScale === '1w' || powerGraphScale === '1m' || powerGraphScale === '1y')) {
                       return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
                     }
                     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -933,8 +1024,8 @@
                 suggestedMax: isCum ? Math.max(1, cumWh * 1.15) : 15,
                 grid: { color: 'rgba(255,255,255,0.1)' },
                 ticks: {
-                  color: 'rgba(255,255,255,0.75)',
-                  font: { family: 'Chakra Petch', size: 11, weight: '700' }
+                  color: 'rgba(255,255,255,0.85)',
+                  font: { family: 'Chakra Petch', size: 13, weight: '700' }
                 }
               }
             }
@@ -958,6 +1049,31 @@
       pollWidget();
       setInterval(pollWidget, 2000);
       requestAnimationFrame(spinAnemometer);
+      const dateBtn = document.getElementById('wpw-date-btn');
+      if (dateBtn && typeof flatpickr !== 'undefined') {
+        flatpickr(dateBtn, {
+          dateFormat: 'Y-m-d',
+          maxDate: 'today',
+          disableMobile: true,
+          onChange: (selectedDates, dateStr) => {
+            if (!dateStr) return;
+            powerSelectedDate = dateStr;
+            powerIsZoomed = false;
+            document.querySelectorAll('.pscale-btn').forEach(b => {
+              b.className = 'pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
+            });
+            dateBtn.className = 'py-1.5 px-2 rounded-xl text-sm sm:text-base font-black uppercase bg-[#FFE600] text-black cursor-pointer flex items-center justify-center gap-1';
+            const lbl = document.getElementById('wpw-date-label');
+            if (lbl) {
+              const dt = new Date(`${dateStr}T00:00:00`);
+              lbl.textContent = dt.toLocaleDateString([], { month: 'short', day: 'numeric' });
+              lbl.classList.remove('hidden');
+            }
+            if (powerChartInst && powerChartInst.resetZoom) powerChartInst.resetZoom('none');
+            pollPowerGraph();
+          }
+        });
+      }
     });
   </script>
 
