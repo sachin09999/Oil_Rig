@@ -310,6 +310,7 @@
         <span class="w-2.5 h-2.5 rounded-full bg-[#FFE600] pulse-dot self-center"></span>
         <h2 id="wpw-main-title" class="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#FFE600] glow-y">PUMP ENERGY</h2>
         <span id="wpw-p" class="text-xl sm:text-2xl font-black text-white tabular-nums">0.00 Wh</span>
+        <span id="wpw-hdr-bill" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-sm sm:text-base font-black tabular-nums">$0.00</span>
       </div>
       <div class="flex items-center gap-1.5">
         <button onclick="setPowerGraphMode('cumulative')" data-pmode="cumulative" class="pmode-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-black uppercase bg-[#FFE600] text-black cursor-pointer">ENERGY (Wh)</button>
@@ -353,6 +354,8 @@
         </div>
 
         <div id="wpw-side-val" class="text-3xl font-black text-white leading-none tabular-nums">0.00 Wh</div>
+
+        <div id="wpw-bill-pill" class="px-3.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/70 text-emerald-300 text-sm sm:text-base font-black uppercase tracking-wider tabular-nums">BILL: $0.00</div>
 
         <div id="wpw-draw-badge" class="px-4 py-1 rounded-xl bg-[#00E5FF]/20 border border-[#00E5FF]/70 text-[#00E5FF] text-sm sm:text-base font-black uppercase tracking-wider">LAST 1 HOUR</div>
 
@@ -834,6 +837,15 @@
       pollPowerGraph();
     }
 
+    const ENERGY_RATE_USD_PER_KWH = Number(new URLSearchParams(window.location.search).get('rate')) || 0.15;
+
+    function formatUsdBill(wh) {
+      const usd = (Math.max(0, wh) / 1000) * ENERGY_RATE_USD_PER_KWH;
+      if (usd === 0) return '$0.00';
+      if (usd < 0.01) return `$${usd.toFixed(4)}`;
+      return `$${usd.toFixed(2)}`;
+    }
+
     function setPowerGraphMode(mode) {
       powerGraphMode = mode;
       const titleEl = document.getElementById('wpw-main-title');
@@ -841,9 +853,13 @@
       const sideImgEl = document.getElementById('wpw-pump-img');
       const stat1Lbl = document.getElementById('wpw-stat1-lbl');
       const stat2Lbl = document.getElementById('wpw-stat2-lbl');
+      const hdrBill = document.getElementById('wpw-hdr-bill');
+      const sideBill = document.getElementById('wpw-bill-pill');
       const isLoad = mode === 'load';
       if (titleEl) titleEl.textContent = isLoad ? 'POWER LOAD' : 'PUMP ENERGY';
       if (sideTitleEl) sideTitleEl.textContent = isLoad ? 'LIVE PUMP LOAD' : 'ENERGY CONSUMPTION';
+      if (hdrBill) hdrBill.classList.toggle('hidden', isLoad);
+      if (sideBill) sideBill.classList.toggle('hidden', isLoad);
       if (sideImgEl) {
         sideImgEl.src = isLoad ? '/pump.png' : '/energy.png';
         sideImgEl.alt = isLoad ? 'Pump' : 'Energy';
@@ -954,6 +970,7 @@
 
         const isCum = powerGraphMode === 'cumulative';
         const energyStr = cumWh >= 1000 ? `${(cumWh / 1000).toFixed(2)} kWh` : `${cumWh.toFixed(2)} Wh`;
+        const billStr = formatUsdBill(cumWh);
         const winBadgeMap = {
           '1h': 'LAST 1 HOUR',
           '1d': 'LAST 24 HOURS',
@@ -964,17 +981,27 @@
         const winLabel = powerSelectedDate ? powerSelectedDate : (winBadgeMap[powerGraphScale] || 'LAST 1 HOUR');
         const titleEl = document.getElementById('wpw-main-title');
         const headerValEl = document.getElementById('wpw-p');
+        const hdrBillEl = document.getElementById('wpw-hdr-bill');
         if (titleEl) titleEl.textContent = isCum ? 'PUMP ENERGY' : 'POWER LOAD';
         if (headerValEl && isCum) headerValEl.textContent = energyStr;
+        if (hdrBillEl) {
+          hdrBillEl.textContent = billStr;
+          hdrBillEl.classList.toggle('hidden', !isCum);
+        }
         if (isCum) {
           const sideTitleEl = document.getElementById('wpw-side-title');
           const sideValEl = document.getElementById('wpw-side-val');
+          const sideBillEl = document.getElementById('wpw-bill-pill');
           const drawBadge = document.getElementById('wpw-draw-badge');
           const pumpWrap = document.getElementById('wpw-pump-icon-wrap');
           const vEl = document.getElementById('wpw-v');
           const cEl = document.getElementById('wpw-c');
           if (sideTitleEl) sideTitleEl.textContent = 'ENERGY CONSUMPTION';
           if (sideValEl) sideValEl.textContent = energyStr;
+          if (sideBillEl) {
+            sideBillEl.textContent = `BILL: ${billStr}`;
+            sideBillEl.classList.remove('hidden');
+          }
           if (drawBadge) {
             drawBadge.textContent = winLabel;
             drawBadge.className = 'px-4 py-1 rounded-xl bg-[#00E5FF]/20 border border-[#00E5FF]/70 text-[#00E5FF] text-sm sm:text-base font-black uppercase tracking-wider';
@@ -1098,7 +1125,13 @@
                 displayColors: true,
                 callbacks: {
                   title: (items) => items.length ? new Date(items[0].parsed.x).toLocaleString() : '',
-                  label: (c) => ` ${c.dataset.label}: ${Number(c.parsed.y).toFixed(2)} ${powerGraphMode === 'cumulative' ? 'Wh' : 'W'}`
+                  label: (c) => {
+                    const val = Number(c.parsed.y);
+                    if (powerGraphMode === 'cumulative') {
+                      return ` ${c.dataset.label}: ${val.toFixed(2)} Wh (${formatUsdBill(val)})`;
+                    }
+                    return ` ${c.dataset.label}: ${val.toFixed(2)} W`;
+                  }
                 }
               }
             },
