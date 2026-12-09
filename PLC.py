@@ -2724,6 +2724,13 @@ def widget_power_page():
     return render_hud_widget("power")
 
 
+@app.get("/widget/power-graph")
+@app.get("/widget/power_graph")
+@app.get("/widget/energy")
+def widget_power_graph_page():
+    return render_hud_widget("power-graph")
+
+
 @app.get("/test")
 def test_html_page():
     return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_html"), "index.html")
