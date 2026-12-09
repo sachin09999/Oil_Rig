@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oil Rig Widget Resizer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Chakra Petch', 'Inter', sans-serif;
+      background: #0b0f17;
+      color: #ffffff;
+    }
+    .panel {
+      background: rgba(18, 24, 36, 0.92);
+      border: 1px solid rgba(255, 230, 0, 0.35);
+      border-radius: 16px;
+    }
+    .bg-checker {
+      background-image: linear-gradient(45deg, #1b2230 25%, transparent 25%),
+        linear-gradient(-45deg, #1b2230 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1b2230 75%),
+        linear-gradient(-45deg, transparent 75%, #1b2230 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #111622;
+    }
+    input[type="range"] {
+      accent-color: #FFE600;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5 flex flex-col gap-4">
+  <header class="panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <span class="w-3 h-3 rounded-full bg-[#FFE600]"></span>
+      <h1 class="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#FFE600]">WIDGET RESIZER STUDIO</h1>
+      <span class="text-xs font-bold uppercase px-2.5 py-0.5 rounded-lg bg-white/10 text-white/80">NO-CODE LIVE EDITOR</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="resetDefaults()" class="px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-white/10 hover:bg-white/20 text-white cursor-pointer">Reset Defaults</button>
+      <a id="open-live-btn" href="/widget/power" target="_blank" class="px-3.5 py-1.5 rounded-xl text-xs font-black uppercase bg-[#FFE600] hover:bg-[#ffea33] text-black">Open Live ↗</a>
+    </div>
+  </header>
+
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+    <!-- Controls -->
+    <aside class="panel lg:col-span-4 p-4 flex flex-col gap-4">
+      <div>
+        <label class="block text-xs font-black uppercase tracking-wider text-[#FFE600] mb-1.5">Select Widget</label>
+        <select id="ctrl-widget" onchange="applyStudio()" class="w-full rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-sm font-bold text-white outline-none focus:border-[#FFE600]">
+          <option value="/widget/power">Power &amp; Energy Graph (/widget/power)</option>
+          <option value="/widget/pump">Pump Control (/widget/pump)</option>
+          <option value="/widget/anemometer">Anemometer + Alerts (/widget/anemometer)</option>
+          <option value="/widget/sensors">Environment Sensors (/widget/sensors)</option>
+          <option value="/widget/all">All-in-One Overview (/widget/all)</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <div>
+          <div class="flex justify-between text-xs font-bold uppercase mb-1">
+            <span class="text-white/80">Widget Width</span>
+            <span id="val-w" class="text-[#FFE600]">920 px</span>
+          </div>
+          <input id="ctrl-w" type="range" min="320" max="1200" step="10" value="920" oninput="applyStudio()" class="w-full cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-bold uppercase mb-1">
+            <span class="text-white/80">Graph Height</span>
+            <span id="val-gh" class="text-[#FFE600]">225 px</span>
+          </div>
+          <input id="ctrl-gh" type="range" min="140" max="420" step="5" value="225" oninput="applyStudio()" class="w-full cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-bold uppercase mb-1">
+            <span class="text-white/80">Overall Scale</span>
+            <span id="val-scale" class="text-[#FFE600]">100 %</span>
+          </div>
+          <input id="ctrl-scale" type="range" min="50" max="150" step="5" value="100" oninput="applyStudio()" class="w-full cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-bold uppercase mb-1">
+            <span class="text-white/80">Text Size</span>
+            <span id="val-font" class="text-[#FFE600]">130 %</span>
+          </div>
+          <input id="ctrl-font" type="range" min="80" max="180" step="5" value="130" oninput="applyStudio()" class="w-full cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-bold uppercase mb-1">
+            <span class="text-white/80">Pump Icon Size</span>
+            <span id="val-icon" class="text-[#FFE600]">82 px</span>
+          </div>
+          <input id="ctrl-icon" type="range" min="48" max="180" step="4" value="82" oninput="applyStudio()" class="w-full cursor-pointer" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-white/80 mb-1">Preview Backdrop</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setBackdrop('dark')" class="bdrop-btn py-1.5 rounded-lg text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer" data-bg="dark">Dark</button>
+            <button onclick="setBackdrop('checker')" class="bdrop-btn py-1.5 rounded-lg text-xs font-black uppercase bg-white/10 text-white cursor-pointer" data-bg="checker">Grid</button>
+            <button onclick="setBackdrop('light')" class="bdrop-btn py-1.5 rounded-lg text-xs font-black uppercase bg-white/10 text-white cursor-pointer" data-bg="light">Light</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyable URL & Embed Code -->
+      <div class="mt-auto pt-3 border-t border-white/10 flex flex-col gap-2">
+        <label class="text-xs font-black uppercase tracking-wider text-[#00E5FF]">Ready-to-Use Custom URL</label>
+        <input id="out-url" type="text" readonly class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-xs font-mono text-white/90" />
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="copyText('out-url', this)" class="py-2 rounded-xl bg-[#FFE600] hover:bg-[#ffea33] text-black text-xs font-black uppercase cursor-pointer">Copy URL</button>
+          <button onclick="copyEmbed(this)" class="py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-black uppercase cursor-pointer">Copy Iframe</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Live Preview -->
+    <section id="preview-stage" class="panel lg:col-span-8 p-4 flex flex-col gap-2 bg-[#0d121c] overflow-auto">
+      <div class="flex items-center justify-between text-xs font-bold uppercase text-white/60">
+        <span>Live Interactive Preview (drag sliders on left to resize)</span>
+        <span id="preview-dims" class="text-[#FFE600]">--</span>
+      </div>
+      <div class="flex-1 flex items-center justify-center min-h-[420px]">
+        <iframe id="preview-frame" src="/widget/power" class="border border-dashed border-white/25 rounded-2xl bg-transparent" style="width: 940px; height: 420px;"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function buildUrl() {
+      const path = document.getElementById('ctrl-widget').value;
+      const w = document.getElementById('ctrl-w').value;
+      const gh = document.getElementById('ctrl-gh').value;
+      const scale = (Number(document.getElementById('ctrl-scale').value) / 100).toFixed(2);
+      const font = document.getElementById('ctrl-font').value;
+      const icon = document.getElementById('ctrl-icon').value;
+
+      document.getElementById('val-w').textContent = `${w} px`;
+      document.getElementById('val-gh').textContent = `${gh} px`;
+      document.getElementById('val-scale').textContent = `${document.getElementById('ctrl-scale').value} %`;
+      document.getElementById('val-font').textContent = `${font} %`;
+      document.getElementById('val-icon').textContent = `${icon} px`;
+
+      const qs = new URLSearchParams({ w, gh, scale, font, icon }).toString();
+      return `${path}?${qs}`;
+    }
+
+    let applyTimer = null;
+    function applyStudio() {
+      const relUrl = buildUrl();
+      const fullUrl = `${window.location.origin}${relUrl}`;
+      document.getElementById('out-url').value = fullUrl;
+      document.getElementById('open-live-btn').href = relUrl;
+
+      const w = Number(document.getElementById('ctrl-w').value);
+      const gh = Number(document.getElementById('ctrl-gh').value);
+      const sc = Number(document.getElementById('ctrl-scale').value) / 100;
+      const frame = document.getElementById('preview-frame');
+      const fw = Math.max(360, Math.round(w * sc) + 32);
+      const fh = Math.max(300, Math.round((gh + 170) * sc));
+      frame.style.width = `${fw}px`;
+      frame.style.height = `${fh}px`;
+      document.getElementById('preview-dims').textContent = `Frame: ${fw} × ${fh} px`;
+
+      clearTimeout(applyTimer);
+      applyTimer = setTimeout(() => { frame.src = relUrl; }, 120);
+    }
+
+    function setBackdrop(mode) {
+      const stage = document.getElementById('preview-stage');
+      stage.classList.remove('bg-[#0d121c]', 'bg-checker', 'bg-slate-200');
+      if (mode === 'checker') stage.classList.add('bg-checker');
+      else if (mode === 'light') stage.classList.add('bg-slate-200');
+      else stage.classList.add('bg-[#0d121c]');
+      document.querySelectorAll('.bdrop-btn').forEach(b => {
+        const on = b.dataset.bg === mode;
+        b.className = on
+          ? 'bdrop-btn py-1.5 rounded-lg text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer'
+          : 'bdrop-btn py-1.5 rounded-lg text-xs font-black uppercase bg-white/10 text-white cursor-pointer';
+      });
+    }
+
+    function resetDefaults() {
+      document.getElementById('ctrl-w').value = 920;
+      document.getElementById('ctrl-gh').value = 225;
+      document.getElementById('ctrl-scale').value = 100;
+      document.getElementById('ctrl-font').value = 130;
+      document.getElementById('ctrl-icon').value = 82;
+      applyStudio();
+    }
+
+    async function copyText(id, btn) {
+      const val = document.getElementById(id).value;
+      await navigator.clipboard.writeText(val);
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    }
+
+    async function copyEmbed(btn) {
+      const url = document.getElementById('out-url').value;
+      const frame = document.getElementById('preview-frame');
+      const code = `<iframe src="${url}" style="width:${frame.style.width};height:${frame.style.height};border:0;background:transparent;" allowtransparency="true"></iframe>`;
+      await navigator.clipboard.writeText(code);
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = old; }, 1200);
+    }
+
+    document.addEventListener('DOMContentLoaded', applyStudio);
+  </script>
+</body>
+</html>

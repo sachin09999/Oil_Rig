@@ -15,7 +15,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application source code and assets
-COPY PLC.py oil_rig.py wind_speed.py hud_dashboard.html hud_widget.html pump.png ./
+COPY PLC.py oil_rig.py wind_speed.py hud_dashboard.html hud_widget.html widget_studio.html pump.png ./
 COPY audio/ ./audio/
 COPY test_html/ ./test_html/
 

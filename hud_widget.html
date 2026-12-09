@@ -345,8 +345,8 @@
       <div class="md:col-span-8 flex flex-col">
         <div class="sub-tile p-2 relative w-full h-[210px] sm:h-[225px]">
           <canvas id="wpw-graph-canvas"></canvas>
-          <div id="wpw-graph-empty" class="hidden absolute inset-0 flex items-center justify-center text-base font-black uppercase tracking-wider text-white/60 pointer-events-none">
-            No telemetry data in selected window
+          <div id="wpw-graph-empty" class="hidden absolute top-2 right-3 px-2.5 py-1 rounded-lg bg-black/55 border border-white/15 text-xs font-bold uppercase tracking-wider text-white/75 pointer-events-none">
+            No telemetry data
           </div>
         </div>
       </div>
@@ -356,7 +356,7 @@
         <div class="text-lg sm:text-xl font-black uppercase tracking-wider text-[#FFE600] glow-y whitespace-nowrap">LIVE PUMP LOAD</div>
 
         <div id="wpw-pump-icon-wrap" class="p-1.5 rounded-2xl border border-[#FFE600]/45 bg-black/25 transition">
-          <img src="/pump.png" alt="Pump" class="w-[82px] h-[82px] object-contain" />
+          <img id="wpw-pump-img" src="/pump.png" alt="Pump" class="w-[82px] h-[82px] object-contain" />
         </div>
 
         <div id="wpw-side-val" class="text-3xl font-black text-white leading-none tabular-nums">0.0 W</div>
@@ -934,7 +934,7 @@
         const strokeColor = isCum ? '#00E5FF' : '#FFE600';
         const unitLabel = isCum ? 'Wh' : 'W';
         const dsLabel = isCum ? 'Cumulative Energy (Wh)' : 'Power Load (W)';
-        const yAxisTitle = isCum ? 'CUMULATIVE ENERGY (Wh)' : 'POWER LOAD (W)';
+        const yAxisTitle = isCum ? 'ENERGY (Wh)' : 'POWER (W)';
         const xAxisMap = {
           '1h': 'TIME (LAST 1 HOUR)',
           '1d': 'TIME (LAST 24 HOURS)',
@@ -946,10 +946,15 @@
 
         const canvas = document.getElementById('wpw-graph-canvas');
         if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 200);
+        grad.addColorStop(0, isCum ? 'rgba(0, 229, 255, 0.35)' : 'rgba(255, 230, 0, 0.35)');
+        grad.addColorStop(1, isCum ? 'rgba(0, 229, 255, 0.02)' : 'rgba(255, 230, 0, 0.02)');
         if (powerChartInst) {
           powerChartInst.data.datasets[0].label = dsLabel;
           powerChartInst.data.datasets[0].data = dataPts;
           powerChartInst.data.datasets[0].borderColor = strokeColor;
+          powerChartInst.data.datasets[0].backgroundColor = grad;
           powerChartInst.options.scales.y.suggestedMax = isCum ? Math.max(1, cumWh * 1.15) : 15;
           powerChartInst.options.scales.y.title.text = yAxisTitle;
           powerChartInst.options.scales.x.title.text = xAxisTitle;
@@ -961,10 +966,6 @@
           return;
         }
         canvas.style.cursor = 'grab';
-        const ctx = canvas.getContext('2d');
-        const grad = ctx.createLinearGradient(0, 0, 0, 200);
-        grad.addColorStop(0, isCum ? 'rgba(0, 229, 255, 0.35)' : 'rgba(255, 230, 0, 0.35)');
-        grad.addColorStop(1, 'rgba(0, 229, 255, 0.02)');
 
         const powerCrosshair = {
           id: 'powerCrosshair',
@@ -1077,8 +1078,8 @@
                   display: true,
                   text: yAxisTitle,
                   color: '#FFE600',
-                  font: { family: 'Chakra Petch', size: 16, weight: '800' },
-                  padding: { bottom: 6 }
+                  font: { family: 'Chakra Petch', size: 14, weight: '800' },
+                  padding: { bottom: 4 }
                 },
                 ticks: {
                   color: 'rgba(255,255,255,0.92)',
@@ -1101,8 +1102,43 @@
       requestAnimationFrame(spinAnemometer);
     }
 
+    function applyUrlResizeParams() {
+      const q = new URLSearchParams(window.location.search);
+      const active = document.getElementById(`w-${WIDGET_MODE}`);
+      if (!active) return;
+      const w = Number(q.get('w'));
+      const h = Number(q.get('h'));
+      const font = Number(q.get('font'));
+      const scale = Number(q.get('scale'));
+      const icon = Number(q.get('icon'));
+      const gh = Number(q.get('gh'));
+      if (w > 120) {
+        active.style.maxWidth = `${w}px`;
+        active.style.width = `${w}px`;
+      }
+      if (h > 120) {
+        active.style.minHeight = `${h}px`;
+      }
+      if (font >= 60 && font <= 220) {
+        document.documentElement.style.fontSize = `${font}%`;
+      }
+      if (scale >= 0.4 && scale <= 2.0) {
+        active.style.transform = `scale(${scale})`;
+        active.style.transformOrigin = 'center center';
+      }
+      if (icon >= 32 && icon <= 240) {
+        const pImg = document.getElementById('wpw-pump-img');
+        if (pImg) { pImg.style.width = `${icon}px`; pImg.style.height = `${icon}px`; }
+      }
+      if (gh >= 120 && gh <= 500) {
+        const gBox = document.getElementById('wpw-graph-canvas')?.parentElement;
+        if (gBox) gBox.style.height = `${gh}px`;
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       showActiveWidget();
+      applyUrlResizeParams();
       pollWidget();
       if (WIDGET_MODE === 'power') pollPowerGraph();
       if (WIDGET_MODE === 'anemometer') pollWindGraph();

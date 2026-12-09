@@ -2727,6 +2727,12 @@ def widget_power_page():
     return render_hud_widget("power")
 
 
+@app.get("/widget/resize")
+@app.get("/widget/studio")
+def widget_resize_studio():
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "widget_studio.html")
+
+
 @app.get("/test")
 def test_html_page():
     return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_html"), "index.html")
