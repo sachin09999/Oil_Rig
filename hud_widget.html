@@ -311,25 +311,13 @@
 
     <!-- Main 2-Column Dashboard Layout: Graph Left + Live Pump Load Right -->
     <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
-      <!-- Left: Chart + Duty Timeline -->
-      <div class="md:col-span-8 flex flex-col gap-2.5">
-        <div class="sub-tile p-2.5 relative w-full h-[245px]">
+      <!-- Left: Chart -->
+      <div class="md:col-span-8 flex flex-col">
+        <div class="sub-tile p-2.5 relative w-full h-full min-h-[300px]">
           <canvas id="wpw-graph-canvas"></canvas>
           <div id="wpw-graph-empty" class="hidden absolute inset-0 flex items-center justify-center text-base font-black uppercase tracking-wider text-white/60 pointer-events-none">
             No telemetry data in selected window
           </div>
-        </div>
-
-        <div class="sub-tile px-3.5 py-2.5 flex flex-col gap-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base font-black uppercase tracking-wider">
-            <span class="text-white/85">PUMP DUTY</span>
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="text-[#00E5FF]">TOTAL: <strong id="wpw-energy-total" class="text-white">0.00 Wh</strong></span>
-              <span class="text-[#FFE600]">PEAK: <strong id="wpw-peak" class="text-white">0.0 W</strong></span>
-              <span class="text-[#FF8F00]">RUN: <strong id="wpw-win-run" class="text-white">0.0m</strong></span>
-            </div>
-          </div>
-          <div id="wpw-duty-strip" class="w-full h-3.5 rounded-md overflow-hidden bg-black/50 flex"></div>
         </div>
       </div>
 
