@@ -310,7 +310,7 @@
         <span class="w-2.5 h-2.5 rounded-full bg-[#FFE600] pulse-dot self-center"></span>
         <h2 id="wpw-main-title" class="text-xl sm:text-2xl font-black uppercase tracking-wider text-[#FFE600] glow-y">PUMP ENERGY</h2>
         <span id="wpw-p" class="text-xl sm:text-2xl font-black text-white tabular-nums">0.00 Wh</span>
-        <span id="wpw-hdr-bill" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-sm sm:text-base font-black tabular-nums">$0.00</span>
+        <span id="wpw-hdr-bill" class="px-3 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-base sm:text-lg font-black tabular-nums">$0.00</span>
       </div>
       <div class="flex items-center gap-1.5">
         <button onclick="setPowerGraphMode('cumulative')" data-pmode="cumulative" class="pmode-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-black uppercase bg-[#FFE600] text-black cursor-pointer">ENERGY (Wh)</button>
@@ -346,27 +346,27 @@
       </div>
 
       <!-- Right: ENERGY CONSUMPTION (in ENERGY mode) / LIVE PUMP LOAD (in LOAD mode) -->
-      <div id="wpw-side-card" class="md:col-span-4 sub-tile p-2.5 flex flex-col items-center justify-between gap-1.5 text-center">
-        <div id="wpw-side-title" class="text-base sm:text-lg font-black uppercase tracking-wide text-[#FFE600] glow-y leading-tight text-center w-full">ENERGY CONSUMPTION</div>
+      <div id="wpw-side-card" class="md:col-span-4 sub-tile p-3 flex flex-col items-center justify-between gap-1.5 text-center">
+        <div id="wpw-side-title" class="text-sm sm:text-base font-black uppercase tracking-wider text-[#FFE600] glow-y leading-tight text-center w-full">ENERGY CONSUMPTION</div>
 
         <div id="wpw-pump-icon-wrap" class="p-1.5 rounded-2xl border border-[#FFE600]/45 bg-black/25 transition">
           <img id="wpw-pump-img" src="/energy.png" alt="Energy" class="w-[84px] h-[84px] object-contain" />
         </div>
 
-        <div id="wpw-side-val" class="text-3xl font-black text-white leading-none tabular-nums">0.00 Wh</div>
+        <div id="wpw-side-val" class="text-3xl sm:text-4xl font-black text-white leading-none tabular-nums">0.00 Wh</div>
 
-        <div id="wpw-bill-pill" class="px-3.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/70 text-emerald-300 text-sm sm:text-base font-black uppercase tracking-wider tabular-nums">BILL: $0.00</div>
+        <div id="wpw-bill-pill" class="px-4 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/70 text-emerald-300 text-sm sm:text-base font-black uppercase tracking-wider tabular-nums w-full max-w-[205px]">BILL: $0.00</div>
 
-        <div id="wpw-draw-badge" class="px-4 py-1 rounded-xl bg-[#00E5FF]/20 border border-[#00E5FF]/70 text-[#00E5FF] text-sm sm:text-base font-black uppercase tracking-wider">LAST 1 HOUR</div>
+        <div id="wpw-draw-badge" class="px-4 py-1 rounded-xl bg-[#00E5FF]/20 border border-[#00E5FF]/70 text-[#00E5FF] text-sm sm:text-base font-black uppercase tracking-wider w-full max-w-[205px]">LAST 1 HOUR</div>
 
         <div class="grid grid-cols-2 gap-2 w-full pt-1.5 border-t border-white/10">
           <div class="text-center">
-            <div id="wpw-stat1-lbl" class="text-xs font-black uppercase text-[#FFE600]">PEAK LOAD</div>
-            <div id="wpw-v" class="text-lg sm:text-xl font-black text-white tabular-nums">0.0 W</div>
+            <div id="wpw-stat1-lbl" class="text-xs sm:text-sm font-black uppercase text-[#FFE600]">PEAK LOAD</div>
+            <div id="wpw-v" class="text-xl sm:text-2xl font-black text-white tabular-nums">0.0 W</div>
           </div>
           <div class="text-center">
-            <div id="wpw-stat2-lbl" class="text-xs font-black uppercase text-[#FF8F00]">ACTIVE RUN</div>
-            <div id="wpw-c" class="text-lg sm:text-xl font-black text-white tabular-nums">0.0m</div>
+            <div id="wpw-stat2-lbl" class="text-xs sm:text-sm font-black uppercase text-[#FF8F00]">ACTIVE RUN</div>
+            <div id="wpw-c" class="text-xl sm:text-2xl font-black text-white tabular-nums">0.0m</div>
           </div>
         </div>
       </div>
@@ -504,8 +504,8 @@
           if (drawBadge) {
             drawBadge.textContent = on ? 'RUNNING' : 'STOPPED';
             drawBadge.className = on
-              ? 'px-4 py-1 rounded-xl bg-[#FFE600] text-black text-sm sm:text-base font-black uppercase tracking-wider shadow-[0_0_16px_rgba(255,230,0,0.45)]'
-              : 'px-4 py-1 rounded-xl bg-[#FF6D00] text-white text-sm sm:text-base font-black uppercase tracking-wider';
+              ? 'px-4 py-1 rounded-xl bg-[#FFE600] text-black text-sm sm:text-base font-black uppercase tracking-wider shadow-[0_0_16px_rgba(255,230,0,0.45)] w-full max-w-[205px]'
+              : 'px-4 py-1 rounded-xl bg-[#FF6D00] text-white text-sm sm:text-base font-black uppercase tracking-wider w-full max-w-[205px]';
           }
           if (pumpWrap) {
             pumpWrap.style.boxShadow = on ? '0 0 20px rgba(255, 230, 0, 0.55)' : 'none';
@@ -1004,7 +1004,7 @@
           }
           if (drawBadge) {
             drawBadge.textContent = winLabel;
-            drawBadge.className = 'px-4 py-1 rounded-xl bg-[#00E5FF]/20 border border-[#00E5FF]/70 text-[#00E5FF] text-sm sm:text-base font-black uppercase tracking-wider';
+            drawBadge.className = 'px-4 py-1 rounded-xl bg-[#00E5FF]/20 border border-[#00E5FF]/70 text-[#00E5FF] text-sm sm:text-base font-black uppercase tracking-wider w-full max-w-[205px]';
           }
           if (pumpWrap) {
             pumpWrap.style.boxShadow = '0 0 18px rgba(0, 229, 255, 0.35)';
