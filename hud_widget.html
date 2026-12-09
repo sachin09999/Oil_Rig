@@ -927,14 +927,22 @@
         const cumPts = [];
         const loadPts = [];
 
+        const gapMs = (!powerSelectedDate && (powerGraphScale === '1w' || powerGraphScale === '1m'))
+          ? 3 * 3600000
+          : ((!powerSelectedDate && powerGraphScale === '1y') ? 48 * 3600000 : 15 * 60000);
         for (let i = 0; i < rawPts.length; i++) {
           const cur = rawPts[i];
           if (cur.p > peakW) peakW = cur.p;
           if (i > 0) {
-            const dtMs = Math.max(0, Math.min(cur.x - rawPts[i - 1].x, 3600000));
-            const avgW = (rawPts[i - 1].p + cur.p) / 2;
-            cumWh += avgW * (dtMs / 3600000);
-            if (avgW > 0.5) activeMs += dtMs;
+            const rawDtMs = Math.max(0, cur.x - rawPts[i - 1].x);
+            if (rawDtMs > gapMs) {
+              loadPts.push({ x: (rawPts[i - 1].x + cur.x) / 2, y: null });
+            }
+            if (rawDtMs <= 300000) {
+              const avgW = (rawPts[i - 1].p + cur.p) / 2;
+              cumWh += avgW * (rawDtMs / 3600000);
+              if (avgW > 0.5) activeMs += rawDtMs;
+            }
           }
           cumPts.push({ x: cur.x, y: Number(cumWh.toFixed(3)) });
           loadPts.push({ x: cur.x, y: Number(cur.p.toFixed(2)) });
@@ -1061,6 +1069,7 @@
               pointHoverBackgroundColor: '#FFFFFF',
               pointHoverBorderColor: strokeColor,
               tension: isCum ? 0.15 : 0.25,
+              spanGaps: false,
               fill: true
             }]
           },
