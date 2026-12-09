@@ -336,7 +336,7 @@
     <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
       <!-- Left: Chart -->
       <div class="md:col-span-8 flex flex-col">
-        <div class="sub-tile p-2 relative w-full h-[210px] sm:h-[225px]">
+        <div class="sub-tile p-2 relative w-full h-[360px]">
           <canvas id="wpw-graph-canvas"></canvas>
           <div id="wpw-graph-empty" class="hidden absolute top-2 right-3 px-2.5 py-1 rounded-lg bg-black/55 border border-white/15 text-xs font-bold uppercase tracking-wider text-white/75 pointer-events-none">
             No telemetry data
@@ -349,7 +349,7 @@
         <div id="wpw-side-title" class="text-lg sm:text-xl font-black uppercase tracking-wider text-[#FFE600] glow-y whitespace-nowrap">LIVE PUMP ENERGY</div>
 
         <div id="wpw-pump-icon-wrap" class="p-1.5 rounded-2xl border border-[#FFE600]/45 bg-black/25 transition">
-          <img id="wpw-pump-img" src="/pump.png" alt="Pump" class="w-[82px] h-[82px] object-contain" />
+          <img id="wpw-pump-img" src="/pump.png" alt="Pump" class="w-[84px] h-[84px] object-contain" />
         </div>
 
         <div id="wpw-side-val" class="text-3xl font-black text-white leading-none tabular-nums">0.00 Wh</div>
@@ -505,14 +505,31 @@
           pumpWrap.style.boxShadow = on ? '0 0 20px rgba(255, 230, 0, 0.55)' : 'none';
           pumpWrap.style.borderColor = on ? 'rgba(255, 230, 0, 0.95)' : 'rgba(255, 230, 0, 0.45)';
         }
+        const nowMs = Date.now();
+        if (on) {
+          if (liveSessionLastMs > 0) {
+            const dtMs = Math.max(0, Math.min(nowMs - liveSessionLastMs, 10000));
+            liveSessionWh += (p ?? 0) * (dtMs / 3600000);
+          }
+          liveSessionLastMs = nowMs;
+        } else {
+          liveSessionWh = 0;
+          liveSessionLastMs = 0;
+        }
+        const liveLoadStr = on ? pStr : '0.0 W';
+        const liveEnergyStr = on
+          ? (liveSessionWh >= 1000 ? `${(liveSessionWh / 1000).toFixed(2)} kWh` : `${liveSessionWh.toFixed(2)} Wh`)
+          : '0.00 Wh';
         document.getElementById('wpw-v').textContent = v === null ? '-- V' : `${v.toFixed(2)} V`;
         document.getElementById('wpw-c').textContent = c === null ? '-- A' : `${c.toFixed(2)} A`;
         if (powerGraphMode === 'load') {
-          document.getElementById('wpw-p').textContent = pStr;
-          if (sideVal) sideVal.textContent = pStr;
+          document.getElementById('wpw-p').textContent = liveLoadStr;
+          if (sideVal) sideVal.textContent = liveLoadStr;
+        } else if (sideVal) {
+          sideVal.textContent = liveEnergyStr;
         }
         if (p !== null) {
-          livePowerPts.push({ x: Date.now(), p: Math.max(0, p) });
+          livePowerPts.push({ x: nowMs, p: on ? Math.max(0, p) : 0 });
           if (livePowerPts.length > 1800) livePowerPts.shift();
         }
 
@@ -797,6 +814,8 @@
     let powerSelectedDate = null;
     let powerIsZoomed = false;
     let powerChartInst = null;
+    let liveSessionWh = 0;
+    let liveSessionLastMs = 0;
     const livePowerPts = [];
 
     function getPowerWindowBounds() {
@@ -944,11 +963,9 @@
         const titleEl = document.getElementById('wpw-main-title');
         const sideTitleEl = document.getElementById('wpw-side-title');
         const headerValEl = document.getElementById('wpw-p');
-        const sideValEl = document.getElementById('wpw-side-val');
         if (titleEl) titleEl.textContent = isCum ? 'PUMP ENERGY' : 'POWER LOAD';
         if (sideTitleEl) sideTitleEl.textContent = isCum ? 'LIVE PUMP ENERGY' : 'LIVE PUMP LOAD';
         if (headerValEl && isCum) headerValEl.textContent = energyStr;
-        if (sideValEl && isCum) sideValEl.textContent = energyStr;
         const dataPts = isCum ? cumPts : loadPts;
         const strokeColor = isCum ? '#00E5FF' : '#FFE600';
         const unitLabel = isCum ? 'Wh' : 'W';
