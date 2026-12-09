@@ -334,8 +334,8 @@
 
     <!-- Main 2-Column Dashboard Layout: Graph Left + Live Pump Load Right -->
     <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
-      <!-- Left: Chart (full width in ENERGY mode, 8 cols in LOAD mode) -->
-      <div id="wpw-graph-col" class="md:col-span-12 flex flex-col">
+      <!-- Left: Chart -->
+      <div id="wpw-graph-col" class="md:col-span-8 flex flex-col">
         <div class="sub-tile p-2 relative w-full h-[360px]">
           <canvas id="wpw-graph-canvas"></canvas>
           <div id="wpw-graph-empty" class="hidden absolute top-2 right-3 px-2.5 py-1 rounded-lg bg-black/55 border border-white/15 text-xs font-bold uppercase tracking-wider text-white/75 pointer-events-none">
@@ -344,26 +344,26 @@
         </div>
       </div>
 
-      <!-- Right: LIVE PUMP LOAD Card (shown in LOAD mode only) -->
-      <div id="wpw-side-card" class="hidden md:col-span-4 sub-tile p-2.5 flex flex-col items-center justify-between gap-1.5 text-center">
-        <div id="wpw-side-title" class="text-lg sm:text-xl font-black uppercase tracking-wider text-[#FFE600] glow-y whitespace-nowrap">LIVE PUMP LOAD</div>
+      <!-- Right: ENERGY CONSUMPTION (in ENERGY mode) / LIVE PUMP LOAD (in LOAD mode) -->
+      <div id="wpw-side-card" class="md:col-span-4 sub-tile p-2.5 flex flex-col items-center justify-between gap-1.5 text-center">
+        <div id="wpw-side-title" class="text-lg sm:text-xl font-black uppercase tracking-wider text-[#FFE600] glow-y whitespace-nowrap">ENERGY CONSUMPTION</div>
 
         <div id="wpw-pump-icon-wrap" class="p-1.5 rounded-2xl border border-[#FFE600]/45 bg-black/25 transition">
-          <img id="wpw-pump-img" src="/pump.png" alt="Pump" class="w-[84px] h-[84px] object-contain" />
+          <img id="wpw-pump-img" src="/energy.png" alt="Energy" class="w-[84px] h-[84px] object-contain" />
         </div>
 
-        <div id="wpw-side-val" class="text-3xl font-black text-white leading-none tabular-nums">0.0 W</div>
+        <div id="wpw-side-val" class="text-3xl font-black text-white leading-none tabular-nums">0.00 Wh</div>
 
-        <div id="wpw-draw-badge" class="px-4 py-1 rounded-xl bg-[#FF6D00] text-white text-sm sm:text-base font-black uppercase tracking-wider">STOPPED</div>
+        <div id="wpw-draw-badge" class="px-4 py-1 rounded-xl bg-[#00E5FF]/20 border border-[#00E5FF]/70 text-[#00E5FF] text-sm sm:text-base font-black uppercase tracking-wider">LAST 1 HOUR</div>
 
         <div class="grid grid-cols-2 gap-2 w-full pt-1.5 border-t border-white/10">
           <div class="text-center">
-            <div class="text-xs font-black uppercase text-[#FFE600]">VOLTAGE</div>
-            <div id="wpw-v" class="text-lg sm:text-xl font-black text-white tabular-nums">0.00 V</div>
+            <div id="wpw-stat1-lbl" class="text-xs font-black uppercase text-[#FFE600]">PEAK LOAD</div>
+            <div id="wpw-v" class="text-lg sm:text-xl font-black text-white tabular-nums">0.0 W</div>
           </div>
           <div class="text-center">
-            <div class="text-xs font-black uppercase text-[#FF8F00]">CURRENT</div>
-            <div id="wpw-c" class="text-lg sm:text-xl font-black text-white tabular-nums">0.00 A</div>
+            <div id="wpw-stat2-lbl" class="text-xs font-black uppercase text-[#FF8F00]">ACTIVE RUN</div>
+            <div id="wpw-c" class="text-lg sm:text-xl font-black text-white tabular-nums">0.0m</div>
           </div>
         </div>
       </div>
@@ -490,28 +490,28 @@
         document.getElementById('ws-press').textContent = pr === null ? '-- hPa' : `${pr.toFixed(0)} hPa`;
         document.getElementById('ws-press-bar').style.width = pr === null ? '0%' : `${Math.max(0, Math.min(100, ((pr - 950) / 110) * 100)).toFixed(1)}%`;
 
-        // Power & Live Pump Load Card
+        // Power & Side Card
         const drawBadge = document.getElementById('wpw-draw-badge');
         const pumpWrap = document.getElementById('wpw-pump-icon-wrap');
         const sideVal = document.getElementById('wpw-side-val');
         const pStr = p === null ? '-- W' : `${p.toFixed(1)} W`;
-        if (drawBadge) {
-          drawBadge.textContent = on ? 'RUNNING' : 'STOPPED';
-          drawBadge.className = on
-            ? 'px-5 py-1.5 rounded-xl bg-[#FFE600] text-black text-base sm:text-lg font-black uppercase tracking-wider shadow-[0_0_16px_rgba(255,230,0,0.45)]'
-            : 'px-5 py-1.5 rounded-xl bg-[#FF6D00] text-white text-base sm:text-lg font-black uppercase tracking-wider';
-        }
-        if (pumpWrap) {
-          pumpWrap.style.boxShadow = on ? '0 0 20px rgba(255, 230, 0, 0.55)' : 'none';
-          pumpWrap.style.borderColor = on ? 'rgba(255, 230, 0, 0.95)' : 'rgba(255, 230, 0, 0.45)';
-        }
         const nowMs = Date.now();
         const liveLoadStr = on ? pStr : '0.0 W';
-        document.getElementById('wpw-v').textContent = v === null ? '-- V' : `${v.toFixed(2)} V`;
-        document.getElementById('wpw-c').textContent = c === null ? '-- A' : `${c.toFixed(2)} A`;
-        if (sideVal) sideVal.textContent = liveLoadStr;
         if (powerGraphMode === 'load') {
+          if (drawBadge) {
+            drawBadge.textContent = on ? 'RUNNING' : 'STOPPED';
+            drawBadge.className = on
+              ? 'px-4 py-1 rounded-xl bg-[#FFE600] text-black text-sm sm:text-base font-black uppercase tracking-wider shadow-[0_0_16px_rgba(255,230,0,0.45)]'
+              : 'px-4 py-1 rounded-xl bg-[#FF6D00] text-white text-sm sm:text-base font-black uppercase tracking-wider';
+          }
+          if (pumpWrap) {
+            pumpWrap.style.boxShadow = on ? '0 0 20px rgba(255, 230, 0, 0.55)' : 'none';
+            pumpWrap.style.borderColor = on ? 'rgba(255, 230, 0, 0.95)' : 'rgba(255, 230, 0, 0.45)';
+          }
+          document.getElementById('wpw-v').textContent = v === null ? '-- V' : `${v.toFixed(2)} V`;
+          document.getElementById('wpw-c').textContent = c === null ? '-- A' : `${c.toFixed(2)} A`;
           document.getElementById('wpw-p').textContent = liveLoadStr;
+          if (sideVal) sideVal.textContent = liveLoadStr;
         }
         if (p !== null) {
           livePowerPts.push({ x: nowMs, p: on ? Math.max(0, p) : 0 });
@@ -837,21 +837,26 @@
     function setPowerGraphMode(mode) {
       powerGraphMode = mode;
       const titleEl = document.getElementById('wpw-main-title');
-      const graphCol = document.getElementById('wpw-graph-col');
-      const sideCard = document.getElementById('wpw-side-card');
+      const sideTitleEl = document.getElementById('wpw-side-title');
+      const sideImgEl = document.getElementById('wpw-pump-img');
+      const stat1Lbl = document.getElementById('wpw-stat1-lbl');
+      const stat2Lbl = document.getElementById('wpw-stat2-lbl');
       const isLoad = mode === 'load';
       if (titleEl) titleEl.textContent = isLoad ? 'POWER LOAD' : 'PUMP ENERGY';
-      if (graphCol) graphCol.className = isLoad ? 'md:col-span-8 flex flex-col' : 'md:col-span-12 flex flex-col';
-      if (sideCard) sideCard.classList.toggle('hidden', !isLoad);
-      if (powerChartInst && typeof powerChartInst.resize === 'function') {
-        requestAnimationFrame(() => powerChartInst.resize());
+      if (sideTitleEl) sideTitleEl.textContent = isLoad ? 'LIVE PUMP LOAD' : 'ENERGY CONSUMPTION';
+      if (sideImgEl) {
+        sideImgEl.src = isLoad ? '/pump.png' : '/energy.png';
+        sideImgEl.alt = isLoad ? 'Pump' : 'Energy';
       }
+      if (stat1Lbl) stat1Lbl.textContent = isLoad ? 'VOLTAGE' : 'PEAK LOAD';
+      if (stat2Lbl) stat2Lbl.textContent = isLoad ? 'CURRENT' : 'ACTIVE RUN';
       document.querySelectorAll('.pmode-btn').forEach(b => {
         const active = b.getAttribute('data-pmode') === mode;
         b.className = active
-          ? 'pmode-btn px-3.5 py-1.5 rounded-xl text-sm sm:text-base font-black uppercase bg-[#FFE600] text-black cursor-pointer'
-          : 'pmode-btn px-3.5 py-1.5 rounded-xl text-sm sm:text-base font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
+          ? 'pmode-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-black uppercase bg-[#FFE600] text-black cursor-pointer'
+          : 'pmode-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
       });
+      if (isLoad) pollWidget();
       pollPowerGraph();
     }
 
@@ -949,10 +954,39 @@
 
         const isCum = powerGraphMode === 'cumulative';
         const energyStr = cumWh >= 1000 ? `${(cumWh / 1000).toFixed(2)} kWh` : `${cumWh.toFixed(2)} Wh`;
+        const winBadgeMap = {
+          '1h': 'LAST 1 HOUR',
+          '1d': 'LAST 24 HOURS',
+          '1w': 'LAST 7 DAYS',
+          '1m': 'LAST 30 DAYS',
+          '1y': 'LAST 1 YEAR'
+        };
+        const winLabel = powerSelectedDate ? powerSelectedDate : (winBadgeMap[powerGraphScale] || 'LAST 1 HOUR');
         const titleEl = document.getElementById('wpw-main-title');
         const headerValEl = document.getElementById('wpw-p');
         if (titleEl) titleEl.textContent = isCum ? 'PUMP ENERGY' : 'POWER LOAD';
         if (headerValEl && isCum) headerValEl.textContent = energyStr;
+        if (isCum) {
+          const sideTitleEl = document.getElementById('wpw-side-title');
+          const sideValEl = document.getElementById('wpw-side-val');
+          const drawBadge = document.getElementById('wpw-draw-badge');
+          const pumpWrap = document.getElementById('wpw-pump-icon-wrap');
+          const vEl = document.getElementById('wpw-v');
+          const cEl = document.getElementById('wpw-c');
+          if (sideTitleEl) sideTitleEl.textContent = 'ENERGY CONSUMPTION';
+          if (sideValEl) sideValEl.textContent = energyStr;
+          if (drawBadge) {
+            drawBadge.textContent = winLabel;
+            drawBadge.className = 'px-4 py-1 rounded-xl bg-[#00E5FF]/20 border border-[#00E5FF]/70 text-[#00E5FF] text-sm sm:text-base font-black uppercase tracking-wider';
+          }
+          if (pumpWrap) {
+            pumpWrap.style.boxShadow = '0 0 18px rgba(0, 229, 255, 0.35)';
+            pumpWrap.style.borderColor = 'rgba(0, 229, 255, 0.7)';
+          }
+          const mins = activeMs / 60000;
+          if (vEl) vEl.textContent = `${peakW.toFixed(1)} W`;
+          if (cEl) cEl.textContent = mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins.toFixed(1)}m`;
+        }
         const dataPts = isCum ? cumPts : loadPts;
         const strokeColor = isCum ? '#00E5FF' : '#FFE600';
         const unitLabel = isCum ? 'Wh' : 'W';

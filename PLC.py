@@ -2786,6 +2786,11 @@ def pump_icon_file():
     return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "pump.png")
 
 
+@app.get("/energy.png")
+def energy_icon_file():
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "energy.png")
+
+
 @app.get("/")
 def home_page():
     return render_hud_page("twin")
