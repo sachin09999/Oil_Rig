@@ -49,7 +49,7 @@
     <aside class="panel lg:col-span-4 p-4 flex flex-col gap-4">
       <div>
         <label class="block text-xs font-black uppercase tracking-wider text-[#FFE600] mb-1.5">Select Widget</label>
-        <select id="ctrl-widget" onchange="applyStudio()" class="w-full rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-sm font-bold text-white outline-none focus:border-[#FFE600]">
+        <select id="ctrl-widget" onchange="onWidgetSelect()" class="w-full rounded-xl bg-black/50 border border-white/20 px-3 py-2 text-sm font-bold text-white outline-none focus:border-[#FFE600]">
           <option value="/widget/power">Power &amp; Energy Graph (/widget/power)</option>
           <option value="/widget/pump">Pump Control (/widget/pump)</option>
           <option value="/widget/anemometer">Anemometer + Alerts (/widget/anemometer)</option>
@@ -109,8 +109,11 @@
         </div>
       </div>
 
-      <!-- Copyable URL & Embed Code -->
+      <!-- Save, Copy URL & Embed Code -->
       <div class="mt-auto pt-3 border-t border-white/10 flex flex-col gap-2">
+        <button id="save-btn" onclick="saveSizes(this)" class="w-full py-2.5 rounded-xl bg-[#00E5FF] hover:bg-[#33ebff] text-black text-sm font-black uppercase tracking-wider cursor-pointer shadow-[0_0_14px_rgba(0,229,255,0.3)]">
+          Save Default Size for Widget
+        </button>
         <label class="text-xs font-black uppercase tracking-wider text-[#00E5FF]">Ready-to-Use Custom URL</label>
         <input id="out-url" type="text" readonly class="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-xs font-mono text-white/90" />
         <div class="grid grid-cols-2 gap-2">
@@ -213,7 +216,63 @@
       setTimeout(() => { btn.textContent = old; }, 1200);
     }
 
-    document.addEventListener('DOMContentLoaded', applyStudio);
+    let savedSizes = {};
+
+    function getWidgetKey() {
+      return document.getElementById('ctrl-widget').value.replace('/widget/', '');
+    }
+
+    function loadIntoSliders(cfg) {
+      document.getElementById('ctrl-w').value = cfg?.w || 920;
+      document.getElementById('ctrl-gh').value = cfg?.gh || 225;
+      document.getElementById('ctrl-scale').value = cfg?.scale ? Math.round(Number(cfg.scale) * 100) : 100;
+      document.getElementById('ctrl-font').value = cfg?.font || 130;
+      document.getElementById('ctrl-icon').value = cfg?.icon || 82;
+    }
+
+    function onWidgetSelect() {
+      const key = getWidgetKey();
+      loadIntoSliders(savedSizes[key] || {});
+      applyStudio();
+    }
+
+    async function saveSizes(btn) {
+      const widget = getWidgetKey();
+      const payload = {
+        widget,
+        w: Number(document.getElementById('ctrl-w').value),
+        gh: Number(document.getElementById('ctrl-gh').value),
+        scale: Number((Number(document.getElementById('ctrl-scale').value) / 100).toFixed(2)),
+        font: Number(document.getElementById('ctrl-font').value),
+        icon: Number(document.getElementById('ctrl-icon').value),
+      };
+      const old = btn.textContent;
+      try {
+        const res = await fetch('/api/widget-sizes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          const data = await res.json();
+          savedSizes = data.sizes || savedSizes;
+          btn.textContent = 'Saved!';
+          setTimeout(() => { btn.textContent = old; }, 1400);
+        }
+      } catch (_) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/widget-sizes', { cache: 'no-store' });
+        if (res.ok) {
+          savedSizes = await res.json();
+          loadIntoSliders(savedSizes[getWidgetKey()] || {});
+        }
+      } catch (_) {}
+      applyStudio();
+    });
   </script>
 </body>
 </html>
+

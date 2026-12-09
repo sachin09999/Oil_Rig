@@ -1104,14 +1104,16 @@
 
     function applyUrlResizeParams() {
       const q = new URLSearchParams(window.location.search);
+      const saved = (window.__WIDGET_SAVED_SIZES__ && typeof window.__WIDGET_SAVED_SIZES__ === 'object') ? window.__WIDGET_SAVED_SIZES__ : {};
+      const pick = (k) => q.has(k) ? Number(q.get(k)) : Number(saved[k]);
       const active = document.getElementById(`w-${WIDGET_MODE}`);
       if (!active) return;
-      const w = Number(q.get('w'));
-      const h = Number(q.get('h'));
-      const font = Number(q.get('font'));
-      const scale = Number(q.get('scale'));
-      const icon = Number(q.get('icon'));
-      const gh = Number(q.get('gh'));
+      const w = pick('w');
+      const h = pick('h');
+      const font = pick('font');
+      const scale = pick('scale');
+      const icon = pick('icon');
+      const gh = pick('gh');
       if (w > 120) {
         active.style.maxWidth = `${w}px`;
         active.style.width = `${w}px`;

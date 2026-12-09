@@ -2682,11 +2682,29 @@ def render_hud_page(initial_route="twin"):
     return html.replace("</head>", inject + "\n</head>", 1)
 
 
+WIDGET_SIZES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "widget_sizes.json")
+
+
+def _load_widget_sizes():
+    try:
+        if os.path.exists(WIDGET_SIZES_PATH):
+            with open(WIDGET_SIZES_PATH, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                return data if isinstance(data, dict) else {}
+    except Exception:
+        pass
+    return {}
+
+
 def render_hud_widget(mode="all"):
     w_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hud_widget.html")
     with open(w_path, "r", encoding="utf-8") as f:
         html = f.read()
-    inject = f'<script>window.__WIDGET_MODE__ = {json.dumps(mode)};</script>'
+    saved = _load_widget_sizes().get(mode, {})
+    inject = (
+        f'<script>window.__WIDGET_MODE__ = {json.dumps(mode)};'
+        f'window.__WIDGET_SAVED_SIZES__ = {json.dumps(saved)};</script>'
+    )
     return html.replace("</head>", inject + "\n</head>", 1)
 
 
@@ -2731,6 +2749,31 @@ def widget_power_page():
 @app.get("/widget/studio")
 def widget_resize_studio():
     return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "widget_studio.html")
+
+
+@app.get("/api/widget-sizes")
+def get_widget_sizes():
+    return jsonify(_load_widget_sizes())
+
+
+@app.post("/api/widget-sizes")
+def save_widget_sizes():
+    payload = request.get_json(silent=True) or {}
+    widget = str(payload.get("widget", "")).strip()
+    if widget not in ("power", "pump", "anemometer", "sensors", "all"):
+        return jsonify({"error": "Invalid widget"}), 400
+    sizes = _load_widget_sizes()
+    sizes[widget] = {
+        "w": payload.get("w"),
+        "h": payload.get("h"),
+        "gh": payload.get("gh"),
+        "scale": payload.get("scale"),
+        "font": payload.get("font"),
+        "icon": payload.get("icon"),
+    }
+    with open(WIDGET_SIZES_PATH, "w", encoding="utf-8") as f:
+        json.dump(sizes, f, indent=2)
+    return jsonify({"ok": True, "sizes": sizes})
 
 
 @app.get("/test")
