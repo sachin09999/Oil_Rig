@@ -18,8 +18,9 @@
     html { font-size: 130%; }
     html, body {
       margin: 0; padding: 0;
-      width: 100%; height: 100%;
-      overflow: hidden;
+      width: 100%; min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
       font-family: 'Chakra Petch', 'Inter', sans-serif;
       background: transparent;
       color: #FFFFFF;
@@ -124,7 +125,7 @@
     .flatpickr-day.flatpickr-disabled { color: rgba(255,255,255,0.22) !important; }
   </style>
 </head>
-<body class="flex items-center justify-center p-2.5">
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-2.5">
 
   <!-- 1. PUMP CONTROL (SINGLE COMPACT WIDGET) -->
   <section id="w-pump" class="hidden widget-card w-full max-w-[355px] p-3 flex flex-col gap-2">
@@ -318,7 +319,7 @@
 
     <!-- Time Range Bar + Calendar + Pan/Zoom -->
     <div class="flex items-center justify-between gap-2 flex-wrap">
-      <div class="grid grid-cols-6 gap-1.5 flex-1 min-w-[290px]">
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 flex-1">
         <button onclick="setPowerGraphScale('1h')" data-pscale="1h" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-[#FFE600] text-black cursor-pointer">1H</button>
         <button onclick="setPowerGraphScale('1d')" data-pscale="1d" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">24H</button>
         <button onclick="setPowerGraphScale('1w')" data-pscale="1w" class="pscale-btn py-1.5 px-2 rounded-xl text-base sm:text-lg font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">7D</button>
@@ -342,7 +343,7 @@
     <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
       <!-- Left: Chart -->
       <div class="md:col-span-8 flex flex-col">
-        <div class="sub-tile p-2.5 relative w-full h-full min-h-[300px]">
+        <div class="sub-tile p-2.5 relative w-full h-full min-h-[240px] sm:min-h-[300px]">
           <canvas id="wpw-graph-canvas"></canvas>
           <div id="wpw-graph-empty" class="hidden absolute inset-0 flex items-center justify-center text-base font-black uppercase tracking-wider text-white/60 pointer-events-none">
             No telemetry data in selected window
