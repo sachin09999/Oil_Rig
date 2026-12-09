@@ -1235,7 +1235,7 @@ def _graph_points(rows):
 
 def _readings_bucketed(conn, since, bucket_sec):
     return conn.execute(f"""
-        SELECT CAST(timestamp / {bucket_sec} AS INTEGER) * {bucket_sec} AS t,
+        SELECT MIN(timestamp) AS t,
                AVG(temperature), AVG(humidity), AVG(pressure), AVG(wind_speed),
                AVG(motor_power), AVG(motor_voltage), AVG(motor_current)
         FROM readings
