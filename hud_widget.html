@@ -933,6 +933,15 @@
         const strokeColor = isCum ? '#00E5FF' : '#FFE600';
         const unitLabel = isCum ? 'Wh' : 'W';
         const dsLabel = isCum ? 'Cumulative Energy (Wh)' : 'Power Load (W)';
+        const yAxisTitle = isCum ? 'CUMULATIVE ENERGY (Wh)' : 'POWER LOAD (W)';
+        const xAxisMap = {
+          '1h': 'TIME (LAST 1 HOUR)',
+          '1d': 'TIME (LAST 24 HOURS)',
+          '1w': 'DATE (LAST 7 DAYS)',
+          '1m': 'DATE (LAST 30 DAYS)',
+          '1y': 'DATE (LAST 1 YEAR)'
+        };
+        const xAxisTitle = powerSelectedDate ? `TIME (${powerSelectedDate})` : (xAxisMap[powerGraphScale] || 'TIME');
 
         const canvas = document.getElementById('wpw-graph-canvas');
         if (!canvas) return;
@@ -941,6 +950,8 @@
           powerChartInst.data.datasets[0].data = dataPts;
           powerChartInst.data.datasets[0].borderColor = strokeColor;
           powerChartInst.options.scales.y.suggestedMax = isCum ? Math.max(1, cumWh * 1.15) : 15;
+          powerChartInst.options.scales.y.title.text = yAxisTitle;
+          powerChartInst.options.scales.x.title.text = xAxisTitle;
           if (!powerIsZoomed) {
             powerChartInst.options.scales.x.min = bounds.min;
             powerChartInst.options.scales.x.max = bounds.max;
@@ -1006,6 +1017,13 @@
                 min: bounds.min,
                 max: bounds.max,
                 grid: { color: 'rgba(255,255,255,0.08)' },
+                title: {
+                  display: true,
+                  text: xAxisTitle,
+                  color: '#FFE600',
+                  font: { family: 'Chakra Petch', size: 13, weight: '700' },
+                  padding: { top: 4 }
+                },
                 ticks: {
                   color: 'rgba(255,255,255,0.85)',
                   maxTicksLimit: 6,
@@ -1024,6 +1042,13 @@
                 min: 0,
                 suggestedMax: isCum ? Math.max(1, cumWh * 1.15) : 15,
                 grid: { color: 'rgba(255,255,255,0.1)' },
+                title: {
+                  display: true,
+                  text: yAxisTitle,
+                  color: '#FFE600',
+                  font: { family: 'Chakra Petch', size: 13, weight: '700' },
+                  padding: { bottom: 4 }
+                },
                 ticks: {
                   color: 'rgba(255,255,255,0.85)',
                   font: { family: 'Chakra Petch', size: 13, weight: '700' }
