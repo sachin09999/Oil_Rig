@@ -965,17 +965,40 @@
         grad.addColorStop(0, isCum ? 'rgba(0, 229, 255, 0.35)' : 'rgba(255, 230, 0, 0.35)');
         grad.addColorStop(1, 'rgba(0, 229, 255, 0.02)');
 
+        const powerCrosshair = {
+          id: 'powerCrosshair',
+          afterDatasetsDraw(chart) {
+            const active = chart.tooltip?.getActiveElements?.() || [];
+            if (!active.length) return;
+            const { ctx: c, chartArea: { top, bottom } } = chart;
+            const x = active[0].element.x;
+            c.save();
+            c.beginPath();
+            c.setLineDash([4, 4]);
+            c.lineWidth = 1.5;
+            c.strokeStyle = 'rgba(255, 230, 0, 0.8)';
+            c.moveTo(x, top);
+            c.lineTo(x, bottom);
+            c.stroke();
+            c.restore();
+          }
+        };
+
         powerChartInst = new Chart(ctx, {
           type: 'line',
+          plugins: [powerCrosshair],
           data: {
             datasets: [{
               label: dsLabel,
               data: dataPts,
               borderColor: strokeColor,
               backgroundColor: grad,
-              borderWidth: 2.5,
+              borderWidth: 3,
               pointRadius: 0,
-              pointHoverRadius: 5,
+              pointHoverRadius: 7,
+              pointHoverBorderWidth: 3,
+              pointHoverBackgroundColor: '#FFFFFF',
+              pointHoverBorderColor: strokeColor,
               tension: isCum ? 0.15 : 0.25,
               fill: true
             }]
@@ -985,7 +1008,7 @@
             maintainAspectRatio: false,
             animation: false,
             parsing: false,
-            interaction: { mode: 'nearest', axis: 'x', intersect: false },
+            interaction: { mode: 'index', axis: 'x', intersect: false },
             plugins: {
               legend: { display: false },
               zoom: {
@@ -1002,9 +1025,16 @@
                 }
               },
               tooltip: {
-                backgroundColor: 'rgba(10,14,22,0.92)',
+                enabled: true,
+                backgroundColor: 'rgba(10,14,22,0.95)',
+                borderColor: '#FFE600',
+                borderWidth: 1.5,
+                padding: 12,
                 titleColor: '#FFE600',
                 bodyColor: '#FFFFFF',
+                titleFont: { family: 'Chakra Petch', size: 15, weight: '700' },
+                bodyFont: { family: 'Chakra Petch', size: 16, weight: '800' },
+                displayColors: true,
                 callbacks: {
                   title: (items) => items.length ? new Date(items[0].parsed.x).toLocaleString() : '',
                   label: (c) => ` ${c.dataset.label}: ${Number(c.parsed.y).toFixed(2)} ${powerGraphMode === 'cumulative' ? 'Wh' : 'W'}`
@@ -1021,14 +1051,14 @@
                   display: true,
                   text: xAxisTitle,
                   color: '#FFE600',
-                  font: { family: 'Chakra Petch', size: 13, weight: '700' },
-                  padding: { top: 4 }
+                  font: { family: 'Chakra Petch', size: 16, weight: '800' },
+                  padding: { top: 6 }
                 },
                 ticks: {
-                  color: 'rgba(255,255,255,0.85)',
+                  color: 'rgba(255,255,255,0.92)',
                   maxTicksLimit: 6,
                   maxRotation: 0,
-                  font: { family: 'Chakra Petch', size: 13, weight: '700' },
+                  font: { family: 'Chakra Petch', size: 15, weight: '700' },
                   callback: (v) => {
                     const d = new Date(v);
                     if (!powerSelectedDate && (powerGraphScale === '1w' || powerGraphScale === '1m' || powerGraphScale === '1y')) {
@@ -1046,12 +1076,12 @@
                   display: true,
                   text: yAxisTitle,
                   color: '#FFE600',
-                  font: { family: 'Chakra Petch', size: 13, weight: '700' },
-                  padding: { bottom: 4 }
+                  font: { family: 'Chakra Petch', size: 16, weight: '800' },
+                  padding: { bottom: 6 }
                 },
                 ticks: {
-                  color: 'rgba(255,255,255,0.85)',
-                  font: { family: 'Chakra Petch', size: 13, weight: '700' }
+                  color: 'rgba(255,255,255,0.92)',
+                  font: { family: 'Chakra Petch', size: 15, weight: '700' }
                 }
               }
             }
