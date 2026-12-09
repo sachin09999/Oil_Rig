@@ -10,10 +10,13 @@ jobs:
   deploy:
     runs-on: self-hosted
     steps:
-      - name: Pull latest code and rebuild Docker container
+      - name: Pull latest code (keep live DB & saved widget sizes)
+        uses: actions/checkout@v4
+        with:
+          clean: false
+
+      - name: Rebuild and restart Docker containers
         run: |
-          cd /home/dts-sachin/wafi/Oil_Rig
-          git pull --ff-only origin main
           docker compose down
           docker compose up -d --build --remove-orphans
           docker image prune -f
