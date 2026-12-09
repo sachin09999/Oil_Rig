@@ -157,13 +157,13 @@
     </div>
 
     <div class="grid grid-cols-2 gap-2">
-      <div class="sub-tile px-2.5 py-1 flex items-center justify-between">
+      <div class="sub-tile px-2.5 py-1 flex items-center justify-between gap-2">
         <span class="text-sm font-bold uppercase text-[#FFE600]">UPTIME</span>
-        <span id="wp-up" class="text-sm font-black text-white">0.0m</span>
+        <span id="wp-up" class="text-sm font-black text-white whitespace-nowrap">0.0m</span>
       </div>
-      <div class="sub-tile px-2.5 py-1 flex items-center justify-between">
+      <div class="sub-tile px-2.5 py-1 flex items-center justify-between gap-2">
         <span class="text-sm font-bold uppercase text-[#FF8F00]">DOWNTIME</span>
-        <span id="wp-down" class="text-sm font-black text-white">0.0m</span>
+        <span id="wp-down" class="text-sm font-black text-white whitespace-nowrap">0.0m</span>
       </div>
     </div>
   </section>
@@ -509,6 +509,10 @@
         document.getElementById('wpw-c').textContent = c === null ? '-- A' : `${c.toFixed(2)} A`;
         document.getElementById('wpw-p').textContent = pStr;
         if (sideVal) sideVal.textContent = pStr;
+        if (p !== null) {
+          livePowerPts.push({ x: Date.now(), p: Math.max(0, p) });
+          if (livePowerPts.length > 1800) livePowerPts.shift();
+        }
 
         // All
         document.getElementById('wall-wind').textContent = w === null ? '-- m/s' : `${w.toFixed(2)} m/s`;
@@ -791,6 +795,7 @@
     let powerSelectedDate = null;
     let powerIsZoomed = false;
     let powerChartInst = null;
+    const livePowerPts = [];
 
     function getPowerWindowBounds() {
       const now = Date.now();
@@ -883,13 +888,19 @@
         if (!res.ok) return;
         const json = await res.json();
         const rawList = Array.isArray(json.data) ? json.data : (Array.isArray(json.points) ? json.points : []);
-        const rawPts = rawList
+        const bounds = getPowerWindowBounds();
+        let rawPts = rawList
           .filter(pt => pt.power !== null && pt.power !== undefined)
-          .map(pt => ({ x: Number(pt.timestamp) * 1000, p: Math.max(0, Number(pt.power)) }))
-          .sort((a, b) => a.x - b.x);
+          .map(pt => ({ x: Number(pt.timestamp) * 1000, p: Math.max(0, Number(pt.power)) }));
+        if (!powerSelectedDate && livePowerPts.length) {
+          const lastDbX = rawPts.length ? rawPts[rawPts.length - 1].x : 0;
+          for (const lp of livePowerPts) {
+            if (lp.x >= bounds.min && lp.x > lastDbX) rawPts.push(lp);
+          }
+        }
+        rawPts.sort((a, b) => a.x - b.x);
         const emptyEl = document.getElementById('wpw-graph-empty');
         if (emptyEl) emptyEl.classList.toggle('hidden', rawPts.length > 0);
-        const bounds = getPowerWindowBounds();
 
         let cumWh = 0;
         let peakW = 0;
@@ -948,7 +959,7 @@
           powerChartInst.data.datasets[0].data = dataPts;
           powerChartInst.data.datasets[0].borderColor = strokeColor;
           powerChartInst.data.datasets[0].backgroundColor = grad;
-          powerChartInst.options.scales.y.suggestedMax = isCum ? Math.max(1, cumWh * 1.15) : 15;
+          powerChartInst.options.scales.y.suggestedMax = isCum ? Math.max(0.02, cumWh * 1.25) : Math.max(12, peakW * 1.2);
           powerChartInst.options.scales.y.title.text = yAxisTitle;
           powerChartInst.options.scales.x.title.text = xAxisTitle;
           if (!powerIsZoomed) {
@@ -1065,7 +1076,7 @@
               },
               y: {
                 min: 0,
-                suggestedMax: isCum ? Math.max(1, cumWh * 1.15) : 15,
+                suggestedMax: isCum ? Math.max(0.02, cumWh * 1.25) : Math.max(12, peakW * 1.2),
                 grid: { color: 'rgba(255,255,255,0.1)' },
                 title: {
                   display: true,
