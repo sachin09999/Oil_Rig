@@ -2720,15 +2720,11 @@ def widget_sensors_page():
 
 @app.get("/widget/power")
 @app.get("/widget/electrical")
-def widget_power_page():
-    return render_hud_widget("power")
-
-
 @app.get("/widget/power-graph")
 @app.get("/widget/power_graph")
 @app.get("/widget/energy")
-def widget_power_graph_page():
-    return render_hud_widget("power-graph")
+def widget_power_page():
+    return render_hud_widget("power")
 
 
 @app.get("/test")
