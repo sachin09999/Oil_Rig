@@ -656,7 +656,8 @@
         const res = await fetch(`/api/graph/${windGraphScale}`, { cache: 'no-store' });
         if (!res.ok) return;
         const json = await res.json();
-        const pts = (Array.isArray(json.points) ? json.points : [])
+        const rawWind = Array.isArray(json.data) ? json.data : (Array.isArray(json.points) ? json.points : []);
+        const pts = rawWind
           .filter(p => p.wind !== null && p.wind !== undefined)
           .map(p => ({ x: Number(p.timestamp) * 1000, y: Number(p.wind) }));
         const limitPts = pts.length >= 2 ? [{ x: pts[0].x, y: 2.2 }, { x: pts[pts.length - 1].x, y: 2.2 }] : [];
@@ -1047,6 +1048,8 @@
     document.addEventListener('DOMContentLoaded', () => {
       showActiveWidget();
       pollWidget();
+      if (WIDGET_MODE === 'power') pollPowerGraph();
+      if (WIDGET_MODE === 'anemometer') pollWindGraph();
       setInterval(pollWidget, 2000);
       requestAnimationFrame(spinAnemometer);
       const dateBtn = document.getElementById('wpw-date-btn');
