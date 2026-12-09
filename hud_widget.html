@@ -128,7 +128,7 @@
 <body class="min-h-screen flex items-center justify-center p-2 sm:p-2.5">
 
   <!-- 1. PUMP CONTROL (SINGLE COMPACT WIDGET) -->
-  <section id="w-pump" class="hidden widget-card w-full max-w-[355px] p-3 flex flex-col gap-2">
+  <section id="w-pump" class="hidden widget-card w-full max-w-[380px] p-3 flex flex-col gap-2">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-[#FF6D00] pulse-dot" id="wp-dot"></span>
@@ -157,13 +157,13 @@
     </div>
 
     <div class="grid grid-cols-2 gap-2">
-      <div class="sub-tile px-2.5 py-1 flex items-center justify-between gap-2">
-        <span class="text-sm font-bold uppercase text-[#FFE600]">UPTIME</span>
-        <span id="wp-up" class="text-sm font-black text-white whitespace-nowrap">0.0m</span>
+      <div class="sub-tile px-2 py-1 flex items-center justify-between gap-1 min-w-0">
+        <span class="text-xs font-bold uppercase text-[#FFE600] truncate">UPTIME</span>
+        <span id="wp-up" class="text-sm font-black text-white whitespace-nowrap shrink-0">0.0m</span>
       </div>
-      <div class="sub-tile px-2.5 py-1 flex items-center justify-between gap-2">
-        <span class="text-sm font-bold uppercase text-[#FF8F00]">DOWNTIME</span>
-        <span id="wp-down" class="text-sm font-black text-white whitespace-nowrap">0.0m</span>
+      <div class="sub-tile px-2 py-1 flex items-center justify-between gap-1 min-w-0">
+        <span class="text-xs font-bold uppercase text-[#FF8F00] truncate">DOWNTIME</span>
+        <span id="wp-down" class="text-sm font-black text-white whitespace-nowrap shrink-0">0.0m</span>
       </div>
     </div>
   </section>
