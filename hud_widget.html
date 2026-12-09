@@ -278,128 +278,83 @@
     </div>
   </section>
 
-  <!-- 4. UNIFIED POWER & ENERGY GRAPH WIDGET (SEPARATE FROM PUMP CONTROL) -->
-  <section id="w-power" class="hidden w-full max-w-[880px] grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
-    <!-- Left: Modern Electrical Telemetry -->
-    <div class="widget-card-orange md:col-span-5 p-4 flex flex-col justify-between gap-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#FF6D00] pulse-dot shrink-0"></span>
-          <span class="text-xl font-extrabold uppercase tracking-widest text-[#FF8F00] glow-o whitespace-nowrap">POWER &amp; LOAD</span>
-        </div>
-        <span id="wpw-draw-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-black uppercase bg-white/10 text-white/70 border border-white/15 whitespace-nowrap">IDLE</span>
+  <!-- 4. UNIFIED POWER LOAD & CUMULATIVE ENERGY WIDGET (DASHBOARD-STYLE, PUMP CONTROL SEPARATE) -->
+  <section id="w-power" class="hidden widget-card w-full max-w-[920px] p-4 flex flex-col gap-3">
+    <!-- Top Header: Title + Live Power + Mode Toggle -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-baseline gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#FFE600] pulse-dot self-center"></span>
+        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-wider text-[#FFE600] glow-y">POWER LOAD</h2>
+        <span id="wpw-p" class="text-2xl sm:text-3xl font-black text-white tabular-nums">0.0 W</span>
       </div>
-
-      <div class="flex flex-col gap-2.5 flex-1 justify-center">
-        <div class="sub-tile px-3 py-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="flex items-center gap-2.5 text-base font-bold uppercase tracking-wider text-[#FFE600]">
-              <span class="p-1.5 rounded-xl border border-[#FFE600]/80 bg-[#FFE600]/20 shadow-[0_0_12px_rgba(255,230,0,0.28)] shrink-0">
-                <svg class="w-[30px] h-[30px]" viewBox="0 0 32 32" fill="none">
-                  <path d="M18 3L7 17H15.5L13.5 29L25 15H16.5L18 3Z" fill="#FFE600" stroke="#FF6D00" stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-              </span>
-              <span>VOLTAGE</span>
-            </span>
-            <span id="wpw-v" class="text-2xl font-black text-white leading-none tabular-nums whitespace-nowrap">0.00 V</span>
-          </div>
-          <div class="led-track w-full h-2.5">
-            <div id="wpw-v-bar" class="h-full bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-300" style="width: 0%;"></div>
-            <div class="led-ticks absolute inset-0 pointer-events-none"></div>
-          </div>
-        </div>
-
-        <div class="sub-tile px-3 py-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="flex items-center gap-2.5 text-base font-bold uppercase tracking-wider text-[#FF8F00]">
-              <span class="p-1.5 rounded-xl border border-[#FF6D00]/75 bg-[#FF6D00]/20 shadow-[0_0_12px_rgba(255,109,0,0.28)] shrink-0">
-                <svg class="w-[30px] h-[30px]" viewBox="0 0 32 32" fill="none">
-                  <circle cx="16" cy="16" r="11" fill="rgba(255,109,0,0.22)" stroke="#FF8F00" stroke-width="2.2"/>
-                  <path d="M7 16H11L13.5 10L17.5 22L20.5 14L22.5 16H25" stroke="#FFE600" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </span>
-              <span>CURRENT</span>
-            </span>
-            <span id="wpw-c" class="text-2xl font-black text-white leading-none tabular-nums whitespace-nowrap">0.00 A</span>
-          </div>
-          <div class="led-track w-full h-2.5">
-            <div id="wpw-c-bar" class="h-full bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-300" style="width: 0%;"></div>
-            <div class="led-ticks absolute inset-0 pointer-events-none"></div>
-          </div>
-        </div>
-
-        <div class="sub-tile px-3 py-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="flex items-center gap-2.5 text-base font-bold uppercase tracking-wider text-[#FF8F00]">
-              <span class="p-1.5 rounded-xl border border-[#FFE600]/80 bg-[#FF6D00]/25 shadow-[0_0_12px_rgba(255,174,0,0.32)] shrink-0">
-                <svg class="w-[30px] h-[30px]" viewBox="0 0 32 32" fill="none">
-                  <path d="M7 22A11 11 0 0 1 25 22" stroke="#FFE600" stroke-width="2.6" stroke-linecap="round"/>
-                  <path d="M16 20L22 12" stroke="#FF3D00" stroke-width="2.8" stroke-linecap="round"/>
-                  <circle cx="16" cy="20" r="2.8" fill="#FFFFFF"/>
-                </svg>
-              </span>
-              <span>POWER</span>
-            </span>
-            <span id="wpw-p" class="text-2xl font-black text-white leading-none tabular-nums whitespace-nowrap">0.0 W</span>
-          </div>
-          <div class="led-track w-full h-2.5">
-            <div id="wpw-p-bar" class="h-full bg-gradient-to-r from-[#FFE600] to-[#FF6D00] transition-all duration-300" style="width: 0%;"></div>
-            <div class="led-ticks absolute inset-0 pointer-events-none"></div>
-          </div>
-        </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="setPowerGraphMode('cumulative')" data-pmode="cumulative" class="pmode-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer">ENERGY (Wh)</button>
+        <button onclick="setPowerGraphMode('load')" data-pmode="load" class="pmode-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">LOAD (W)</button>
       </div>
     </div>
 
-    <!-- Right: Cumulative Energy & Power Load Graph -->
-    <div class="widget-card md:col-span-7 p-4 flex flex-col justify-between gap-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <button onclick="setPowerGraphMode('cumulative')" data-pmode="cumulative" class="pmode-btn px-3 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer">ENERGY (Wh)</button>
-          <button onclick="setPowerGraphMode('load')" data-pmode="load" class="pmode-btn px-3 py-1 rounded-lg text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">LOAD (W)</button>
+    <!-- Time Range Bar -->
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="grid grid-cols-5 gap-1.5 flex-1 min-w-[260px]">
+        <button onclick="setPowerGraphScale('1h')" data-pscale="1h" class="pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-[#FFE600] text-black cursor-pointer">1H</button>
+        <button onclick="setPowerGraphScale('1d')" data-pscale="1d" class="pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">24H</button>
+        <button onclick="setPowerGraphScale('1w')" data-pscale="1w" class="pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">7D</button>
+        <button onclick="setPowerGraphScale('1m')" data-pscale="1m" class="pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">30D</button>
+        <button onclick="setPowerGraphScale('1y')" data-pscale="1y" class="pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1Y</button>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="zoomPowerGraph(1.25)" title="Zoom In" class="px-2.5 py-1.5 rounded-xl text-xs font-black bg-white/10 text-white hover:bg-white/20 cursor-pointer">+</button>
+        <button onclick="zoomPowerGraph(0.8)" title="Zoom Out" class="px-2.5 py-1.5 rounded-xl text-xs font-black bg-white/10 text-white hover:bg-white/20 cursor-pointer">-</button>
+        <button onclick="resetPowerGraphZoom()" title="Reset Zoom" class="px-2.5 py-1.5 rounded-xl text-xs font-black bg-white/10 text-[#FFE600] hover:bg-white/20 cursor-pointer">RST</button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Dashboard Layout: Graph Left + Live Pump Load Right -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+      <!-- Left: Chart + Duty Timeline -->
+      <div class="md:col-span-8 flex flex-col gap-2.5">
+        <div class="sub-tile p-2.5 relative w-full h-[245px]">
+          <canvas id="wpw-graph-canvas"></canvas>
+          <div id="wpw-graph-empty" class="hidden absolute inset-0 flex items-center justify-center text-sm font-bold uppercase tracking-wider text-white/60 pointer-events-none">
+            No telemetry data in selected window
+          </div>
         </div>
-        <div class="flex items-center gap-1 flex-wrap">
-          <button onclick="setPowerGraphScale('1h')" data-pscale="1h" class="pscale-btn px-2.5 py-1 rounded text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer">1H</button>
-          <button onclick="setPowerGraphScale('1d')" data-pscale="1d" class="pscale-btn px-2.5 py-1 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">24H</button>
-          <button onclick="setPowerGraphScale('1w')" data-pscale="1w" class="pscale-btn px-2.5 py-1 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">7D</button>
-          <button onclick="setPowerGraphScale('1m')" data-pscale="1m" class="pscale-btn px-2.5 py-1 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">30D</button>
-          <button onclick="setPowerGraphScale('1y')" data-pscale="1y" class="pscale-btn px-2.5 py-1 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer">1Y</button>
-          <button onclick="zoomPowerGraph(1.25)" title="Zoom In" class="px-2 py-1 rounded text-xs font-black bg-white/10 text-white hover:bg-white/20 cursor-pointer">+</button>
-          <button onclick="zoomPowerGraph(0.8)" title="Zoom Out" class="px-2 py-1 rounded text-xs font-black bg-white/10 text-white hover:bg-white/20 cursor-pointer">-</button>
-          <button onclick="resetPowerGraphZoom()" title="Reset Zoom" class="px-2 py-1 rounded text-xs font-black bg-white/10 text-[#FFE600] hover:bg-white/20 cursor-pointer">RST</button>
+
+        <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider">
+            <span class="text-white/80">PUMP DUTY TIMELINE</span>
+            <div class="flex items-center gap-3">
+              <span class="text-[#00E5FF]">TOTAL: <strong id="wpw-energy-total" class="text-white">0.00 Wh</strong></span>
+              <span class="text-[#FFE600]">PEAK: <strong id="wpw-peak" class="text-white">0.0 W</strong></span>
+              <span class="text-[#FF8F00]">RUN: <strong id="wpw-win-run" class="text-white">0.0m</strong></span>
+            </div>
+          </div>
+          <div id="wpw-duty-strip" class="w-full h-3 rounded-md overflow-hidden bg-black/50 flex"></div>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-2">
-        <div class="sub-tile px-3 py-2 text-center">
-          <div class="text-xs font-bold uppercase tracking-wider text-[#00E5FF]">TOTAL USED</div>
-          <div id="wpw-energy-total" class="text-lg font-black text-white mt-0.5 tabular-nums whitespace-nowrap">0.00 Wh</div>
-        </div>
-        <div class="sub-tile px-3 py-2 text-center">
-          <div class="text-xs font-bold uppercase tracking-wider text-[#FFE600]">PEAK LOAD</div>
-          <div id="wpw-peak" class="text-lg font-black text-white mt-0.5 tabular-nums whitespace-nowrap">0.0 W</div>
-        </div>
-        <div class="sub-tile px-3 py-2 text-center">
-          <div class="text-xs font-bold uppercase tracking-wider text-[#FF8F00]">ACTIVE RUN</div>
-          <div id="wpw-win-run" class="text-lg font-black text-white mt-0.5 tabular-nums whitespace-nowrap">0.0m</div>
-        </div>
-      </div>
+      <!-- Right: LIVE PUMP LOAD Card with Large Pump Icon -->
+      <div class="md:col-span-4 sub-tile p-3.5 flex flex-col items-center justify-between gap-2.5 text-center">
+        <div class="text-lg font-black uppercase tracking-wider text-[#FFE600] glow-y">LIVE PUMP LOAD</div>
 
-      <div class="sub-tile p-2.5 relative w-full h-[225px]">
-        <canvas id="wpw-graph-canvas"></canvas>
-        <div id="wpw-graph-empty" class="hidden absolute inset-0 flex items-center justify-center text-sm font-bold uppercase tracking-wider text-white/60 pointer-events-none">
-          No telemetry data in selected window
+        <div id="wpw-pump-icon-wrap" class="p-2 rounded-2xl border border-[#FFE600]/45 bg-black/25 transition">
+          <img src="/pump.png" alt="Pump" class="w-[120px] h-[120px] object-contain" />
         </div>
-      </div>
 
-      <div class="sub-tile px-3 py-2 flex flex-col gap-1.5">
-        <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider">
-          <span class="text-white/75">PUMP DUTY TIMELINE</span>
-          <span class="flex items-center gap-3">
-            <span class="text-[#FFE600]">■ ON</span>
-            <span class="text-white/40">■ OFF</span>
-          </span>
+        <div id="wpw-side-val" class="text-3xl font-black text-white leading-none tabular-nums">0.0 W</div>
+
+        <div id="wpw-draw-badge" class="px-4 py-1.5 rounded-xl bg-[#FF6D00] text-white text-sm font-black uppercase tracking-wider">STOPPED</div>
+
+        <div class="grid grid-cols-2 gap-2 w-full pt-1 border-t border-white/10">
+          <div class="text-center">
+            <div class="text-[11px] font-bold uppercase text-[#FFE600]">VOLTAGE</div>
+            <div id="wpw-v" class="text-base font-black text-white tabular-nums">0.00 V</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[11px] font-bold uppercase text-[#FF8F00]">CURRENT</div>
+            <div id="wpw-c" class="text-base font-black text-white tabular-nums">0.00 A</div>
+          </div>
         </div>
-        <div id="wpw-duty-strip" class="w-full h-3 rounded-md overflow-hidden bg-black/50 flex"></div>
       </div>
     </div>
   </section>
@@ -524,21 +479,25 @@
         document.getElementById('ws-press').textContent = pr === null ? '-- hPa' : `${pr.toFixed(0)} hPa`;
         document.getElementById('ws-press-bar').style.width = pr === null ? '0%' : `${Math.max(0, Math.min(100, ((pr - 950) / 110) * 100)).toFixed(1)}%`;
 
-        // Power
+        // Power & Live Pump Load Card
         const drawBadge = document.getElementById('wpw-draw-badge');
+        const pumpWrap = document.getElementById('wpw-pump-icon-wrap');
+        const sideVal = document.getElementById('wpw-side-val');
+        const pStr = p === null ? '-- W' : `${p.toFixed(1)} W`;
         if (drawBadge) {
-          const activeDraw = (p !== null && p > 0.5) || on;
-          drawBadge.textContent = activeDraw ? 'ACTIVE DRAW' : 'IDLE';
-          drawBadge.className = activeDraw
-            ? 'px-2.5 py-0.5 rounded-lg text-xs font-black uppercase bg-[#FFE600]/20 text-[#FFE600] border border-[#FFE600]/70 whitespace-nowrap'
-            : 'px-2.5 py-0.5 rounded-lg text-xs font-black uppercase bg-white/10 text-white/70 border border-white/15 whitespace-nowrap';
+          drawBadge.textContent = on ? 'RUNNING' : 'STOPPED';
+          drawBadge.className = on
+            ? 'px-4 py-1.5 rounded-xl bg-[#FFE600] text-black text-sm font-black uppercase tracking-wider shadow-[0_0_16px_rgba(255,230,0,0.45)]'
+            : 'px-4 py-1.5 rounded-xl bg-[#FF6D00] text-white text-sm font-black uppercase tracking-wider';
+        }
+        if (pumpWrap) {
+          pumpWrap.style.boxShadow = on ? '0 0 20px rgba(255, 230, 0, 0.55)' : 'none';
+          pumpWrap.style.borderColor = on ? 'rgba(255, 230, 0, 0.95)' : 'rgba(255, 230, 0, 0.45)';
         }
         document.getElementById('wpw-v').textContent = v === null ? '-- V' : `${v.toFixed(2)} V`;
-        document.getElementById('wpw-v-bar').style.width = v === null ? '0%' : `${Math.min(100, (v / 15) * 100).toFixed(1)}%`;
         document.getElementById('wpw-c').textContent = c === null ? '-- A' : `${c.toFixed(2)} A`;
-        document.getElementById('wpw-c-bar').style.width = c === null ? '0%' : `${Math.min(100, (c / 10) * 100).toFixed(1)}%`;
-        document.getElementById('wpw-p').textContent = p === null ? '-- W' : `${p.toFixed(1)} W`;
-        document.getElementById('wpw-p-bar').style.width = p === null ? '0%' : `${Math.min(100, (p / 150) * 100).toFixed(1)}%`;
+        document.getElementById('wpw-p').textContent = pStr;
+        if (sideVal) sideVal.textContent = pStr;
 
         // All
         document.getElementById('wall-wind').textContent = w === null ? '-- m/s' : `${w.toFixed(2)} m/s`;
@@ -815,8 +774,8 @@
       document.querySelectorAll('.pscale-btn').forEach(b => {
         const active = b.getAttribute('data-pscale') === scale;
         b.className = active
-          ? 'pscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer'
-          : 'pscale-btn px-2 py-0.5 rounded text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
+          ? 'pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-[#FFE600] text-black cursor-pointer'
+          : 'pscale-btn py-1.5 px-2 rounded-xl text-sm font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
       });
       if (powerChartInst && powerChartInst.resetZoom) powerChartInst.resetZoom('none');
       pollPowerGraph();
@@ -827,8 +786,8 @@
       document.querySelectorAll('.pmode-btn').forEach(b => {
         const active = b.getAttribute('data-pmode') === mode;
         b.className = active
-          ? 'pmode-btn px-2.5 py-1 rounded-lg text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer'
-          : 'pmode-btn px-2.5 py-1 rounded-lg text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
+          ? 'pmode-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-[#FFE600] text-black cursor-pointer'
+          : 'pmode-btn px-3 py-1.5 rounded-xl text-xs font-black uppercase bg-white/10 text-white/80 hover:bg-white/20 cursor-pointer';
       });
       pollPowerGraph();
     }
