@@ -448,6 +448,7 @@ _last_hour_agg = int(time.time() / 3600)
 _last_day_agg = datetime.now().date()
 
 _prev_motor_state = None           # last pump state read from the PLC
+_motor_current_window = deque(maxlen=5)  # 5-sample smoothing while pump is running
 _wind_zero_since = None            # rule 1: time wind first read 0 with the pump running
 _wind_on_since = None              # rule 2: time wind first read >0 with the pump stopped
 _watch_resume_at = 0.0             # watchdog paused until this time (cooldown)
@@ -821,11 +822,17 @@ def read_plc_data():
     if current_raw > 32767:
         current_raw -= 65536
 
-    motor_voltage = round(voltage_raw, 3)
-    motor_current = current_raw * CURRENT_SCALE
-    motor_power = round(motor_voltage * motor_current, 2)
-
     motor_control = 1 if regs[11] else 0
+    motor_voltage = round(voltage_raw, 3)
+    raw_current = current_raw * CURRENT_SCALE
+    if motor_control == 1:
+        _motor_current_window.append(raw_current)
+        motor_current = round(sum(_motor_current_window) / len(_motor_current_window), 3)
+        motor_power = round(motor_voltage * motor_current, 2)
+    else:
+        _motor_current_window.clear()
+        motor_current = 0.0
+        motor_power = 0.0
 
     runtime = update_motor_runtime(motor_control)
 
