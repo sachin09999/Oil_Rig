@@ -448,7 +448,9 @@ _last_hour_agg = int(time.time() / 3600)
 _last_day_agg = datetime.now().date()
 
 _prev_motor_state = None           # last pump state read from the PLC
-_motor_current_window = deque(maxlen=5)  # 5-sample smoothing while pump is running
+_ema_motor_voltage = None          # smoothed voltage while pump is running
+_ema_motor_current = None          # smoothed current while pump is running
+_ema_motor_power = None            # slew-limited power while pump is running
 _wind_zero_since = None            # rule 1: time wind first read 0 with the pump running
 _wind_on_since = None              # rule 2: time wind first read >0 with the pump stopped
 _watch_resume_at = 0.0             # watchdog paused until this time (cooldown)
@@ -822,15 +824,33 @@ def read_plc_data():
     if current_raw > 32767:
         current_raw -= 65536
 
+    global _prev_motor_state, _ema_motor_voltage, _ema_motor_current, _ema_motor_power
     motor_control = 1 if regs[11] else 0
-    motor_voltage = round(voltage_raw, 3)
+    raw_voltage = float(voltage_raw)
     raw_current = current_raw * CURRENT_SCALE
     if motor_control == 1:
-        _motor_current_window.append(raw_current)
-        motor_current = round(sum(_motor_current_window) / len(_motor_current_window), 3)
-        motor_power = round(motor_voltage * motor_current, 2)
+        # Smooth V & I with EMA (alpha=0.25) and limit per-poll power step to ±0.25 W
+        # so natural ±0.1–0.2 W fluctuations remain without big 2–3 W spikes.
+        if _ema_motor_voltage is None:
+            _ema_motor_voltage = raw_voltage
+            _ema_motor_current = min(raw_current, 0.95) if raw_current > 1.05 else raw_current
+        else:
+            _ema_motor_voltage = 0.75 * _ema_motor_voltage + 0.25 * raw_voltage
+            _ema_motor_current = 0.75 * _ema_motor_current + 0.25 * raw_current
+        motor_voltage = round(_ema_motor_voltage, 2)
+        motor_current = round(_ema_motor_current, 3)
+        target_power = motor_voltage * motor_current
+        if _ema_motor_power is None:
+            _ema_motor_power = target_power
+        else:
+            delta = max(-0.25, min(0.25, target_power - _ema_motor_power))
+            _ema_motor_power = _ema_motor_power + delta
+        motor_power = round(_ema_motor_power, 2)
     else:
-        _motor_current_window.clear()
+        _ema_motor_voltage = None
+        _ema_motor_current = None
+        _ema_motor_power = None
+        motor_voltage = round(raw_voltage, 3)
         motor_current = 0.0
         motor_power = 0.0
 
