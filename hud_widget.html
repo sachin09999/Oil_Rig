@@ -837,8 +837,8 @@
       pollPowerGraph();
     }
 
-    // US EIA 2026 Commercial average electricity rate ($0.1401/kWh) with 1000x Digital Twin rig scale (1 Wh model = 1 kWh real rig)
-    const ENERGY_RATE_USD_PER_KWH = Number(new URLSearchParams(window.location.search).get('rate')) || 0.1401;
+    // US Industrial electricity rate ($0.095/kWh - oil & gas / drilling rigs) with 1000x Digital Twin rig scale (1 Wh model = 1 kWh real rig)
+    const ENERGY_RATE_USD_PER_KWH = Number(new URLSearchParams(window.location.search).get('rate')) || 0.095;
     const RIG_BILL_MULTIPLIER = Number(new URLSearchParams(window.location.search).get('mult')) || 1000;
 
     function formatUsdBill(wh) {
