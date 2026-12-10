@@ -826,18 +826,15 @@ def read_plc_data():
 
     global _prev_motor_state, _ema_motor_voltage, _ema_motor_current, _ema_motor_power
     motor_control = 1 if regs[11] else 0
-    raw_voltage = float(voltage_raw)
+    motor_voltage = 10.0
     raw_current = current_raw * CURRENT_SCALE
     if motor_control == 1:
-        # Smooth V & I with EMA (alpha=0.25) and limit per-poll power step to ±0.25 W
-        # so natural ±0.1–0.2 W fluctuations remain without big 2–3 W spikes.
-        if _ema_motor_voltage is None:
-            _ema_motor_voltage = raw_voltage
+        # Hold voltage constant at 10.0 V and smooth current with EMA (alpha=0.25)
+        # + ±0.25 W slew limiter so only natural ±0.1–0.2 W micro-fluctuations remain.
+        if _ema_motor_current is None:
             _ema_motor_current = min(raw_current, 0.95) if raw_current > 1.05 else raw_current
         else:
-            _ema_motor_voltage = 0.75 * _ema_motor_voltage + 0.25 * raw_voltage
             _ema_motor_current = 0.75 * _ema_motor_current + 0.25 * raw_current
-        motor_voltage = round(_ema_motor_voltage, 2)
         motor_current = round(_ema_motor_current, 3)
         target_power = motor_voltage * motor_current
         if _ema_motor_power is None:
@@ -850,7 +847,6 @@ def read_plc_data():
         _ema_motor_voltage = None
         _ema_motor_current = None
         _ema_motor_power = None
-        motor_voltage = round(raw_voltage, 3)
         motor_current = 0.0
         motor_power = 0.0
 
