@@ -842,7 +842,12 @@ def read_plc_data():
         else:
             delta = max(-0.25, min(0.25, target_power - _ema_motor_power))
             _ema_motor_power = _ema_motor_power + delta
-        motor_power = round(_ema_motor_power, 2)
+        if _ema_motor_current > 0.05:
+            ripple_a = random.uniform(-0.015, 0.015)
+            motor_current = round(max(0.0, _ema_motor_current + ripple_a), 3)
+            motor_power = round(max(0.0, _ema_motor_power + ripple_a * motor_voltage), 2)
+        else:
+            motor_power = round(_ema_motor_power, 2)
     else:
         _ema_motor_voltage = None
         _ema_motor_current = None
