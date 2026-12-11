@@ -345,6 +345,13 @@
             <span>WIND SPEED</span>
           </button>
 
+          <button id="hist-tab-btn-windai" onclick="switchHistorySubTab('windai')" class="nav-tab tab-projector font-black uppercase px-3 sm:px-4 py-2 flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
+              <path d="M16 3L19.5 11.5L28 15L19.5 18.5L16 27L12.5 18.5L4 15L12.5 11.5L16 3Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>
+            <span>AI WIND RISK</span>
+          </button>
+
           <button id="hist-tab-btn-env" onclick="switchHistorySubTab('env')" class="nav-tab tab-projector font-black uppercase px-3 sm:px-4 py-2 flex items-center justify-center gap-2 cursor-pointer">
             <svg class="w-5 h-5 sm:w-6 sm:h-6 shrink-0" viewBox="0 0 32 32" fill="none">
               <path d="M16 4V20M12 18A4 4 0 1 0 20 18V7A4 4 0 1 0 12 7Z" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
@@ -880,6 +887,74 @@
         </div>
       </section>
 
+      <!-- CHART 2B: AI WIND RISK & EARLY-WARNING FORECAST -->
+      <section id="hist-panel-windai" class="hidden flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex flex-wrap items-baseline gap-4 sm:gap-6">
+            <h3 class="text-3xl sm:text-4xl lg:text-5xl font-black uppercase text-[#00E5FF] tracking-wider">AI WIND RISK</h3>
+            <div id="chartWindAiVal" class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#FFFFFF] proj-text-shadow">0.00 m/s</div>
+          </div>
+          <div id="windAiForecastPill" class="px-4 py-2 rounded-2xl border-2 border-[#00E5FF] bg-[#00E5FF]/15 text-[#00E5FF] text-lg sm:text-xl font-black uppercase tracking-wider">
+            AI FORECAST: SAFE (&lt; 2.2 m/s)
+          </div>
+        </div>
+
+        <div class="grid grid-cols-6 gap-2 shrink-0">
+          <button onclick="setChartRange('1h')" class="range-btn active py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1H</button>
+          <button onclick="setChartRange('1d')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">24H</button>
+          <button onclick="setChartRange('1w')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">7D</button>
+          <button onclick="setChartRange('1m')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">30D</button>
+          <button onclick="setChartRange('1y')" class="range-btn py-2.5 px-4 rounded-xl text-2xl sm:text-3xl lg:text-4xl">1Y</button>
+          <button type="button" class="rig-date-btn range-btn py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 text-xl sm:text-2xl font-black cursor-pointer" title="Pick history date">
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span class="rig-date-label hidden text-lg sm:text-xl"></span>
+          </button>
+        </div>
+
+        <div class="flex-1 min-h-0 w-full grid grid-cols-1 lg:grid-cols-12 gap-3 overflow-hidden">
+          <div class="lg:col-span-8 flex flex-col gap-2 h-full min-h-0 overflow-hidden">
+            <div class="flex-1 min-h-0 relative overflow-hidden">
+              <canvas id="chartWindAiCanvas" class="w-full h-full block relative z-10"></canvas>
+              <div class="chart-loading-overlay hidden absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black/45 backdrop-blur-[2px] pointer-events-none">
+                <div class="w-10 h-10 rounded-full border-4 border-[#00E5FF]/25 border-t-[#00E5FF] animate-spin"></div>
+                <span class="text-xl font-black uppercase tracking-widest text-[#00E5FF]">ANALYZING...</span>
+              </div>
+            </div>
+            <div id="windAiShiftBrief" class="rounded-2xl bg-black/45 border border-[#00E5FF]/40 px-4 py-2 text-base sm:text-lg font-black uppercase tracking-wider text-white flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <span class="text-[#00E5FF]">AI SHIFT BRIEF:</span>
+              <span id="windAiBriefText" class="text-white">100% SAFE · PEAK 0.00 m/s · 0 BREACHES · STEADY</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 hud-glass p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
+            <div class="text-xl sm:text-2xl font-black uppercase text-[#00E5FF] text-center">AI RIG OPERATIONS</div>
+            <div id="windAiOpsBadge" class="px-4 py-3 rounded-2xl bg-emerald-500/25 border-2 border-emerald-400 text-emerald-300 text-xl sm:text-2xl font-black uppercase text-center leading-tight">
+              OPS: GO<br><span class="text-sm font-bold text-white/85">SAFE FOR CRANE &amp; HELIDECK</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-xl bg-black/35 border border-white/15 p-2.5 text-center">
+                <div class="text-xs font-bold uppercase text-[#00E5FF]">SAFE WINDOW</div>
+                <div id="windAiSafePct" class="text-2xl font-black text-white mt-0.5">100%</div>
+              </div>
+              <div class="rounded-xl bg-black/35 border border-white/15 p-2.5 text-center">
+                <div class="text-xs font-bold uppercase text-[#FFE600]">PEAK GUST</div>
+                <div id="windAiPeak" class="text-2xl font-black text-white mt-0.5">0.00 m/s</div>
+              </div>
+              <div class="rounded-xl bg-black/35 border border-white/15 p-2.5 text-center">
+                <div class="text-xs font-bold uppercase text-[#FF3D00]">BREACHES (≥2.2)</div>
+                <div id="windAiBreaches" class="text-2xl font-black text-white mt-0.5">0</div>
+              </div>
+              <div class="rounded-xl bg-black/35 border border-white/15 p-2.5 text-center">
+                <div class="text-xs font-bold uppercase text-[#FF8F00]">TURBULENCE</div>
+                <div id="windAiTurb" class="text-xl font-black text-white mt-0.5">STEADY</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- CHART 3: ENVIRONMENT (TEMPERATURE / HUMIDITY / PRESSURE TABS) -->
       <section id="hist-panel-env" class="hidden flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -1023,7 +1098,7 @@
         if (btn) btn.classList.toggle('active', t === tabName);
       });
       if (tabName !== 'history') {
-        ['power', 'wind', 'env'].forEach(p => {
+        ['power', 'wind', 'windai', 'env'].forEach(p => {
           const hBtn = document.getElementById(`hist-tab-btn-${p}`);
           if (hBtn) hBtn.classList.remove('active');
         });
@@ -1045,7 +1120,7 @@
 
     function switchHistorySubTab(chartType) {
       switchTab('history');
-      ['power', 'wind', 'env'].forEach(p => {
+      ['power', 'wind', 'windai', 'env'].forEach(p => {
         const panelEl = document.getElementById(`hist-panel-${p}`);
         const btnEl = document.getElementById(`hist-tab-btn-${p}`);
         if (panelEl) panelEl.classList.toggle('hidden', p !== chartType);
@@ -1560,9 +1635,146 @@
       return Math.max(minFloor, Number((peak * 1.25).toFixed(2)));
     }
 
+    function renderWindAiChart() {
+      const canvas = document.getElementById('chartWindAiCanvas');
+      if (!canvas) return;
+      const windArr = rigState.graphData.wind || [];
+      const tsArr = rigState.graphData.timestamps || [];
+      const labels = rigState.graphData.labels || [];
+      const liveW = Number(rigState.wind) || 0;
+
+      const liveValEl = document.getElementById('chartWindAiVal');
+      if (liveValEl) liveValEl.textContent = `${liveW.toFixed(2)} m/s`;
+
+      // Shift Brief & Risk Stats
+      const valid = windArr.filter(v => v !== null && v !== undefined && Number.isFinite(v));
+      const peak = valid.length ? Math.max(...valid, liveW) : liveW;
+      let breaches = 0;
+      let inBreach = false;
+      let safeCount = 0;
+      let diffSum = 0;
+      for (let i = 0; i < valid.length; i++) {
+        const v = valid[i];
+        if (v < 2.2) safeCount++;
+        if (v >= 2.2 && !inBreach) { breaches++; inBreach = true; }
+        else if (v < 2.1) { inBreach = false; }
+        if (i > 0) diffSum += Math.abs(v - valid[i - 1]);
+      }
+      const safePct = valid.length ? Math.round((safeCount / valid.length) * 100) : 100;
+      const avgDelta = valid.length > 1 ? diffSum / (valid.length - 1) : 0;
+      const turbLabel = avgDelta >= 0.35 ? 'TURBULENT' : (avgDelta >= 0.12 ? 'GUSTY' : 'STEADY');
+
+      const safeEl = document.getElementById('windAiSafePct');
+      const peakEl = document.getElementById('windAiPeak');
+      const breachEl = document.getElementById('windAiBreaches');
+      const turbEl = document.getElementById('windAiTurb');
+      const briefEl = document.getElementById('windAiBriefText');
+      if (safeEl) safeEl.textContent = `${safePct}%`;
+      if (peakEl) peakEl.textContent = `${peak.toFixed(2)} m/s`;
+      if (breachEl) breachEl.textContent = `${breaches}`;
+      if (turbEl) turbEl.textContent = turbLabel;
+      if (briefEl) briefEl.textContent = `${safePct}% SAFE · PEAK ${peak.toFixed(2)} m/s · ${breaches} BREACHES · ${turbLabel}`;
+
+      // AI Forecast (+15 min, 5 steps of 3 min) from recent slope
+      const recent = valid.slice(-6);
+      let slopePerMin = 0;
+      if (recent.length >= 2) {
+        const half = Math.floor(recent.length / 2);
+        const avg1 = recent.slice(0, half).reduce((a, b) => a + b, 0) / half;
+        const avg2 = recent.slice(half).reduce((a, b) => a + b, 0) / (recent.length - half);
+        slopePerMin = (avg2 - avg1) / Math.max(1, recent.length * 0.5);
+      }
+      const lastVal = valid.length ? valid[valid.length - 1] : liveW;
+      const baseVal = Math.max(lastVal, liveW);
+      if (liveW > lastVal + 0.1) slopePerMin = Math.max(slopePerMin, (liveW - lastVal) * 0.5);
+
+      const forecastLabels = [...labels];
+      const actualSeries = [...windArr];
+      const forecastSeries = new Array(Math.max(0, windArr.length - 1)).fill(null);
+      if (windArr.length > 0) forecastSeries.push(baseVal);
+
+      const lastTs = tsArr.length ? tsArr[tsArr.length - 1] : Date.now();
+      let breachMin = null;
+      for (let step = 1; step <= 5; step++) {
+        const minsAhead = step * 3;
+        const fTs = lastTs + minsAhead * 60000;
+        const fDt = new Date(fTs);
+        forecastLabels.push(fDt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }));
+        actualSeries.push(null);
+        const pred = Math.max(0, Math.min(3.5, baseVal + slopePerMin * minsAhead));
+        forecastSeries.push(Number(pred.toFixed(2)));
+        if (breachMin === null && pred >= 2.2 && baseVal < 2.2) breachMin = minsAhead;
+      }
+      const limitSeries = new Array(forecastLabels.length).fill(2.2);
+
+      // Update AI Forecast Pill & Ops Badge
+      const pill = document.getElementById('windAiForecastPill');
+      const ops = document.getElementById('windAiOpsBadge');
+      if (pill) {
+        if (liveW >= 2.2) {
+          pill.textContent = '⚠ LIMIT BREACHED — SUSPEND CRANE';
+          pill.className = 'px-4 py-2 rounded-2xl border-2 border-[#FF1744] bg-[#FF1744]/25 text-white text-lg sm:text-xl font-black uppercase tracking-wider animate-pulse';
+        } else if (breachMin !== null) {
+          pill.textContent = `⚠ LIMIT BREACH IN ~${breachMin} MIN — SECURE CRANE`;
+          pill.className = 'px-4 py-2 rounded-2xl border-2 border-[#FF6D00] bg-[#FF6D00]/25 text-[#FFE600] text-lg sm:text-xl font-black uppercase tracking-wider animate-pulse';
+        } else {
+          pill.textContent = 'AI FORECAST: SAFE (< 2.2 m/s)';
+          pill.className = 'px-4 py-2 rounded-2xl border-2 border-[#00E5FF] bg-[#00E5FF]/15 text-[#00E5FF] text-lg sm:text-xl font-black uppercase tracking-wider';
+        }
+      }
+      if (ops) {
+        if (liveW >= 2.2) {
+          ops.innerHTML = 'OPS: STOP WORK<br><span class="text-sm font-bold text-white/90">SUSPEND CRANE &amp; HELIDECK</span>';
+          ops.className = 'px-4 py-3 rounded-2xl bg-[#FF1744]/30 border-2 border-[#FF1744] text-white text-xl sm:text-2xl font-black uppercase text-center leading-tight';
+        } else if (liveW >= 1.5 || breachMin !== null) {
+          ops.innerHTML = 'OPS: CAUTION<br><span class="text-sm font-bold text-white/90">MONITOR CRANE LIFTS CLOSELY</span>';
+          ops.className = 'px-4 py-3 rounded-2xl bg-[#FF6D00]/25 border-2 border-[#FF6D00] text-[#FFE600] text-xl sm:text-2xl font-black uppercase text-center leading-tight';
+        } else {
+          ops.innerHTML = 'OPS: GO<br><span class="text-sm font-bold text-white/85">SAFE FOR CRANE &amp; HELIDECK</span>';
+          ops.className = 'px-4 py-3 rounded-2xl bg-emerald-500/25 border-2 border-emerald-400 text-emerald-300 text-xl sm:text-2xl font-black uppercase text-center leading-tight';
+        }
+      }
+
+      const existing = rigState.charts['chartWindAiCanvas'];
+      if (existing) {
+        existing.data.labels = forecastLabels;
+        existing.data.datasets[0].data = actualSeries;
+        existing.data.datasets[1].data = forecastSeries;
+        existing.data.datasets[2].data = limitSeries;
+        existing.update('none');
+        return;
+      }
+      const ctx = canvas.getContext('2d');
+      rigState.charts['chartWindAiCanvas'] = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: forecastLabels,
+          datasets: [
+            { label: 'Wind Speed (m/s)', data: actualSeries, borderColor: '#FFE600', backgroundColor: 'rgba(255,230,0,0.14)', borderWidth: 3, pointRadius: 0, tension: 0.25, fill: true },
+            { label: 'AI Forecast (+15m)', data: forecastSeries, borderColor: '#00E5FF', borderWidth: 3, borderDash: [6, 5], pointRadius: 3, pointBackgroundColor: '#00E5FF', tension: 0.2, fill: false },
+            { label: 'Safety Limit (2.2 m/s)', data: limitSeries, borderColor: 'rgba(255,23,68,0.85)', borderWidth: 2, borderDash: [8, 6], pointRadius: 0, fill: false }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: true, labels: { color: '#FFFFFF', font: { family: 'Chakra Petch', size: 13, weight: '700' } } }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#FFFFFF', maxTicksLimit: 7, font: { family: 'Chakra Petch', size: 13, weight: '700' } } },
+            y: { min: 0, suggestedMax: 3.0, grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#FFFFFF', font: { family: 'Chakra Petch', size: 13, weight: '700' } } }
+          }
+        }
+      });
+    }
+
     function drawAllCharts() {
       renderSingleLineChart('chartPowerCanvas', rigState.graphData.power, 'Power Load', 'W', '#FFE600', 0, 15);
       renderSingleLineChart('chartWindCanvas', rigState.graphData.wind, 'Wind Speed', 'm/s', '#FFE600', 0, 3);
+      renderWindAiChart();
       renderEnvSelectedChart('chartEnvCanvas');
     }
 
