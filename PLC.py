@@ -824,10 +824,10 @@ def read_plc_data():
     elif _ema_wind_speed is None:
         _ema_wind_speed = raw_wind
     else:
-        alpha = 0.4 if raw_wind < _ema_wind_speed else 0.3
+        alpha = 0.55
         ema_target = (1.0 - alpha) * _ema_wind_speed + alpha * raw_wind
-        max_down = -0.35
-        max_up = 0.15
+        max_down = -0.50
+        max_up = 0.45
         step = max(max_down, min(max_up, ema_target - _ema_wind_speed))
         _ema_wind_speed = _ema_wind_speed + step
     wind_speed = round(max(0.0, _ema_wind_speed), 2)
