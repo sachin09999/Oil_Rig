@@ -455,6 +455,7 @@
         const p = numOrNull(d.motor_power);
         const on = Number(d.motor_control) === 1;
         currentWind = w ?? 0;
+        hasWindValue = (w !== null);
 
         // Pump
         document.getElementById('wp-state').textContent = on ? 'RUNNING' : 'STOPPED';
@@ -1187,9 +1188,20 @@
       } catch (_) {}
     }
 
+    let displayWind = 0;
+    let hasWindValue = false;
+
     function spinAnemometer() {
       if (WIDGET_MODE === 'anemometer') {
-        rotorDeg = (rotorDeg + Math.max(0.8, currentWind * 4.5)) % 360;
+        if (hasWindValue) {
+          const diff = currentWind - displayWind;
+          displayWind = Math.abs(diff) < 0.008 ? currentWind : displayWind + diff * 0.12;
+          const waVal = document.getElementById('wa-val');
+          const waBar = document.getElementById('wa-bar');
+          if (waVal) waVal.innerHTML = `${displayWind.toFixed(2)} <span class="text-lg font-bold text-[#FFE600]">m/s</span>`;
+          if (waBar) waBar.style.width = `${Math.min(100, (displayWind / 3) * 100).toFixed(1)}%`;
+        }
+        rotorDeg = (rotorDeg + Math.max(0.8, displayWind * 4.5)) % 360;
         const r = document.getElementById('wa-rotor');
         if (r) r.setAttribute('transform', `rotate(${rotorDeg.toFixed(1)} 32 28)`);
       }
