@@ -451,6 +451,7 @@ _prev_motor_state = None           # last pump state read from the PLC
 _ema_motor_voltage = None          # smoothed voltage while pump is running
 _ema_motor_current = None          # smoothed current while pump is running
 _ema_motor_power = None            # slew-limited power while pump is running
+_ema_wind_speed = None             # smoothed wind speed (m/s)
 _wind_zero_since = None            # rule 1: time wind first read 0 with the pump running
 _wind_on_since = None              # rule 2: time wind first read >0 with the pump stopped
 _watch_resume_at = 0.0             # watchdog paused until this time (cooldown)
@@ -810,10 +811,20 @@ def read_plc_data():
     pressure = round(pressure_combined * 0.01, 2)
 
     # Wind speed only. Wind direction intentionally excluded.
+    global _ema_wind_speed
     wind_raw = regs[6]
     if wind_raw > 32767:
         wind_raw -= 65536
-    wind_speed = round(wind_raw * 0.1, 2)
+    raw_wind = float(wind_raw * 0.1)
+    if _ema_wind_speed is None:
+        _ema_wind_speed = raw_wind
+    else:
+        ema_target = 0.75 * _ema_wind_speed + 0.25 * raw_wind
+        step = max(-0.12, min(0.12, ema_target - _ema_wind_speed))
+        _ema_wind_speed = _ema_wind_speed + step
+    if raw_wind == 0.0 and _ema_wind_speed < 0.05:
+        _ema_wind_speed = 0.0
+    wind_speed = round(max(0.0, _ema_wind_speed), 2)
 
     # Existing motor electrical scaling.
     voltage_raw = regs[8]
