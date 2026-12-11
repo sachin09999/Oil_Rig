@@ -816,14 +816,20 @@ def read_plc_data():
     if wind_raw > 32767:
         wind_raw -= 65536
     raw_wind = float(wind_raw * 0.1)
-    if _ema_wind_speed is None:
+    if raw_wind == 0.0:
+        if _ema_wind_speed is None or _ema_wind_speed < 0.15:
+            _ema_wind_speed = 0.0
+        else:
+            _ema_wind_speed = _ema_wind_speed * 0.35
+    elif _ema_wind_speed is None:
         _ema_wind_speed = raw_wind
     else:
-        ema_target = 0.75 * _ema_wind_speed + 0.25 * raw_wind
-        step = max(-0.12, min(0.12, ema_target - _ema_wind_speed))
+        alpha = 0.4 if raw_wind < _ema_wind_speed else 0.3
+        ema_target = (1.0 - alpha) * _ema_wind_speed + alpha * raw_wind
+        max_down = -0.35
+        max_up = 0.15
+        step = max(max_down, min(max_up, ema_target - _ema_wind_speed))
         _ema_wind_speed = _ema_wind_speed + step
-    if raw_wind == 0.0 and _ema_wind_speed < 0.05:
-        _ema_wind_speed = 0.0
     wind_speed = round(max(0.0, _ema_wind_speed), 2)
 
     # Existing motor electrical scaling.
