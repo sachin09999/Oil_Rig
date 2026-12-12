@@ -929,22 +929,22 @@
           </div>
           <div id="windAiAnalyticsBody" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#00FF66] px-4 py-2.5 flex items-center justify-between gap-2">
-              <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">OPS</div>
-              <div id="windAiOpsText" class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#00FF66] leading-none whitespace-nowrap">GO (SAFE)</div>
+              <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">STATUS</div>
+              <div id="windAiOpsText" class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#00FF66] leading-none whitespace-nowrap">SAFE</div>
             </div>
             <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#FFFFFF] px-4 py-2.5 flex items-center justify-between gap-2">
-              <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">SAFE</div>
+              <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">SAFE TIME</div>
               <div id="windAiSafePct" class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-none whitespace-nowrap">100%</div>
             </div>
             <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#FFE600] px-4 py-2.5 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">PEAK</div>
+                <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">MAX WIND</div>
                 <div id="windAiPeakTime" class="text-xs sm:text-sm font-bold text-slate-400 truncate">Now</div>
               </div>
               <div id="windAiPeak" class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#FFE600] leading-none whitespace-nowrap">0.00 m/s</div>
             </div>
             <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#FF1744] px-4 py-2.5 flex items-center justify-between gap-2">
-              <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">BREACHES</div>
+              <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">LIMIT ALERTS</div>
               <div id="windAiBreaches" class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-none whitespace-nowrap">0</div>
             </div>
           </div>
@@ -1661,15 +1661,15 @@
       };
       const rangeText = s.range === '1h' ? 'last 1 hour' : (s.range === '1d' ? 'last 24 hours' : (s.range === '1w' ? 'last 7 days' : (s.range === '1m' ? 'last 30 days' : (s.range === '1y' ? 'last 1 year' : s.range))));
 
-      const status = s.liveW >= 2.2 ? 'STOP WORK' : (s.breachMin !== null || s.liveW >= 1.5 ? 'CAUTION' : 'GO (SAFE)');
+      const status = s.liveW >= 2.2 ? 'STOP' : (s.breachMin !== null || s.liveW >= 1.5 ? 'CAUTION' : 'SAFE');
       const opsEl = document.getElementById('windAiOpsText');
       if (opsEl) {
         opsEl.textContent = status;
         opsEl.className = s.liveW >= 2.2
-          ? 'text-2xl sm:text-3xl lg:text-4xl font-black text-[#FF1744] leading-none whitespace-nowrap'
+          ? 'text-3xl sm:text-4xl lg:text-5xl font-black text-[#FF1744] leading-none whitespace-nowrap'
           : (status === 'CAUTION'
-            ? 'text-2xl sm:text-3xl lg:text-4xl font-black text-[#FFE600] leading-none whitespace-nowrap'
-            : 'text-2xl sm:text-3xl lg:text-4xl font-black text-[#00FF66] leading-none whitespace-nowrap');
+            ? 'text-3xl sm:text-4xl lg:text-5xl font-black text-[#FFE600] leading-none whitespace-nowrap'
+            : 'text-3xl sm:text-4xl lg:text-5xl font-black text-[#00FF66] leading-none whitespace-nowrap');
       }
       const safeEl = document.getElementById('windAiSafePct');
       if (safeEl) safeEl.textContent = `${s.safePct}%`;
