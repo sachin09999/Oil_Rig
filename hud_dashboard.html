@@ -927,25 +927,25 @@
             <div class="w-7 h-7 rounded-full border-4 border-[#FFE600]/30 border-t-[#FFE600] animate-spin"></div>
             <span class="text-xl sm:text-2xl font-black uppercase tracking-widest text-[#FFE600] animate-pulse">AI ANALYZING RIG WIND TELEMETRY...</span>
           </div>
-          <div id="windAiAnalyticsBody" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#00FF66] px-4 py-2">
-              <div class="text-sm sm:text-base font-black uppercase tracking-wider text-slate-300">RIG OPS STATUS</div>
-              <div id="windAiOpsText" class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#00FF66] leading-tight mt-0.5">GO (SAFE)</div>
+          <div id="windAiAnalyticsBody" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#00FF66] px-4 py-2.5 flex items-center justify-between gap-2">
+              <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">OPS</div>
+              <div id="windAiOpsText" class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#00FF66] leading-none whitespace-nowrap">GO (SAFE)</div>
             </div>
-            <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#FFFFFF] px-4 py-2">
-              <div class="text-sm sm:text-base font-black uppercase tracking-wider text-slate-300">SAFE WINDOW</div>
-              <div id="windAiSafePct" class="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-tight mt-0.5">100%</div>
+            <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#FFFFFF] px-4 py-2.5 flex items-center justify-between gap-2">
+              <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">SAFE</div>
+              <div id="windAiSafePct" class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-none whitespace-nowrap">100%</div>
             </div>
-            <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#FFE600] px-4 py-2">
-              <div class="text-sm sm:text-base font-black uppercase tracking-wider text-slate-300">PEAK GUST</div>
-              <div class="flex items-baseline gap-2.5 mt-0.5">
-                <div id="windAiPeak" class="text-2xl sm:text-3xl lg:text-4xl font-black text-[#FFE600] leading-tight">0.00 m/s</div>
-                <div id="windAiPeakTime" class="text-sm sm:text-base font-bold text-slate-300 truncate">Now</div>
+            <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#FFE600] px-4 py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">PEAK</div>
+                <div id="windAiPeakTime" class="text-xs sm:text-sm font-bold text-slate-400 truncate">Now</div>
               </div>
+              <div id="windAiPeak" class="text-3xl sm:text-4xl lg:text-5xl font-black text-[#FFE600] leading-none whitespace-nowrap">0.00 m/s</div>
             </div>
-            <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#FF1744] px-4 py-2">
-              <div class="text-sm sm:text-base font-black uppercase tracking-wider text-slate-300">BREACHES (&ge;2.2)</div>
-              <div id="windAiBreaches" class="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-tight mt-0.5">0</div>
+            <div class="rounded-lg bg-[#111c2e] border border-white/15 border-t-4 border-t-[#FF1744] px-4 py-2.5 flex items-center justify-between gap-2">
+              <div class="text-lg sm:text-xl lg:text-2xl font-black uppercase tracking-wider text-slate-200 leading-tight">BREACHES</div>
+              <div id="windAiBreaches" class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-none whitespace-nowrap">0</div>
             </div>
           </div>
         </div>
@@ -1666,10 +1666,10 @@
       if (opsEl) {
         opsEl.textContent = status;
         opsEl.className = s.liveW >= 2.2
-          ? 'text-2xl sm:text-3xl lg:text-4xl font-black text-[#FF1744] leading-tight mt-0.5'
+          ? 'text-2xl sm:text-3xl lg:text-4xl font-black text-[#FF1744] leading-none whitespace-nowrap'
           : (status === 'CAUTION'
-            ? 'text-2xl sm:text-3xl lg:text-4xl font-black text-[#FFE600] leading-tight mt-0.5'
-            : 'text-2xl sm:text-3xl lg:text-4xl font-black text-[#00FF66] leading-tight mt-0.5');
+            ? 'text-2xl sm:text-3xl lg:text-4xl font-black text-[#FFE600] leading-none whitespace-nowrap'
+            : 'text-2xl sm:text-3xl lg:text-4xl font-black text-[#00FF66] leading-none whitespace-nowrap');
       }
       const safeEl = document.getElementById('windAiSafePct');
       if (safeEl) safeEl.textContent = `${s.safePct}%`;
