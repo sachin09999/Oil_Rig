@@ -1973,7 +1973,27 @@
               animation: false,
               cutout: '60%',
               plugins: {
-                legend: { position: 'bottom', labels: { color: '#FFFFFF', boxWidth: 16, padding: 14, font: { family: 'Chakra Petch', size: 18, weight: '700' } } }
+                legend: { position: 'bottom', labels: { color: '#FFFFFF', boxWidth: 16, padding: 14, font: { family: 'Chakra Petch', size: 18, weight: '700' } } },
+                tooltip: {
+                  enabled: true,
+                  backgroundColor: 'rgba(10, 14, 22, 0.94)',
+                  titleColor: '#FFE600',
+                  bodyColor: '#FFFFFF',
+                  borderColor: 'rgba(255, 230, 0, 0.85)',
+                  borderWidth: 2,
+                  padding: 16,
+                  cornerRadius: 12,
+                  boxPadding: 8,
+                  titleFont: { family: 'Chakra Petch', weight: '700', size: 24 },
+                  bodyFont: { family: 'Chakra Petch', weight: '700', size: 24 },
+                  callbacks: {
+                    label: (ctx) => {
+                      const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
+                      const pct = Math.round((ctx.parsed / total) * 100);
+                      return ` ${ctx.label}: ${pct}% (${ctx.parsed})`;
+                    }
+                  }
+                }
               }
             }
           });
