@@ -1815,10 +1815,10 @@
       const turbLabel = avgDelta >= 0.35 ? 'TURBULENT' : (avgDelta >= 0.12 ? 'GUSTY' : 'STEADY');
       const peakTime = (peakIdx >= 0 && tsArr[peakIdx]) ? new Date(tsArr[peakIdx]).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : 'Now';
 
-      // High-Precision AI Forecast (+15 min at 1-min resolution using timestamped weighted linear regression + damping)
+      // High-Precision Jitter-Resistant AI Forecast (+15 min at 1-min resolution)
       const lastTs = tsArr.length ? tsArr[tsArr.length - 1] : Date.now();
       const timedSamples = [];
-      for (let i = Math.max(0, windArr.length - 20); i < windArr.length; i++) {
+      for (let i = Math.max(0, windArr.length - 30); i < windArr.length; i++) {
         const v = windArr[i];
         const t = tsArr[i];
         if (v !== null && v !== undefined && Number.isFinite(v) && t && (lastTs - t) <= 10 * 60000) {
@@ -1829,31 +1829,27 @@
         timedSamples.push({ xMin: 0, y: liveW });
       }
 
+      // Compute smoothed recent level (last ~15s) vs prior baseline (~15s-90s ago) to ignore 1-sec sensor jitter
+      const nowSamples = timedSamples.filter(s => s.xMin >= -0.25);
+      const prevSamples = timedSamples.filter(s => s.xMin < -0.25 && s.xMin >= -1.5);
+      const avgNow = nowSamples.length ? (nowSamples.reduce((a, b) => a + b.y, 0) / nowSamples.length) : liveW;
+      const avgPrev = prevSamples.length ? (prevSamples.reduce((a, b) => a + b.y, 0) / prevSamples.length) : avgNow;
+
       let slopePerMin = 0;
-      if (timedSamples.length >= 3) {
-        let sumW = 0, sumWX = 0, sumWY = 0, sumWXX = 0, sumWXY = 0;
-        for (let i = 0; i < timedSamples.length; i++) {
-          const w = Math.exp(timedSamples[i].xMin * 0.45); // higher weight for recent samples
-          const x = timedSamples[i].xMin;
-          const y = timedSamples[i].y;
-          sumW += w;
-          sumWX += w * x;
-          sumWY += w * y;
-          sumWXX += w * x * x;
-          sumWXY += w * x * y;
-        }
-        const denom = sumW * sumWXX - sumWX * sumWX;
-        if (Math.abs(denom) > 1e-6) {
-          slopePerMin = (sumW * sumWXY - sumWX * sumWY) / denom;
-        }
-      } else if (timedSamples.length === 2) {
-        const dtMin = Math.max(0.1, timedSamples[1].xMin - timedSamples[0].xMin);
-        slopePerMin = (timedSamples[1].y - timedSamples[0].y) / dtMin;
+      if (prevSamples.length >= 2 && nowSamples.length >= 1) {
+        const meanTNow = nowSamples.reduce((a, b) => a + b.xMin, 0) / nowSamples.length;
+        const meanTPrev = prevSamples.reduce((a, b) => a + b.xMin, 0) / prevSamples.length;
+        const dtMin = Math.max(0.25, meanTNow - meanTPrev);
+        slopePerMin = (avgNow - avgPrev) / dtMin;
       }
-      slopePerMin = Math.max(-0.8, Math.min(0.8, slopePerMin));
+      // Deadband small fluctuations so steady wind stays steady instead of drifting wildly
+      if (Math.abs(slopePerMin) < 0.08) slopePerMin = 0;
+      slopePerMin = Math.max(-0.5, Math.min(0.6, slopePerMin));
 
       const lastVal = valid.length ? valid[valid.length - 1] : liveW;
       const baseVal = Number.isFinite(liveW) ? liveW : lastVal;
+      // Target equilibrium: if falling, decay toward 0/ambient; if rising, project damped momentum
+      const ambientBase = valid.length ? Math.min(...valid.slice(-30)) : 0;
 
       const actualPoints = windArr.length > 0
         ? windArr.map((v, i) => ({ x: tsArr[i] || Date.now(), y: v }))
@@ -1863,9 +1859,20 @@
       let breachMin = null;
       for (let minsAhead = 1; minsAhead <= 15; minsAhead++) {
         const fTs = lastTs + minsAhead * 60000;
-        // Exponentially damped projection so short gusts stabilize realistically
-        const effectiveHorizon = (1 - Math.exp(-0.11 * minsAhead)) / 0.11;
-        const pred = Math.max(0, Math.min(3.5, baseVal + slopePerMin * effectiveHorizon));
+        let pred = baseVal;
+        if (slopePerMin > 0) {
+          // Rising wind: damped momentum curve
+          const effectiveHorizon = (1 - Math.exp(-0.18 * minsAhead)) / 0.18;
+          pred = baseVal + slopePerMin * effectiveHorizon;
+        } else if (slopePerMin < 0) {
+          // Falling wind: smooth exponential decay toward ambient baseline
+          const decayRate = Math.min(0.45, Math.abs(slopePerMin) * 0.6);
+          pred = ambientBase + (baseVal - ambientBase) * Math.exp(-decayRate * minsAhead);
+        } else {
+          // Steady wind: gently converge to smoothed recent level
+          pred = avgNow + (baseVal - avgNow) * Math.exp(-0.35 * minsAhead);
+        }
+        pred = Math.max(0, Math.min(3.0, pred));
         forecastPoints.push({ x: fTs, y: Number(pred.toFixed(2)) });
         if (breachMin === null && pred >= 2.2 && baseVal < 2.2) breachMin = minsAhead;
       }
