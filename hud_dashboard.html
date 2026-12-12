@@ -1883,7 +1883,7 @@
       // Skip Chart.js init while tab is hidden (prevents 0x0 stuck canvas)
       if (canvas.offsetParent === null) return;
 
-      const existing = rigState.charts['chartWindAiCanvas'];
+      const existing = chartInstances['chartWindAiCanvas'];
       if (existing) {
         existing.data.labels = forecastLabels;
         existing.data.datasets[0].data = actualSeries;
@@ -1893,7 +1893,7 @@
         existing.update('none');
       } else {
         const ctx = canvas.getContext('2d');
-        rigState.charts['chartWindAiCanvas'] = new Chart(ctx, {
+        chartInstances['chartWindAiCanvas'] = new Chart(ctx, {
           type: 'line',
           data: {
             labels: forecastLabels,
@@ -1932,13 +1932,13 @@
         const countEl = document.getElementById('windAiDonutCount');
         if (countEl) countEl.textContent = `${pts.length} PTS`;
         const donutData = [safePts, cautionPts, breachPts];
-        const existingDonut = rigState.charts['chartWindAiDonut'];
+        const existingDonut = chartInstances['chartWindAiDonut'];
         if (existingDonut) {
           existingDonut.data.datasets[0].data = donutData;
           existingDonut.resize();
           existingDonut.update('none');
         } else {
-          rigState.charts['chartWindAiDonut'] = new Chart(donutCanvas.getContext('2d'), {
+          chartInstances['chartWindAiDonut'] = new Chart(donutCanvas.getContext('2d'), {
             type: 'doughnut',
             data: {
               labels: ['Safe (<1.5)', 'Caution (1.5-2.2)', 'Breach (>=2.2)'],
