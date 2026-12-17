@@ -348,10 +348,10 @@ def delete_old_readings(days=7):
 # ----------------------------------------------------------------------
 
 WIND_RELAY_ENABLED = True
-WIND_ZERO_HOLD_SEC = 10            # rule 1: pump ON, wind 0 continuously this long
+WIND_ZERO_HOLD_SEC = 3             # rule 1: pump ON, wind 0 continuously this long
 WIND_STUCK_OFF_ENABLED = True      # rule 2 on/off
-WIND_STUCK_OFF_HOLD_SEC = 15       # rule 2: pump OFF, wind above 0 continuously this long
-RELAY_OFF_TIME_SEC = 5             # time between relay OFF and relay ON
+WIND_STUCK_OFF_HOLD_SEC = 8        # rule 2: pump OFF, wind above 0 continuously this long
+RELAY_OFF_TIME_SEC = 2             # time between relay OFF and relay ON
 WIND_ZERO_THRESHOLD = 0.0          # wind speed <= this value counts as "0"
 RELAY_ON_URL = "http://10.10.12.187/relay/0?turn=on"
 RELAY_OFF_URL = "http://10.10.12.187/relay/0?turn=off"
@@ -361,7 +361,7 @@ RELAY_COOLDOWN_SEC = 0             # extra wait after a cycle before watching ag
 
 # After the relay cycle, put the pump back to its state from before the cycle.
 RESTORE_PUMP_AFTER_RELAY = True
-RESTORE_SETTLE_SEC = 2             # wait after relay ON before checking the pump
+RESTORE_SETTLE_SEC = 1             # wait after relay ON before checking the pump
 RESTORE_STABLE_SEC = 6             # pump must hold the state this long to count as restored
 RESTORE_TIMEOUT_SEC = 60           # give up re-sending the command after this long
 
