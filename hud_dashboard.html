@@ -900,11 +900,14 @@
             </div>
           </div>
           <div class="lg:col-span-3 min-w-0 flex flex-col rounded-xl bg-[#09111e]/92 border border-white/15 p-3 h-full min-h-0 overflow-hidden">
-            <div class="flex items-center justify-between mb-1 shrink-0 gap-2">
-              <span class="text-base sm:text-lg lg:text-xl font-black uppercase tracking-wider text-[#FFE600]">RISK SPLIT</span>
+            <div class="flex items-center justify-between mb-2 shrink-0 gap-2">
+              <span class="text-base sm:text-lg lg:text-xl font-black uppercase tracking-wider text-[#FF1744]">PREVIOUS ALERTS</span>
+              <span id="windAiAlertsBadge" class="px-2.5 py-0.5 rounded-lg bg-[#FF1744]/20 border border-[#FF1744]/50 text-[#FF5252] text-sm sm:text-base font-black">0</span>
             </div>
-            <div class="flex-1 min-h-0 relative w-full overflow-hidden">
-              <canvas id="chartWindAiDonut" class="w-full h-full block"></canvas>
+            <div id="windAiAlertsList" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-1">
+              <div class="h-full flex items-center justify-center text-center rounded-lg bg-[#111c2e] border border-[#00FF66]/30 p-4 text-lg sm:text-xl font-black text-[#00FF66]">
+                NO PREVIOUS ALERTS
+              </div>
             </div>
           </div>
         </div>
@@ -1733,6 +1736,8 @@
       let validCount = 0;
       let breaches = 0;
       let inBreach = false;
+      const alertEvents = [];
+      let currentAlert = null;
       let safeCount = 0;
       let diffSum = 0;
       let prevValid = null;
@@ -1743,8 +1748,21 @@
         sum += v;
         if (v >= peak) { peak = v; peakIdx = i; }
         if (v < 2.2) safeCount++;
-        if (v >= 2.2 && !inBreach) { breaches++; inBreach = true; }
-        else if (v < 2.1) { inBreach = false; }
+        const ptTs = tsArr[i] || Date.now();
+        if (v >= 2.2 && !inBreach) {
+          breaches++;
+          inBreach = true;
+          currentAlert = { peak: v, startTs: ptTs, endTs: ptTs, active: true };
+          alertEvents.push(currentAlert);
+        } else if (inBreach && currentAlert) {
+          if (v > currentAlert.peak) currentAlert.peak = v;
+          currentAlert.endTs = ptTs;
+          if (v < 2.1) {
+            inBreach = false;
+            currentAlert.active = false;
+            currentAlert = null;
+          }
+        }
         if (prevValid !== null) diffSum += Math.abs(v - prevValid);
         prevValid = v;
       }
@@ -1885,65 +1903,35 @@
         };
       }
 
-      // Power BI Risk Distribution Donut Chart
-      const donutCanvas = document.getElementById('chartWindAiDonut');
-      if (donutCanvas && donutCanvas.offsetParent !== null) {
-        const pts = valid.length ? valid : [liveW];
-        let safePts = 0, cautionPts = 0, breachPts = 0;
-        for (const v of pts) {
-          if (v >= 2.2) breachPts++;
-          else if (v >= 1.5) cautionPts++;
-          else safePts++;
-        }
-        const countEl = document.getElementById('windAiDonutCount');
-        if (countEl) countEl.textContent = `${pts.length} PTS`;
-        const donutData = [safePts, cautionPts, breachPts];
-        const existingDonut = chartInstances['chartWindAiDonut'];
-        if (existingDonut) {
-          existingDonut.data.datasets[0].data = donutData;
-          existingDonut.update('none');
+      // Render Previous Alerts List (newest first)
+      const alertsBadgeEl = document.getElementById('windAiAlertsBadge');
+      if (alertsBadgeEl) alertsBadgeEl.textContent = `${alertEvents.length}`;
+      const alertsListEl = document.getElementById('windAiAlertsList');
+      if (alertsListEl) {
+        if (alertEvents.length === 0) {
+          alertsListEl.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center rounded-lg bg-[#111c2e] border border-[#00FF66]/35 p-4 gap-1">
+              <div class="text-xl sm:text-2xl font-black text-[#00FF66]">ALL CLEAR</div>
+              <div class="text-sm sm:text-base font-bold text-slate-300">No alerts (&ge; 2.2 m/s) in this period</div>
+            </div>`;
         } else {
-          chartInstances['chartWindAiDonut'] = new Chart(donutCanvas.getContext('2d'), {
-            type: 'doughnut',
-            data: {
-              labels: ['Safe', 'Caution', 'Breach'],
-              datasets: [{
-                data: donutData,
-                backgroundColor: ['#00FF66', '#FFE600', '#FF1744'],
-                borderColor: '#09111e',
-                borderWidth: 2
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              animation: false,
-              cutout: '60%',
-              plugins: {
-                legend: { position: 'bottom', labels: { color: '#FFFFFF', boxWidth: 16, padding: 14, font: { family: 'Chakra Petch', size: 18, weight: '700' } } },
-                tooltip: {
-                  enabled: true,
-                  backgroundColor: 'rgba(10, 14, 22, 0.94)',
-                  titleColor: '#FFE600',
-                  bodyColor: '#FFFFFF',
-                  borderColor: 'rgba(255, 230, 0, 0.85)',
-                  borderWidth: 2,
-                  padding: 16,
-                  cornerRadius: 12,
-                  boxPadding: 8,
-                  titleFont: { family: 'Chakra Petch', weight: '700', size: 24 },
-                  bodyFont: { family: 'Chakra Petch', weight: '700', size: 24 },
-                  callbacks: {
-                    label: (ctx) => {
-                      const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
-                      const pct = Math.round((ctx.parsed / total) * 100);
-                      return ` ${ctx.label}: ${pct}% (${ctx.parsed})`;
-                    }
-                  }
-                }
-              }
-            }
-          });
+          alertsListEl.innerHTML = [...alertEvents].reverse().slice(0, 25).map((ev, idx) => {
+            const dtStr = new Date(ev.startTs).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+            const durSec = Math.max(1, Math.round((ev.endTs - ev.startTs) / 1000));
+            const durStr = durSec >= 60 ? `${Math.round(durSec / 60)}m` : `${durSec}s`;
+            const isActiveNow = idx === 0 && ev.active && liveW >= 2.2;
+            const badgeHtml = isActiveNow
+              ? `<span class="px-2 py-0.5 rounded bg-[#FF1744] text-white text-xs font-black uppercase animate-pulse">ACTIVE</span>`
+              : `<span class="text-xs sm:text-sm font-bold text-slate-400">${durStr}</span>`;
+            return `
+              <div class="rounded-lg bg-[#111c2e] border border-white/10 border-l-4 border-l-[#FF1744] px-3 py-2 flex items-center justify-between gap-2 shrink-0">
+                <div class="min-w-0">
+                  <div class="text-sm sm:text-base font-black text-white truncate">${dtStr}</div>
+                  <div class="flex items-center gap-2 mt-0.5">${badgeHtml}</div>
+                </div>
+                <div class="text-xl sm:text-2xl font-black text-[#FFE600] whitespace-nowrap">${ev.peak.toFixed(2)} m/s</div>
+              </div>`;
+          }).join('');
         }
       }
     }
