@@ -753,6 +753,22 @@
         </div>
       </section>
 
+      <!-- WIND ALERT DETAIL MODAL -->
+      <div id="windAlertModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="if(event.target===this) closeWindAlertModal()">
+        <div class="w-full max-w-2xl rounded-2xl bg-[#09111e]/95 border-2 border-[#FF1744] p-6 shadow-2xl flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <div id="windAlertModalTitle" class="text-2xl sm:text-3xl font-black uppercase text-[#FFE600]">CRITICAL WIND SPEED</div>
+            <button type="button" onclick="closeWindAlertModal()" class="px-4 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xl font-black cursor-pointer">✕</button>
+          </div>
+          <div id="windAlertModalMeta" class="text-lg sm:text-xl font-bold text-slate-300"></div>
+          <div id="windAlertModalMsg" class="text-xl sm:text-2xl font-bold text-white leading-relaxed bg-white/5 border-l-4 border-[#FF1744] p-4 rounded-r-xl"></div>
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button id="windAlertModalAckBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#FFE600] hover:bg-[#ffea33] text-black text-xl font-black uppercase cursor-pointer">ACKNOWLEDGE (MARK READ)</button>
+            <button type="button" onclick="closeWindAlertModal()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xl font-black uppercase cursor-pointer">CLOSE</button>
+          </div>
+        </div>
+      </div>
+
       <!-- RIGHT (7 cols): LIVE ALARM INBOX & AUDIO CONTROL -->
       <section class="lg:col-span-7 hud-glass-orange p-4 sm:p-6 flex flex-col justify-between gap-3 h-full min-h-0 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 shrink-0">
@@ -772,6 +788,22 @@
           </div>
         </div>
       </section>
+
+      <!-- WIND ALERT DETAIL MODAL -->
+      <div id="windAlertModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="if(event.target===this) closeWindAlertModal()">
+        <div class="w-full max-w-2xl rounded-2xl bg-[#09111e]/95 border-2 border-[#FF1744] p-6 shadow-2xl flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <div id="windAlertModalTitle" class="text-2xl sm:text-3xl font-black uppercase text-[#FFE600]">CRITICAL WIND SPEED</div>
+            <button type="button" onclick="closeWindAlertModal()" class="px-4 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xl font-black cursor-pointer">✕</button>
+          </div>
+          <div id="windAlertModalMeta" class="text-lg sm:text-xl font-bold text-slate-300"></div>
+          <div id="windAlertModalMsg" class="text-xl sm:text-2xl font-bold text-white leading-relaxed bg-white/5 border-l-4 border-[#FF1744] p-4 rounded-r-xl"></div>
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button id="windAlertModalAckBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#FFE600] hover:bg-[#ffea33] text-black text-xl font-black uppercase cursor-pointer">ACKNOWLEDGE (MARK READ)</button>
+            <button type="button" onclick="closeWindAlertModal()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xl font-black uppercase cursor-pointer">CLOSE</button>
+          </div>
+        </div>
+      </div>
     </main>
 
     <!-- ===================================================================== -->
@@ -824,6 +856,22 @@
           </div>
         </div>
       </section>
+
+      <!-- WIND ALERT DETAIL MODAL -->
+      <div id="windAlertModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="if(event.target===this) closeWindAlertModal()">
+        <div class="w-full max-w-2xl rounded-2xl bg-[#09111e]/95 border-2 border-[#FF1744] p-6 shadow-2xl flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <div id="windAlertModalTitle" class="text-2xl sm:text-3xl font-black uppercase text-[#FFE600]">CRITICAL WIND SPEED</div>
+            <button type="button" onclick="closeWindAlertModal()" class="px-4 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xl font-black cursor-pointer">✕</button>
+          </div>
+          <div id="windAlertModalMeta" class="text-lg sm:text-xl font-bold text-slate-300"></div>
+          <div id="windAlertModalMsg" class="text-xl sm:text-2xl font-bold text-white leading-relaxed bg-white/5 border-l-4 border-[#FF1744] p-4 rounded-r-xl"></div>
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button id="windAlertModalAckBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#FFE600] hover:bg-[#ffea33] text-black text-xl font-black uppercase cursor-pointer">ACKNOWLEDGE (MARK READ)</button>
+            <button type="button" onclick="closeWindAlertModal()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xl font-black uppercase cursor-pointer">CLOSE</button>
+          </div>
+        </div>
+      </div>
 
       <!-- CHART 2: WIND (POWER BI STYLE + AI FORECAST + RISK SPLIT + REPORT DOWNLOAD) -->
       <section id="hist-panel-wind" class="hidden flex-1 hud-glass p-3 sm:p-4 flex flex-col gap-2.5 h-full min-h-0 overflow-hidden">
@@ -912,6 +960,22 @@
         </div>
       </section>
 
+      <!-- WIND ALERT DETAIL MODAL -->
+      <div id="windAlertModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="if(event.target===this) closeWindAlertModal()">
+        <div class="w-full max-w-2xl rounded-2xl bg-[#09111e]/95 border-2 border-[#FF1744] p-6 shadow-2xl flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <div id="windAlertModalTitle" class="text-2xl sm:text-3xl font-black uppercase text-[#FFE600]">CRITICAL WIND SPEED</div>
+            <button type="button" onclick="closeWindAlertModal()" class="px-4 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xl font-black cursor-pointer">✕</button>
+          </div>
+          <div id="windAlertModalMeta" class="text-lg sm:text-xl font-bold text-slate-300"></div>
+          <div id="windAlertModalMsg" class="text-xl sm:text-2xl font-bold text-white leading-relaxed bg-white/5 border-l-4 border-[#FF1744] p-4 rounded-r-xl"></div>
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button id="windAlertModalAckBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#FFE600] hover:bg-[#ffea33] text-black text-xl font-black uppercase cursor-pointer">ACKNOWLEDGE (MARK READ)</button>
+            <button type="button" onclick="closeWindAlertModal()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xl font-black uppercase cursor-pointer">CLOSE</button>
+          </div>
+        </div>
+      </div>
+
       <!-- CHART 3: ENVIRONMENT (TEMPERATURE / HUMIDITY / PRESSURE TABS) -->
       <section id="hist-panel-env" class="hidden flex-1 hud-glass p-3 sm:p-4 flex flex-col justify-between gap-2 h-full min-h-0 overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -977,6 +1041,22 @@
           </div>
         </div>
       </section>
+
+      <!-- WIND ALERT DETAIL MODAL -->
+      <div id="windAlertModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" onclick="if(event.target===this) closeWindAlertModal()">
+        <div class="w-full max-w-2xl rounded-2xl bg-[#09111e]/95 border-2 border-[#FF1744] p-6 shadow-2xl flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <div id="windAlertModalTitle" class="text-2xl sm:text-3xl font-black uppercase text-[#FFE600]">CRITICAL WIND SPEED</div>
+            <button type="button" onclick="closeWindAlertModal()" class="px-4 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xl font-black cursor-pointer">✕</button>
+          </div>
+          <div id="windAlertModalMeta" class="text-lg sm:text-xl font-bold text-slate-300"></div>
+          <div id="windAlertModalMsg" class="text-xl sm:text-2xl font-bold text-white leading-relaxed bg-white/5 border-l-4 border-[#FF1744] p-4 rounded-r-xl"></div>
+          <div class="flex items-center justify-end gap-3 pt-2">
+            <button id="windAlertModalAckBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#FFE600] hover:bg-[#ffea33] text-black text-xl font-black uppercase cursor-pointer">ACKNOWLEDGE (MARK READ)</button>
+            <button type="button" onclick="closeWindAlertModal()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xl font-black uppercase cursor-pointer">CLOSE</button>
+          </div>
+        </div>
+      </div>
     </main>
 
     <!-- FULL-SCREEN MAXIMIZED CHART MODAL -->
@@ -1914,18 +1994,40 @@
       if (!alertsListEl) return;
 
       if (apiAlerts.length > 0) {
-        if (alertsBadgeEl) alertsBadgeEl.textContent = `${apiAlerts.length}`;
-        alertsListEl.innerHTML = apiAlerts.slice(0, 20).map(a => `
-          <div class="rounded-xl bg-[#09111e]/55 border-2 ${a.is_read ? 'border-white/25' : 'border-[#FF3D00]'} p-4 flex items-center justify-between gap-3 shrink-0">
+        // Sort newest / unread first so new alerts always appear at the very top
+        const sortedAlerts = [...apiAlerts].sort((a, b) => {
+          const unreadDiff = Number(Boolean(a.is_read)) - Number(Boolean(b.is_read));
+          if (unreadDiff !== 0) return unreadDiff;
+          const tA = a.created_at ? new Date(a.created_at).getTime() : (Number(a.id) || 0);
+          const tB = b.created_at ? new Date(b.created_at).getTime() : (Number(b.id) || 0);
+          return (tB - tA) || ((Number(b.id) || 0) - (Number(a.id) || 0));
+        });
+        const unreadCount = sortedAlerts.filter(a => !a.is_read).length;
+        if (alertsBadgeEl) {
+          alertsBadgeEl.textContent = `${sortedAlerts.length}`;
+          alertsBadgeEl.className = unreadCount > 0
+            ? 'px-4 py-0.5 rounded-lg bg-[#FF1744] border border-white text-white text-xl sm:text-2xl font-black animate-pulse'
+            : 'px-4 py-0.5 rounded-lg bg-[#FF1744]/35 border border-[#FF1744]/70 text-white text-xl sm:text-2xl font-black';
+        }
+        alertsListEl.innerHTML = sortedAlerts.slice(0, 25).map(a => {
+          const isUnread = !a.is_read;
+          const cardCls = isUnread
+            ? 'rounded-xl bg-[#FF1744]/20 border-2 border-[#FF1744] p-4 flex items-center justify-between gap-3 shrink-0 cursor-pointer animate-pulse hover:bg-[#FF1744]/30'
+            : 'rounded-xl bg-[#09111e]/55 border-2 border-white/25 p-4 flex items-center justify-between gap-3 shrink-0 cursor-pointer hover:border-[#FFE600]/60';
+          return `
+          <div onclick="openWindAlertDetail(${Number(a.id)})" class="${cardCls}">
             <div class="min-w-0">
-              <div class="text-2xl sm:text-3xl font-black text-[#FFE600] uppercase">${a.title || a.severity || 'CRITICAL WIND SPEED'}</div>
+              <div class="flex items-center gap-2">
+                ${isUnread ? '<span class="px-2 py-0.5 rounded bg-[#FF1744] text-white text-sm font-black uppercase">NEW</span>' : ''}
+                <div class="text-2xl sm:text-3xl font-black text-[#FFE600] uppercase truncate">${a.title || a.severity || 'CRITICAL WIND SPEED'}</div>
+              </div>
               <div class="text-xl sm:text-2xl font-bold text-white leading-snug mt-1">${a.message || ''}</div>
             </div>
             ${a.is_read
               ? '<span class="text-xl sm:text-2xl font-black text-white/60 shrink-0">READ</span>'
-              : `<button onclick="markAlertRead(${a.id})" class="range-btn px-4 py-2 rounded-xl text-xl sm:text-2xl shrink-0">ACK</button>`}
-          </div>
-        `).join('');
+              : `<button onclick="event.stopPropagation(); markAlertRead(${a.id})" class="range-btn px-4 py-2 rounded-xl text-xl sm:text-2xl shrink-0">ACK</button>`}
+          </div>`;
+        }).join('');
         return;
       }
 
@@ -2070,6 +2172,35 @@
           if (aud && aud.paused) aud.play().catch(() => {});
         }
       } catch (_) {}
+    }
+
+    function openWindAlertDetail(alertId) {
+      const apiAlerts = Array.isArray(rigState.apiAlerts) ? rigState.apiAlerts : [];
+      const a = apiAlerts.find(x => Number(x.id) === Number(alertId));
+      const modal = document.getElementById('windAlertModal');
+      if (!a || !modal) return;
+      document.getElementById('windAlertModalTitle').textContent = a.title || a.severity || 'CRITICAL WIND SPEED';
+      const tsStr = a.created_at ? new Date(a.created_at).toLocaleString() : 'Recent Alert';
+      document.getElementById('windAlertModalMeta').textContent = `${tsStr}  ·  Status: ${a.is_read ? 'READ' : 'UNREAD (ACTIVE)'}`;
+      document.getElementById('windAlertModalMsg').textContent = a.message || 'Wind safety limit exceeded.';
+      const ackBtn = document.getElementById('windAlertModalAckBtn');
+      if (ackBtn) {
+        if (a.is_read) {
+          ackBtn.classList.add('hidden');
+        } else {
+          ackBtn.classList.remove('hidden');
+          ackBtn.onclick = async () => {
+            await markAlertRead(a.id);
+            closeWindAlertModal();
+          };
+        }
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeWindAlertModal() {
+      const modal = document.getElementById('windAlertModal');
+      if (modal) modal.classList.add('hidden');
     }
 
     async function markAlertRead(id) {
