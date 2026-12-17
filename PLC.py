@@ -350,7 +350,7 @@ def delete_old_readings(days=7):
 WIND_RELAY_ENABLED = True
 WIND_ZERO_HOLD_SEC = 3             # rule 1: pump ON, wind 0 continuously this long
 WIND_STUCK_OFF_ENABLED = True      # rule 2 on/off
-WIND_STUCK_OFF_HOLD_SEC = 8        # rule 2: pump OFF, wind above 0 continuously this long
+WIND_STUCK_OFF_HOLD_SEC = 5        # rule 2: pump OFF, wind above 0 continuously this long
 RELAY_OFF_TIME_SEC = 2             # time between relay OFF and relay ON
 WIND_ZERO_THRESHOLD = 0.0          # wind speed <= this value counts as "0"
 RELAY_ON_URL = "http://10.10.12.187/relay/0?turn=on"
