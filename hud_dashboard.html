@@ -2037,11 +2037,13 @@
             : 'rounded-xl bg-[#09111e]/55 border-2 border-white/25 p-4 flex items-center justify-between gap-3 shrink-0 cursor-pointer hover:border-[#FFE600]/60';
           return `
           <div onclick="openWindAlertDetail(${Number(a.id)})" class="${cardCls}">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2.5">
-                ${isUnread ? '<span class="px-2 py-0.5 rounded bg-[#FF1744] text-white text-sm font-black uppercase">NEW</span>' : ''}
-                <div class="text-2xl sm:text-3xl font-black text-[#FFE600] uppercase truncate">${a.title || a.severity || 'CRITICAL WIND SPEED'}</div>
-                ${dtLabel ? `<span class="text-base sm:text-lg font-bold text-slate-300 whitespace-nowrap">${dtLabel}</span>` : ''}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${isUnread ? '<span class="px-2 py-0.5 rounded bg-[#FF1744] text-white text-sm font-black uppercase shrink-0">NEW</span>' : ''}
+                  <div class="text-2xl sm:text-3xl font-black text-[#FFE600] uppercase truncate">${a.title || a.severity || 'CRITICAL WIND SPEED'}</div>
+                </div>
+                ${dtLabel ? `<span class="text-2xl sm:text-3xl font-black text-slate-200 whitespace-nowrap shrink-0">${dtLabel}</span>` : ''}
               </div>
               <div class="text-xl sm:text-2xl font-bold text-white leading-snug mt-1">${a.message || ''}</div>
             </div>
@@ -2184,14 +2186,14 @@
           const dtLabel = formatAlertDateTime(a);
           return `
           <div class="rounded-2xl bg-black/45 border-2 ${a.is_read ? 'border-white/20' : 'border-[#FF3D00]'} p-3.5 flex items-center justify-between gap-3">
-            <div>
-              <div class="flex flex-wrap items-center gap-2.5">
-                <div class="text-xl font-black text-[#FFE600] uppercase">${a.title || a.severity || 'ALERT'}</div>
-                ${dtLabel ? `<span class="text-base font-bold text-slate-300">${dtLabel}</span>` : ''}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-3">
+                <div class="text-xl font-black text-[#FFE600] uppercase truncate">${a.title || a.severity || 'ALERT'}</div>
+                ${dtLabel ? `<span class="text-2xl font-black text-slate-200 whitespace-nowrap shrink-0">${dtLabel}</span>` : ''}
               </div>
               <div class="text-xl font-bold text-white/90">${a.message || ''}</div>
             </div>
-            ${a.is_read ? '<span class="text-xl font-black text-white/50">READ</span>' : `<button onclick="markAlertRead(${a.id})" class="range-btn px-4 py-1.5 rounded-xl text-xl">ACK</button>`}
+            ${a.is_read ? '<span class="text-xl font-black text-white/50 shrink-0">READ</span>' : `<button onclick="markAlertRead(${a.id})" class="range-btn px-4 py-1.5 rounded-xl text-xl shrink-0">ACK</button>`}
           </div>`;
         }).join('');
         if (unread > 0 && !rigState.audioMuted) {
