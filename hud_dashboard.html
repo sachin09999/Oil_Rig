@@ -1903,33 +1903,56 @@
         };
       }
 
-      // Render Previous Alerts List (newest first)
+      // Render Previous Alerts List (merge historical >= 2.2 m/s breaches + /api/alerts notifications, newest first)
+      const combinedAlerts = [...alertEvents].map(ev => ({
+        ts: ev.startTs,
+        title: ev.active && liveW >= 2.2 ? 'ACTIVE LIMIT BREACH' : 'WIND LIMIT BREACH',
+        peak: ev.peak,
+        durSec: Math.max(1, Math.round((ev.endTs - ev.startTs) / 1000)),
+        active: ev.active && liveW >= 2.2
+      }));
+      const apiAlerts = Array.isArray(rigState.apiAlerts) ? rigState.apiAlerts : [];
+      for (const a of apiAlerts) {
+        const aTs = a.created_at ? new Date(a.created_at).getTime() : (a.timestamp ? new Date(a.timestamp).getTime() : Date.now());
+        const alreadyCovered = combinedAlerts.some(c => Math.abs(c.ts - aTs) < 60000);
+        if (!alreadyCovered) {
+          combinedAlerts.push({
+            ts: Number.isFinite(aTs) ? aTs : Date.now(),
+            title: a.title || a.severity || 'WIND NOTIFICATION',
+            message: a.message || '',
+            peak: Number(a.wind_speed) || null,
+            durSec: null,
+            active: !a.is_read
+          });
+        }
+      }
+      combinedAlerts.sort((a, b) => b.ts - a.ts);
+
       const alertsBadgeEl = document.getElementById('windAiAlertsBadge');
-      if (alertsBadgeEl) alertsBadgeEl.textContent = `${alertEvents.length}`;
+      if (alertsBadgeEl) alertsBadgeEl.textContent = `${combinedAlerts.length}`;
       const alertsListEl = document.getElementById('windAiAlertsList');
       if (alertsListEl) {
-        if (alertEvents.length === 0) {
+        if (combinedAlerts.length === 0) {
           alertsListEl.innerHTML = `
             <div class="h-full flex flex-col items-center justify-center text-center rounded-lg bg-[#111c2e] border border-[#00FF66]/35 p-4 gap-1">
               <div class="text-xl sm:text-2xl font-black text-[#00FF66]">ALL CLEAR</div>
               <div class="text-sm sm:text-base font-bold text-slate-300">No alerts (&ge; 2.2 m/s) in this period</div>
             </div>`;
         } else {
-          alertsListEl.innerHTML = [...alertEvents].reverse().slice(0, 25).map((ev, idx) => {
-            const dtStr = new Date(ev.startTs).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
-            const durSec = Math.max(1, Math.round((ev.endTs - ev.startTs) / 1000));
-            const durStr = durSec >= 60 ? `${Math.round(durSec / 60)}m` : `${durSec}s`;
-            const isActiveNow = idx === 0 && ev.active && liveW >= 2.2;
-            const badgeHtml = isActiveNow
+          alertsListEl.innerHTML = combinedAlerts.slice(0, 25).map(ev => {
+            const dtStr = new Date(ev.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+            const durStr = ev.durSec !== null ? (ev.durSec >= 60 ? `${Math.round(ev.durSec / 60)}m` : `${ev.durSec}s`) : '';
+            const badgeHtml = ev.active
               ? `<span class="px-2 py-0.5 rounded bg-[#FF1744] text-white text-xs font-black uppercase animate-pulse">ACTIVE</span>`
-              : `<span class="text-xs sm:text-sm font-bold text-slate-400">${durStr}</span>`;
+              : (durStr ? `<span class="text-xs sm:text-sm font-bold text-slate-400">${durStr}</span>` : `<span class="text-xs sm:text-sm font-bold text-slate-400 truncate">${ev.title}</span>`);
+            const rightText = ev.peak !== null ? `${ev.peak.toFixed(2)} m/s` : (ev.title || 'ALERT');
             return `
               <div class="rounded-lg bg-[#111c2e] border border-white/10 border-l-4 border-l-[#FF1744] px-3 py-2 flex items-center justify-between gap-2 shrink-0">
                 <div class="min-w-0">
                   <div class="text-sm sm:text-base font-black text-white truncate">${dtStr}</div>
                   <div class="flex items-center gap-2 mt-0.5">${badgeHtml}</div>
                 </div>
-                <div class="text-xl sm:text-2xl font-black text-[#FFE600] whitespace-nowrap">${ev.peak.toFixed(2)} m/s</div>
+                <div class="text-xl sm:text-2xl font-black text-[#FFE600] whitespace-nowrap">${rightText}</div>
               </div>`;
           }).join('');
         }
@@ -2024,6 +2047,7 @@
         if (!res.ok) return;
         const json = await res.json();
         const alerts = Array.isArray(json.alerts) ? json.alerts : (Array.isArray(json) ? json : []);
+        rigState.apiAlerts = alerts;
         const unread = alerts.filter(a => !a.is_read).length;
         document.getElementById('alarmUnreadCount').textContent = `${unread} UNREAD`;
         const box = document.getElementById('alarmListContainer');
